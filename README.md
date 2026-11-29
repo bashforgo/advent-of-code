@@ -28,8 +28,9 @@ Solutions use `test` from `@utilities/test.ts`, which is a no-op unless run unde
 ## Checks
 
 ```sh
-bun run check   # type check (tsc)
-bun run lint    # lint (biome)
+bun check      # type check
+bun run lint   # lint (ESLint + typescript-eslint strict type-checked)
+bun fmt        # format (Prettier-style, respects .editorconfig)
 ```
 
 ## Scripts

@@ -499,7 +499,7 @@ const getUnitsInRow = (units: Units, row: number) => {
     .sort((a, b) => comparePoints(a.position, b.position));
 };
 
-// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const annotateRowWithHitPoints = (units: Unit[]) => {
   return units
     .map((unit) => `${unit.type}(${unit.hitPoints})`)

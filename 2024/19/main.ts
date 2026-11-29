@@ -31,7 +31,7 @@ console.log(possiblePatterns.length);
 
 const towelPatternsSet = new Set(towelPatterns);
 
-// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 function* allSplits(string: string): Generator<string[]> {
   yield [string];
   if (string.length === 0) {
@@ -47,7 +47,7 @@ function* allSplits(string: string): Generator<string[]> {
   }
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 function* towelPatternSplits(string: string): Generator<string[]> {
   if (string.length === 0) {
     yield [];

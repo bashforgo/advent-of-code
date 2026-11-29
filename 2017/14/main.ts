@@ -58,7 +58,7 @@ const floodFill = (
   return filled;
 };
 
-// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const stringifyGrid = (grid: Grid<boolean>): string =>
   grid.map((row) => row.map((cell) => (cell ? "#" : ".")).join("")).join("\n");
 

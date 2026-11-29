@@ -65,7 +65,7 @@ const getItems = (state: State, floor: number) => {
   return { generators, microchips };
 };
 
-// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const formatState = (state: State) => {
   return range(BOTTOM_FLOOR, TOP_FLOOR)
     .map((floor) => {

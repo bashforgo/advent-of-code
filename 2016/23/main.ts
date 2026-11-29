@@ -285,7 +285,7 @@ const interpret = (
   return registers;
 };
 
-// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const stringifyInstructions = (instructions: Instruction[]) =>
   instructions.map((instruction) => {
     switch (instruction.type) {

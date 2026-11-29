@@ -139,7 +139,7 @@ function computeGate(gate: Gate): number {
   return result;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const part1 = () => {
   const wiresThatStartWithZ = wireMap.keys().filter((id) => id.startsWith("z"));
   const values = wiresThatStartWithZ.map((id) => [id, getWireValue(id)]);

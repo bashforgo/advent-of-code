@@ -231,7 +231,7 @@ const tick = (carts: Cart[]): [ok: Cart[], collided: Cart[]] => {
   return [ok.values().toArray(), collided.values().toArray()];
 };
 
-// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const stringifyState = (carts: Cart[]): string => {
   const cartMap = ObjectMap.groupBy(carts, (cart) => cart.position);
   return mapGrid(map, (cell, position) => {
