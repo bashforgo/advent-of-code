@@ -1,0 +1,3 @@
+# @std/* packages come from JSR via its npm-compatible registry.
+[install.scopes]
+"@jsr" = "https://npm.jsr.io"

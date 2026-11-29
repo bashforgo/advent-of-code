@@ -1,9 +1,10 @@
+import { test } from "bun:test";
 import { assertEquals } from "@std/assert";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { swap } from "@utilities/grid/swap.ts";
 
-Deno.test("swap elements in a grid", () => {
+test("swap elements in a grid", () => {
   const grid: Grid<number> = [
     [1, 2, 3],
     [4, 5, 6],
@@ -21,7 +22,7 @@ Deno.test("swap elements in a grid", () => {
   ]);
 });
 
-Deno.test("swap elements in the same row", () => {
+test("swap elements in the same row", () => {
   const grid: Grid<number> = [
     [1, 2, 3],
     [4, 5, 6],
@@ -39,7 +40,7 @@ Deno.test("swap elements in the same row", () => {
   ]);
 });
 
-Deno.test("swap elements in the same column", () => {
+test("swap elements in the same column", () => {
   const grid: Grid<number> = [
     [1, 2, 3],
     [4, 5, 6],
@@ -57,7 +58,7 @@ Deno.test("swap elements in the same column", () => {
   ]);
 });
 
-Deno.test("swap elements in a single element grid", () => {
+test("swap elements in a single element grid", () => {
   const grid: Grid<number> = [
     [1],
   ];
@@ -71,7 +72,7 @@ Deno.test("swap elements in a single element grid", () => {
   ]);
 });
 
-Deno.test("swap does not mutate the input grid", () => {
+test("swap does not mutate the input grid", () => {
   const grid: Grid<number> = [
     [1, 2, 3],
     [4, 5, 6],

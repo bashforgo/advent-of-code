@@ -4,6 +4,7 @@ import { DoublyLinkedList } from "@utilities/DoublyLinkedList.ts";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { range } from "@utilities/range.ts";
+import { test } from "@utilities/test.ts";
 
 const input = await getInput(2018, 9);
 const [, numberOfPlayers, lastMarbleNumber] = input.match(
@@ -64,37 +65,37 @@ const play = (
   return scoreBoard;
 };
 
-Deno.test("play(9, 25)", () => {
+test("play(9, 25)", () => {
   const scoreBoard = play(9, 25);
   const maxScore = maxBy(scoreBoard, identity);
   assertEquals(maxScore, 32);
 });
 
-Deno.test("play(10, 1618)", () => {
+test("play(10, 1618)", () => {
   const scoreBoard = play(10, 1618);
   const maxScore = maxBy(scoreBoard, identity);
   assertEquals(maxScore, 8317);
 });
 
-Deno.test("play(13, 7999)", () => {
+test("play(13, 7999)", () => {
   const scoreBoard = play(13, 7999);
   const maxScore = maxBy(scoreBoard, identity);
   assertEquals(maxScore, 146373);
 });
 
-Deno.test("play(17, 1104)", () => {
+test("play(17, 1104)", () => {
   const scoreBoard = play(17, 1104);
   const maxScore = maxBy(scoreBoard, identity);
   assertEquals(maxScore, 2764);
 });
 
-Deno.test("play(21, 6111)", () => {
+test("play(21, 6111)", () => {
   const scoreBoard = play(21, 6111);
   const maxScore = maxBy(scoreBoard, identity);
   assertEquals(maxScore, 54718);
 });
 
-Deno.test("play(30, 5807)", () => {
+test("play(30, 5807)", () => {
   const scoreBoard = play(30, 5807);
   const maxScore = maxBy(scoreBoard, identity);
   assertEquals(maxScore, 37305);

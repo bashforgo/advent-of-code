@@ -1,8 +1,8 @@
-import { DOMParser } from "@b-fuze/deno-dom";
+import { DOMParser } from "linkedom";
 import { fetchAdventOfCode } from "@utilities/fetchAdventOfCode.ts";
-import { TurndownService } from "@utilities/turndown.ts";
+import TurndownService from "turndown";
 
-const [year, day, level, answer] = Deno.args;
+const [year, day, level, answer] = Bun.argv.slice(2);
 if (year == null || day == null || level == null || answer == null) {
   const message = `\
 Usage:
@@ -24,7 +24,10 @@ const taskResponse = await fetchAdventOfCode(
 const taskHtml = await taskResponse.text();
 
 const taskDocument = new DOMParser().parseFromString(taskHtml, "text/html");
-const articles = taskDocument.querySelectorAll("article");
+// linkedom's typings return `unknown` elements.
+const articles = taskDocument.querySelectorAll("article") as Iterable<{
+  outerHTML: string;
+}>;
 const articlesHtml = Array.from(articles)
   .map((article) => article.outerHTML)
   .join("\n");

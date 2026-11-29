@@ -231,7 +231,7 @@ const tick = (carts: Cart[]): [ok: Cart[], collided: Cart[]] => {
   return [ok.values().toArray(), collided.values().toArray()];
 };
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const stringifyState = (carts: Cart[]): string => {
   const cartMap = ObjectMap.groupBy(carts, (cart) => cart.position);
   return mapGrid(map, (cell, position) => {

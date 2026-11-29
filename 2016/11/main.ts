@@ -65,7 +65,7 @@ const getItems = (state: State, floor: number) => {
   return { generators, microchips };
 };
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const formatState = (state: State) => {
   return range(BOTTOM_FLOOR, TOP_FLOOR)
     .map((floor) => {

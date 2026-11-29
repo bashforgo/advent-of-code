@@ -145,7 +145,7 @@ const moves = parseMoves();
     }
   };
 
-  // deno-lint-ignore no-unused-vars
+  // biome-ignore lint/correctness/noUnusedVariables: kept for debugging
   const printMap = (map: Grid<Tile>, robot: Point) => {
     const mapWithRobot = map.map((row, y) =>
       row.map((tile, x) => {
@@ -312,7 +312,7 @@ const moves = parseMoves();
     return [nextMap, nextRobot] as const;
   };
 
-  // deno-lint-ignore no-unused-vars
+  // biome-ignore lint/correctness/noUnusedVariables: kept for debugging
   const printMap = (map: Grid<Tile>, robot: Point) => {
     const mapWithRobot = map.map((row, y) =>
       row.map((tile, x) => {

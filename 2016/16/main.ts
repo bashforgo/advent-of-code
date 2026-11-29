@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { getInput } from "@utilities/getInput.ts";
+import { test } from "@utilities/test.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -20,19 +21,19 @@ const modifiedDragonCurve = (input: string) => {
 };
 
 {
-  Deno.test('modifiedDragonCurve("1")', () => {
+  test('modifiedDragonCurve("1")', () => {
     assertEquals(modifiedDragonCurve("1"), "100");
   });
 
-  Deno.test('modifiedDragonCurve("0")', () => {
+  test('modifiedDragonCurve("0")', () => {
     assertEquals(modifiedDragonCurve("0"), "001");
   });
 
-  Deno.test('modifiedDragonCurve("11111")', () => {
+  test('modifiedDragonCurve("11111")', () => {
     assertEquals(modifiedDragonCurve("11111"), "11111000000");
   });
 
-  Deno.test('modifiedDragonCurve("111100001010")', () => {
+  test('modifiedDragonCurve("111100001010")', () => {
     assertEquals(
       modifiedDragonCurve("111100001010"),
       "1111000010100101011110000",
@@ -58,11 +59,11 @@ const calculateChecksum = (data: string): string => {
 };
 
 {
-  Deno.test('calculateChecksum("110010110100")', () => {
+  test('calculateChecksum("110010110100")', () => {
     assertEquals(calculateChecksum("110010110100"), "100");
   });
 
-  Deno.test('calculateChecksum("110101")', () => {
+  test('calculateChecksum("110101")', () => {
     assertEquals(calculateChecksum("110101"), "100");
   });
 }

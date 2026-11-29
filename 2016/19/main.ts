@@ -12,7 +12,7 @@ const input = DEBUG
 
 const numberOfElves = Number(input.trim());
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const generalCaseJosephusSolver = (n: number, k: number): number => {
   if (n === 1) return 0;
   if (1 < n && n < k) return (generalCaseJosephusSolver(n - 1, k) + k) % n;

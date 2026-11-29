@@ -285,7 +285,7 @@ const interpret = (
   return registers;
 };
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const stringifyInstructions = (instructions: Instruction[]) =>
   instructions.map((instruction) => {
     switch (instruction.type) {

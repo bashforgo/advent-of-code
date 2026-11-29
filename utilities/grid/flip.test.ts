@@ -1,3 +1,4 @@
+import { test } from "bun:test";
 import { assertEquals } from "@std/assert";
 import { flipHorizontally, flipVertically } from "@utilities/grid/flip.ts";
 
@@ -7,7 +8,7 @@ const square = [
   [7, 8, 9],
 ];
 
-Deno.test("flip square horizontally", () => {
+test("flip square horizontally", () => {
   const flipped = flipHorizontally(square);
   assertEquals(flipped, [
     [3, 2, 1],
@@ -16,12 +17,12 @@ Deno.test("flip square horizontally", () => {
   ]);
 });
 
-Deno.test("flip square horizontally twice", () => {
+test("flip square horizontally twice", () => {
   const flipped = flipHorizontally(flipHorizontally(square));
   assertEquals(flipped, square);
 });
 
-Deno.test("flip square vertically", () => {
+test("flip square vertically", () => {
   const flipped = flipVertically(square);
   assertEquals(flipped, [
     [7, 8, 9],
@@ -30,7 +31,7 @@ Deno.test("flip square vertically", () => {
   ]);
 });
 
-Deno.test("flip square vertically twice", () => {
+test("flip square vertically twice", () => {
   const flipped = flipVertically(flipVertically(square));
   assertEquals(flipped, square);
 });
@@ -40,7 +41,7 @@ const rectangle = [
   [4, 5, 6],
 ];
 
-Deno.test("flip rectangle horizontally", () => {
+test("flip rectangle horizontally", () => {
   const flipped = flipHorizontally(rectangle);
   assertEquals(flipped, [
     [3, 2, 1],
@@ -48,12 +49,12 @@ Deno.test("flip rectangle horizontally", () => {
   ]);
 });
 
-Deno.test("flip rectangle horizontally twice", () => {
+test("flip rectangle horizontally twice", () => {
   const flipped = flipHorizontally(flipHorizontally(rectangle));
   assertEquals(flipped, rectangle);
 });
 
-Deno.test("flip rectangle vertically", () => {
+test("flip rectangle vertically", () => {
   const flipped = flipVertically(rectangle);
   assertEquals(flipped, [
     [4, 5, 6],
@@ -61,7 +62,7 @@ Deno.test("flip rectangle vertically", () => {
   ]);
 });
 
-Deno.test("flip rectangle vertically twice", () => {
+test("flip rectangle vertically twice", () => {
   const flipped = flipVertically(flipVertically(rectangle));
   assertEquals(flipped, rectangle);
 });

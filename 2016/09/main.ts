@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { mapValues } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
+import { test } from "@utilities/test.ts";
 
 const input = await getInput(2016, 9);
 
@@ -28,27 +29,27 @@ const decompress = (input: string) => {
 };
 
 {
-  Deno.test('decompress("ADVENT")', () => {
+  test('decompress("ADVENT")', () => {
     assertEquals(decompress("ADVENT"), "ADVENT");
   });
 
-  Deno.test('decompress("A(1x5)BC")', () => {
+  test('decompress("A(1x5)BC")', () => {
     assertEquals(decompress("A(1x5)BC"), "ABBBBBC");
   });
 
-  Deno.test('decompress("(3x3)XYZ")', () => {
+  test('decompress("(3x3)XYZ")', () => {
     assertEquals(decompress("(3x3)XYZ"), "XYZXYZXYZ");
   });
 
-  Deno.test('decompress("A(2x2)BCD(2x2)EFG")', () => {
+  test('decompress("A(2x2)BCD(2x2)EFG")', () => {
     assertEquals(decompress("A(2x2)BCD(2x2)EFG"), "ABCBCDEFEFG");
   });
 
-  Deno.test('decompress("(6x1)(1x3)A")', () => {
+  test('decompress("(6x1)(1x3)A")', () => {
     assertEquals(decompress("(6x1)(1x3)A"), "(1x3)A");
   });
 
-  Deno.test('decompress("X(8x2)(3x3)ABCY")', () => {
+  test('decompress("X(8x2)(3x3)ABCY")', () => {
     assertEquals(decompress("X(8x2)(3x3)ABCY"), "X(3x3)ABC(3x3)ABCY");
   });
 }
@@ -78,25 +79,25 @@ const decompressRecursive = (input: string): string => {
 };
 
 {
-  Deno.test('decompressRecursive("(3x3)XYZ")', () => {
+  test('decompressRecursive("(3x3)XYZ")', () => {
     assertEquals(decompressRecursive("(3x3)XYZ"), "XYZXYZXYZ");
   });
 
-  Deno.test('decompressRecursive("X(8x2)(3x3)ABCY")', () => {
+  test('decompressRecursive("X(8x2)(3x3)ABCY")', () => {
     assertEquals(
       decompressRecursive("X(8x2)(3x3)ABCY"),
       "XABCABCABCABCABCABCY",
     );
   });
 
-  Deno.test('decompressRecursive("(27x12)(20x12)(13x14)(7x10)(1x12)A")', () => {
+  test('decompressRecursive("(27x12)(20x12)(13x14)(7x10)(1x12)A")', () => {
     assertEquals(
       decompressRecursive("(27x12)(20x12)(13x14)(7x10)(1x12)A"),
       "A".repeat(241920),
     );
   });
 
-  Deno.test('decompressRecursive("(25x3)(3x3)ABC(2x3)XY(5x2)PQRSTX(18x9)(3x2)TWO(5x7)SEVEN")', () => {
+  test('decompressRecursive("(25x3)(3x3)ABC(2x3)XY(5x2)PQRSTX(18x9)(3x2)TWO(5x7)SEVEN")', () => {
     assertEquals(
       decompressRecursive(
         "(25x3)(3x3)ABC(2x3)XY(5x2)PQRSTX(18x9)(3x2)TWO(5x7)SEVEN",
@@ -126,22 +127,22 @@ const decompressRecursiveLength = (input: string): number => {
 };
 
 {
-  Deno.test('decompressRecursiveLength("(3x3)XYZ")', () => {
+  test('decompressRecursiveLength("(3x3)XYZ")', () => {
     assertEquals(decompressRecursiveLength("(3x3)XYZ"), 9);
   });
 
-  Deno.test('decompressRecursiveLength("X(8x2)(3x3)ABCY")', () => {
+  test('decompressRecursiveLength("X(8x2)(3x3)ABCY")', () => {
     assertEquals(decompressRecursiveLength("X(8x2)(3x3)ABCY"), 20);
   });
 
-  Deno.test('decompressRecursiveLength("(27x12)(20x12)(13x14)(7x10)(1x12)A")', () => {
+  test('decompressRecursiveLength("(27x12)(20x12)(13x14)(7x10)(1x12)A")', () => {
     assertEquals(
       decompressRecursiveLength("(27x12)(20x12)(13x14)(7x10)(1x12)A"),
       241920,
     );
   });
 
-  Deno.test('decompressRecursiveLength("(25x3)(3x3)ABC(2x3)XY(5x2)PQRSTX(18x9)(3x2)TWO(5x7)SEVEN")', () => {
+  test('decompressRecursiveLength("(25x3)(3x3)ABC(2x3)XY(5x2)PQRSTX(18x9)(3x2)TWO(5x7)SEVEN")', () => {
     assertEquals(
       decompressRecursiveLength(
         "(25x3)(3x3)ABC(2x3)XY(5x2)PQRSTX(18x9)(3x2)TWO(5x7)SEVEN",

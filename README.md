@@ -2,10 +2,34 @@
 
 This repository contains my solutions to the [Advent of Code](https://adventofcode.com/) challenges.
 
+## Setup
+
+Requires [Bun](https://bun.sh). Put your session cookie in `.env` as `ADVENT_OF_CODE_SESSION=...` (Bun loads it automatically).
+
+```sh
+bun install
+```
+
 ## How to run
 
 ```sh
-deno run -RNE ./<year>/<day>/main.ts
+bun ./<year>/<day>/main.ts
+```
+
+## Tests
+
+```sh
+bun test                         # utilities/**/*.test.ts
+bun test ./<year>/<day>/main.ts  # inline tests in a solution
+```
+
+Solutions use `test` from `@utilities/test.ts`, which is a no-op unless run under `bun test`.
+
+## Checks
+
+```sh
+bun run check   # type check (tsc)
+bun run lint    # lint (biome)
 ```
 
 ## Scripts
@@ -15,7 +39,7 @@ deno run -RNE ./<year>/<day>/main.ts
 Download and save the task as markdown for the given year and day. Outputs the path to the saved file.
 
 ```sh
-deno task getTask <year> <day>
+bun run getTask <year> <day>
 ```
 
 ### `submit`
@@ -23,5 +47,5 @@ deno task getTask <year> <day>
 Submit the solution for the given year and day.
 
 ```sh
-deno task submit <year> <day> <level> <answer>
+bun run submit <year> <day> <level> <answer>
 ```

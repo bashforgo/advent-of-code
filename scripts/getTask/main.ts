@@ -1,12 +1,8 @@
-/// <reference lib="dom" />
-
-import { DOMParser } from "@b-fuze/deno-dom";
-import { ensureDir } from "@std/fs";
-import { dirname } from "@std/path";
+import { DOMParser } from "linkedom";
 import { fetchAdventOfCode } from "@utilities/fetchAdventOfCode.ts";
-import { TurndownService } from "@utilities/turndown.ts";
+import TurndownService from "turndown";
 
-const [year, day] = Deno.args;
+const [year, day] = Bun.argv.slice(2);
 if (year == null || day == null) {
   const message = `\
 Usage:
@@ -22,7 +18,10 @@ const taskResponse = await fetchAdventOfCode(`/${year}/day/${day}`);
 const taskHtml = await taskResponse.text();
 
 const taskDocument = new DOMParser().parseFromString(taskHtml, "text/html");
-const articles = taskDocument.querySelectorAll("article");
+// linkedom's typings return `unknown` elements.
+const articles = taskDocument.querySelectorAll("article") as Iterable<{
+  outerHTML: string;
+}>;
 const articlesHtml = Array.from(articles)
   .map((article) => article.outerHTML)
   .join("\n");
@@ -36,7 +35,6 @@ ${turndownService.turndown(articlesHtml)}`;
 
 const dayWithLeadingZero = day.padStart(2, "0");
 const path = `./${year}/${dayWithLeadingZero}/task.md`;
-await ensureDir(dirname(path));
-await Deno.writeTextFile(path, taskMarkdown);
+await Bun.write(path, taskMarkdown);
 
 console.log(path);

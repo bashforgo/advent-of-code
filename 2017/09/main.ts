@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { getInput } from "@utilities/getInput.ts";
+import { test } from "@utilities/test.ts";
 
 const input = await getInput(2017, 9);
 
@@ -38,35 +39,35 @@ const computeScore = (stream: string) => {
   return score;
 };
 
-Deno.test("{}", () => {
+test("{}", () => {
   assertEquals(computeScore("{}"), 1);
 });
 
-Deno.test("{{{}}}", () => {
+test("{{{}}}", () => {
   assertEquals(computeScore("{{{}}}"), 6);
 });
 
-Deno.test("{{},{}}", () => {
+test("{{},{}}", () => {
   assertEquals(computeScore("{{},{}}"), 5);
 });
 
-Deno.test("{{{},{},{{}}}}", () => {
+test("{{{},{},{{}}}}", () => {
   assertEquals(computeScore("{{{},{},{{}}}}"), 16);
 });
 
-Deno.test("{<a>,<a>,<a>,<a>}", () => {
+test("{<a>,<a>,<a>,<a>}", () => {
   assertEquals(computeScore("{<a>,<a>,<a>,<a>}"), 1);
 });
 
-Deno.test("{{<ab>},{<ab>},{<ab>},{<ab>}}", () => {
+test("{{<ab>},{<ab>},{<ab>},{<ab>}}", () => {
   assertEquals(computeScore("{{<ab>},{<ab>},{<ab>},{<ab>}}"), 9);
 });
 
-Deno.test("{{<!!>},{<!!>},{<!!>},{<!!>}}", () => {
+test("{{<!!>},{<!!>},{<!!>},{<!!>}}", () => {
   assertEquals(computeScore("{{<!!>},{<!!>},{<!!>},{<!!>}}"), 9);
 });
 
-Deno.test("{{<a!>},{<a!>},{<a!>},{<ab>}}", () => {
+test("{{<a!>},{<a!>},{<a!>},{<ab>}}", () => {
   assertEquals(computeScore("{{<a!>},{<a!>},{<a!>},{<ab>}}"), 3);
 });
 
@@ -101,31 +102,31 @@ const computeAmountOfGarbage = (stream: string) => {
   return amountOfGarbage;
 };
 
-Deno.test("<>", () => {
+test("<>", () => {
   assertEquals(computeAmountOfGarbage("<>"), 0);
 });
 
-Deno.test("<random characters>", () => {
+test("<random characters>", () => {
   assertEquals(computeAmountOfGarbage("<random characters>"), 17);
 });
 
-Deno.test("<<<<>", () => {
+test("<<<<>", () => {
   assertEquals(computeAmountOfGarbage("<<<<>"), 3);
 });
 
-Deno.test("<{!>}>", () => {
+test("<{!>}>", () => {
   assertEquals(computeAmountOfGarbage("<{!>}>"), 2);
 });
 
-Deno.test("<!!>", () => {
+test("<!!>", () => {
   assertEquals(computeAmountOfGarbage("<!!>"), 0);
 });
 
-Deno.test("<!!!>>", () => {
+test("<!!!>>", () => {
   assertEquals(computeAmountOfGarbage("<!!!>>"), 0);
 });
 
-Deno.test('<{o"i!a,<{i<a>', () => {
+test('<{o"i!a,<{i<a>', () => {
   assertEquals(computeAmountOfGarbage('<{o"i!a,<{i<a>'), 10);
 });
 

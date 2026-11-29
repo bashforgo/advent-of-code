@@ -2,6 +2,7 @@ import { assertEquals, unreachable } from "@std/assert";
 import { zip } from "@std/collections";
 import { DoublyLinkedList } from "@utilities/DoublyLinkedList.ts";
 import { getInput } from "@utilities/getInput.ts";
+import { test } from "@utilities/test.ts";
 
 const input = await getInput(2018, 14);
 
@@ -42,28 +43,28 @@ const scoresOf10RecipesAfterN = (n: number) => {
 };
 
 {
-  Deno.test("scoresOf10RecipesAfterN(9)", () => {
+  test("scoresOf10RecipesAfterN(9)", () => {
     assertEquals(
       scoresOf10RecipesAfterN(9),
       [5, 1, 5, 8, 9, 1, 6, 7, 7, 9],
     );
   });
 
-  Deno.test("scoresOf10RecipesAfterN(5)", () => {
+  test("scoresOf10RecipesAfterN(5)", () => {
     assertEquals(
       scoresOf10RecipesAfterN(5),
       [0, 1, 2, 4, 5, 1, 5, 8, 9, 1],
     );
   });
 
-  Deno.test("scoresOf10RecipesAfterN(18)", () => {
+  test("scoresOf10RecipesAfterN(18)", () => {
     assertEquals(
       scoresOf10RecipesAfterN(18),
       [9, 2, 5, 1, 0, 7, 1, 0, 8, 5],
     );
   });
 
-  Deno.test("scoresOf10RecipesAfterN(2018)", () => {
+  test("scoresOf10RecipesAfterN(2018)", () => {
     assertEquals(
       scoresOf10RecipesAfterN(2018),
       [5, 9, 4, 1, 4, 2, 9, 8, 8, 2],
@@ -116,27 +117,27 @@ const findIndexOfPattern = (pattern: string) => {
 };
 
 {
-  Deno.test('findIndexOfPattern("51589")', () => {
+  test('findIndexOfPattern("51589")', () => {
     const result = findIndexOfPattern("51589");
     assertEquals(result.index, 9);
   });
 
-  Deno.test('findIndexOfPattern("01245")', () => {
+  test('findIndexOfPattern("01245")', () => {
     const result = findIndexOfPattern("01245");
     assertEquals(result.index, 5);
   });
 
-  Deno.test('findIndexOfPattern("92510")', () => {
+  test('findIndexOfPattern("92510")', () => {
     const result = findIndexOfPattern("92510");
     assertEquals(result.index, 18);
   });
 
-  Deno.test('findIndexOfPattern("59414")', () => {
+  test('findIndexOfPattern("59414")', () => {
     const result = findIndexOfPattern("59414");
     assertEquals(result.index, 2018);
   });
 
-  Deno.test('findIndexOfPattern("891")', () => {
+  test('findIndexOfPattern("891")', () => {
     const result = findIndexOfPattern("891");
     assertEquals(result.index, 12);
   });

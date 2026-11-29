@@ -58,7 +58,7 @@ const floodFill = (
   return filled;
 };
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const stringifyGrid = (grid: Grid<boolean>): string =>
   grid.map((row) => row.map((cell) => (cell ? "#" : ".")).join("")).join("\n");
 

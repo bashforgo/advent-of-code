@@ -9,6 +9,7 @@ import { mapGrid } from "@utilities/grid/mapGrid.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { Rectangle } from "@utilities/grid/Rectangle.ts";
 import { range } from "@utilities/range.ts";
+import { test } from "@utilities/test.ts";
 
 const input = await getInput(2018, 11);
 const serialNumber = Number(input);
@@ -30,19 +31,19 @@ const computePowerLevel = ({ x, y }: Point, serialNumber: number): number => {
 };
 
 {
-  Deno.test("computePowerLevel(3;5, 8)", () => {
+  test("computePowerLevel(3;5, 8)", () => {
     assertEquals(computePowerLevel(point(3, 5), 8), 4);
   });
 
-  Deno.test("computePowerLevel(122;79, 57)", () => {
+  test("computePowerLevel(122;79, 57)", () => {
     assertEquals(computePowerLevel(point(122, 79), 57), -5);
   });
 
-  Deno.test("computePowerLevel(217;196, 39)", () => {
+  test("computePowerLevel(217;196, 39)", () => {
     assertEquals(computePowerLevel(point(217, 196), 39), 0);
   });
 
-  Deno.test("computePowerLevel(101;153, 71)", () => {
+  test("computePowerLevel(101;153, 71)", () => {
     assertEquals(computePowerLevel(point(101, 153), 71), 4);
   });
 }
@@ -64,7 +65,7 @@ const computeSummedAreaTable = (grid: Grid<number>): Grid<number> => {
 };
 
 {
-  Deno.test("computeSummedAreaTable(wikipedia example)", () => {
+  test("computeSummedAreaTable(wikipedia example)", () => {
     const matrix: Grid<number> = [
       [3, 1, 4, 1, 5, 9],
       [2, 6, 5, 3, 5, 8],
@@ -101,7 +102,7 @@ const computeSum = (
 };
 
 {
-  Deno.test("computeSum(#18, 3x3@33;45)", () => {
+  test("computeSum(#18, 3x3@33;45)", () => {
     const grid = computeGrid(18);
     const summedAreaTable = computeSummedAreaTable(grid);
     assertEquals(
@@ -110,7 +111,7 @@ const computeSum = (
     );
   });
 
-  Deno.test("computeSum(#42, 3x3@21;61)", () => {
+  test("computeSum(#42, 3x3@21;61)", () => {
     const grid = computeGrid(42);
     const summedAreaTable = computeSummedAreaTable(grid);
     assertEquals(
@@ -141,14 +142,14 @@ const computeMaxSquare = (
 };
 
 {
-  Deno.test("computeMaxSquare(#18)", () => {
+  test("computeMaxSquare(#18)", () => {
     const grid = computeGrid(18);
     const summedAreaTable = computeSummedAreaTable(grid);
     const maxSquare = computeMaxSquare(grid, summedAreaTable);
     assertEquals(maxSquare.point, point(33, 45));
   });
 
-  Deno.test("computeMaxSquare(#42)", () => {
+  test("computeMaxSquare(#42)", () => {
     const grid = computeGrid(42);
     const summedAreaTable = computeSummedAreaTable(grid);
     const maxSquare = computeMaxSquare(grid, summedAreaTable);
@@ -180,14 +181,14 @@ const computeMaxSquareOfAnySize = (
 };
 
 {
-  Deno.test("computeMaxSquareOfAnySize(#18)", () => {
+  test("computeMaxSquareOfAnySize(#18)", () => {
     const grid = computeGrid(18);
     const summedAreaTable = computeSummedAreaTable(grid);
     const maxSquare = computeMaxSquareOfAnySize(grid, summedAreaTable);
     assertEquals(maxSquare, { point: point(90, 269), power: 113, size: 16 });
   });
 
-  Deno.test("computeMaxSquareOfAnySize(#42)", () => {
+  test("computeMaxSquareOfAnySize(#42)", () => {
     const grid = computeGrid(42);
     const summedAreaTable = computeSummedAreaTable(grid);
     const maxSquare = computeMaxSquareOfAnySize(grid, summedAreaTable);

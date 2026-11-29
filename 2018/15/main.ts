@@ -13,6 +13,7 @@ import { Point, point } from "@utilities/grid/Point.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { range } from "@utilities/range.ts";
+import { test } from "@utilities/test.ts";
 
 const input = await getInput(2018, 15);
 const INITIAL_HIT_POINTS = 200;
@@ -135,7 +136,7 @@ const move = (
 #.G.#G#
 #######
 `);
-  Deno.test("move(example 1, elf)", () => {
+  test("move(example 1, elf)", () => {
     const result = move(
       example1.map,
       example1.units,
@@ -144,7 +145,7 @@ const move = (
     assertEquals(result, point(2, 1));
   });
 
-  Deno.test("move(example 1, corner goblin)", () => {
+  test("move(example 1, corner goblin)", () => {
     const result = move(
       example1.map,
       example1.units,
@@ -160,7 +161,7 @@ const move = (
 #..?G?#
 #######
 `);
-  Deno.test("move(example 2)", () => {
+  test("move(example 2)", () => {
     const result = move(
       example2.map,
       example2.units,
@@ -180,7 +181,7 @@ const move = (
 #G..G..G#
 #########
 `);
-  Deno.test("move(example 3)", () => {
+  test("move(example 3)", () => {
     let { map, units } = example3;
 
     const moveAll = () => {
@@ -326,12 +327,12 @@ const playUntilEnd = (map: Map, units: Units) => {
 #.....#
 #######
 `);
-  Deno.test("playUntilEnd(example 1)", () => {
+  test("playUntilEnd(example 1)", () => {
     const result = playUntilEnd(example1.map, example1.units);
     assertEquals(result, 47);
   });
 
-  Deno.test("playUntilEnd(example 1) - 15 power", () => {
+  test("playUntilEnd(example 1) - 15 power", () => {
     const units = changeElfAttackPower(example1.units, 15);
     const result = playUntilEnd(example1.map, units);
     assertEquals(result, 29);
@@ -346,7 +347,7 @@ const playUntilEnd = (map: Map, units: Units) => {
 #...E.#
 #######
 `);
-  Deno.test("playUntilEnd(example 2)", () => {
+  test("playUntilEnd(example 2)", () => {
     const result = playUntilEnd(example2.map, example2.units);
     assertEquals(result, 37);
   });
@@ -360,12 +361,12 @@ const playUntilEnd = (map: Map, units: Units) => {
 #..E#.#
 #######
 `);
-  Deno.test("playUntilEnd(example 3)", () => {
+  test("playUntilEnd(example 3)", () => {
     const result = playUntilEnd(example3.map, example3.units);
     assertEquals(result, 46);
   });
 
-  Deno.test("playUntilEnd(example 3) - 4 power", () => {
+  test("playUntilEnd(example 3) - 4 power", () => {
     const units = changeElfAttackPower(example3.units, 4);
     const result = playUntilEnd(example3.map, units);
     assertEquals(result, 33);
@@ -380,12 +381,12 @@ const playUntilEnd = (map: Map, units: Units) => {
 #...E.#
 #######
 `);
-  Deno.test("playUntilEnd(example 4)", () => {
+  test("playUntilEnd(example 4)", () => {
     const result = playUntilEnd(example4.map, example4.units);
     assertEquals(result, 35);
   });
 
-  Deno.test("playUntilEnd(example 4) - 15 power", () => {
+  test("playUntilEnd(example 4) - 15 power", () => {
     const units = changeElfAttackPower(example4.units, 15);
     const result = playUntilEnd(example4.map, units);
     assertEquals(result, 37);
@@ -400,12 +401,12 @@ const playUntilEnd = (map: Map, units: Units) => {
 #...#G#
 #######
 `);
-  Deno.test("playUntilEnd(example 5)", () => {
+  test("playUntilEnd(example 5)", () => {
     const result = playUntilEnd(example5.map, example5.units);
     assertEquals(result, 54);
   });
 
-  Deno.test("playUntilEnd(example 5) - 12 power", () => {
+  test("playUntilEnd(example 5) - 12 power", () => {
     const units = changeElfAttackPower(example5.units, 12);
     const result = playUntilEnd(example5.map, units);
     assertEquals(result, 39);
@@ -422,12 +423,12 @@ const playUntilEnd = (map: Map, units: Units) => {
 #.....G.#
 #########
 `);
-  Deno.test("playUntilEnd(example 6)", () => {
+  test("playUntilEnd(example 6)", () => {
     const result = playUntilEnd(example6.map, example6.units);
     assertEquals(result, 20);
   });
 
-  Deno.test("playUntilEnd(example 6) - 34 power", () => {
+  test("playUntilEnd(example 6) - 34 power", () => {
     const units = changeElfAttackPower(example6.units, 34);
     const result = playUntilEnd(example6.map, units);
     assertEquals(result, 30);
@@ -498,7 +499,7 @@ const getUnitsInRow = (units: Units, row: number) => {
     .sort((a, b) => comparePoints(a.position, b.position));
 };
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const annotateRowWithHitPoints = (units: Unit[]) => {
   return units
     .map((unit) => `${unit.type}(${unit.hitPoints})`)

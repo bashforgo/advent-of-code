@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
+import { test } from "@utilities/test.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -23,7 +24,7 @@ function* divisorsOf(n: number) {
   }
 }
 
-Deno.test("divisorsOf", () => {
+test("divisorsOf", () => {
   assertEquals([...divisorsOf(1)], [1]);
   assertEquals([...divisorsOf(2)], [1, 2]);
   assertEquals([...divisorsOf(3)], [1, 3]);

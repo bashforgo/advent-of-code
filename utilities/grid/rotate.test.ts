@@ -1,3 +1,4 @@
+import { test } from "bun:test";
 import { assertEquals } from "@std/assert";
 import { Grid } from "@utilities/grid/Grid.ts";
 import {
@@ -11,7 +12,7 @@ const square: Grid<number> = [
   [7, 8, 9],
 ];
 
-Deno.test("rotate square clockwise once", () => {
+test("rotate square clockwise once", () => {
   const rotated = cw(square);
   assertEquals(rotated, [
     [7, 4, 1],
@@ -20,7 +21,7 @@ Deno.test("rotate square clockwise once", () => {
   ]);
 });
 
-Deno.test("rotate square clockwise twice", () => {
+test("rotate square clockwise twice", () => {
   const rotated = cw(cw(square));
   assertEquals(rotated, [
     [9, 8, 7],
@@ -29,7 +30,7 @@ Deno.test("rotate square clockwise twice", () => {
   ]);
 });
 
-Deno.test("rotate square clockwise three times", () => {
+test("rotate square clockwise three times", () => {
   const rotated = cw(cw(cw(square)));
   assertEquals(rotated, [
     [3, 6, 9],
@@ -38,12 +39,12 @@ Deno.test("rotate square clockwise three times", () => {
   ]);
 });
 
-Deno.test("rotate square clockwise four times", () => {
+test("rotate square clockwise four times", () => {
   const rotated = cw(cw(cw(cw(square))));
   assertEquals(rotated, square);
 });
 
-Deno.test("rotate square counter clockwise once", () => {
+test("rotate square counter clockwise once", () => {
   const rotated = ccw(square);
   assertEquals(rotated, [
     [3, 6, 9],
@@ -52,7 +53,7 @@ Deno.test("rotate square counter clockwise once", () => {
   ]);
 });
 
-Deno.test("rotate square counter clockwise twice", () => {
+test("rotate square counter clockwise twice", () => {
   const rotated = ccw(ccw(square));
   assertEquals(rotated, [
     [9, 8, 7],
@@ -61,7 +62,7 @@ Deno.test("rotate square counter clockwise twice", () => {
   ]);
 });
 
-Deno.test("rotate square counter clockwise three times", () => {
+test("rotate square counter clockwise three times", () => {
   const rotated = ccw(ccw(ccw(square)));
   assertEquals(rotated, [
     [7, 4, 1],
@@ -70,17 +71,17 @@ Deno.test("rotate square counter clockwise three times", () => {
   ]);
 });
 
-Deno.test("rotate square counter clockwise four times", () => {
+test("rotate square counter clockwise four times", () => {
   const rotated = ccw(ccw(ccw(ccw(square))));
   assertEquals(rotated, square);
 });
 
-Deno.test("rotate square once clockwise and once counter clockwise", () => {
+test("rotate square once clockwise and once counter clockwise", () => {
   const rotated = ccw(cw(square));
   assertEquals(rotated, square);
 });
 
-Deno.test("rotate square once counter clockwise and once clockwise", () => {
+test("rotate square once counter clockwise and once clockwise", () => {
   const rotated = cw(ccw(square));
   assertEquals(rotated, square);
 });
@@ -90,7 +91,7 @@ const rectangle: Grid<number> = [
   [4, 5, 6],
 ];
 
-Deno.test("rotate rectangle clockwise once", () => {
+test("rotate rectangle clockwise once", () => {
   const rotated = cw(rectangle);
   assertEquals(rotated, [
     [4, 1],
@@ -99,7 +100,7 @@ Deno.test("rotate rectangle clockwise once", () => {
   ]);
 });
 
-Deno.test("rotate rectangle clockwise twice", () => {
+test("rotate rectangle clockwise twice", () => {
   const rotated = cw(cw(rectangle));
   assertEquals(rotated, [
     [6, 5, 4],
@@ -107,7 +108,7 @@ Deno.test("rotate rectangle clockwise twice", () => {
   ]);
 });
 
-Deno.test("rotate rectangle clockwise three times", () => {
+test("rotate rectangle clockwise three times", () => {
   const rotated = cw(cw(cw(rectangle)));
   assertEquals(rotated, [
     [3, 6],
@@ -116,12 +117,12 @@ Deno.test("rotate rectangle clockwise three times", () => {
   ]);
 });
 
-Deno.test("rotate rectangle clockwise four times", () => {
+test("rotate rectangle clockwise four times", () => {
   const rotated = cw(cw(cw(cw(rectangle))));
   assertEquals(rotated, rectangle);
 });
 
-Deno.test("rotate rectangle counter clockwise once", () => {
+test("rotate rectangle counter clockwise once", () => {
   const rotated = ccw(rectangle);
   assertEquals(rotated, [
     [3, 6],
@@ -130,7 +131,7 @@ Deno.test("rotate rectangle counter clockwise once", () => {
   ]);
 });
 
-Deno.test("rotate rectangle counter clockwise twice", () => {
+test("rotate rectangle counter clockwise twice", () => {
   const rotated = ccw(ccw(rectangle));
   assertEquals(rotated, [
     [6, 5, 4],
@@ -138,7 +139,7 @@ Deno.test("rotate rectangle counter clockwise twice", () => {
   ]);
 });
 
-Deno.test("rotate rectangle counter clockwise three times", () => {
+test("rotate rectangle counter clockwise three times", () => {
   const rotated = ccw(ccw(ccw(rectangle)));
   assertEquals(rotated, [
     [4, 1],
@@ -147,17 +148,17 @@ Deno.test("rotate rectangle counter clockwise three times", () => {
   ]);
 });
 
-Deno.test("rotate rectangle counter clockwise four times", () => {
+test("rotate rectangle counter clockwise four times", () => {
   const rotated = ccw(ccw(ccw(ccw(rectangle))));
   assertEquals(rotated, rectangle);
 });
 
-Deno.test("rotate rectangle once clockwise and once counter clockwise", () => {
+test("rotate rectangle once clockwise and once counter clockwise", () => {
   const rotated = ccw(cw(rectangle));
   assertEquals(rotated, rectangle);
 });
 
-Deno.test("rotate rectangle once counter clockwise and once clockwise", () => {
+test("rotate rectangle once counter clockwise and once clockwise", () => {
   const rotated = cw(ccw(rectangle));
   assertEquals(rotated, rectangle);
 });

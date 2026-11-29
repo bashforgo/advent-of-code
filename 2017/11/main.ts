@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { maxOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
+import { test } from "@utilities/test.ts";
 
 const input = await getInput(2017, 11);
 
@@ -65,7 +66,7 @@ const computeDistance = (path: Direction[]) => {
 };
 
 {
-  Deno.test('computeDistance("ne,ne,ne") === 3', () => {
+  test('computeDistance("ne,ne,ne") === 3', () => {
     assertEquals(
       computeDistance([
         Direction.NorthEast,
@@ -76,7 +77,7 @@ const computeDistance = (path: Direction[]) => {
     );
   });
 
-  Deno.test('computeDistance("ne,ne,sw,sw") === 0', () => {
+  test('computeDistance("ne,ne,sw,sw") === 0', () => {
     assertEquals(
       computeDistance([
         Direction.NorthEast,
@@ -88,7 +89,7 @@ const computeDistance = (path: Direction[]) => {
     );
   });
 
-  Deno.test('computeDistance("ne,ne,s,s") === 2', () => {
+  test('computeDistance("ne,ne,s,s") === 2', () => {
     assertEquals(
       computeDistance([
         Direction.NorthEast,
@@ -100,7 +101,7 @@ const computeDistance = (path: Direction[]) => {
     );
   });
 
-  Deno.test('computeDistance("se,sw,se,sw,sw") === 3', () => {
+  test('computeDistance("se,sw,se,sw,sw") === 3', () => {
     assertEquals(
       computeDistance([
         Direction.SouthEast,

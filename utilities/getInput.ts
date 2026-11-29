@@ -1,5 +1,3 @@
-import "@std/dotenv";
-import { dirname } from "@std/path";
 import { fetchAdventOfCode } from "@utilities/fetchAdventOfCode.ts";
 
 export const getInput = async (year: number, day: number): Promise<string> => {
@@ -36,11 +34,12 @@ const getCachePath = (year: number, day: number): string => {
 };
 
 const readCache = async (year: number, day: number) => {
-  return await Deno.readTextFile(getCachePath(year, day));
+  const file = Bun.file(getCachePath(year, day));
+  if (!(await file.exists())) throw new Error("Not cached");
+  return await file.text();
 };
 
 const writeCache = async (year: number, day: number, input: string) => {
-  const path = getCachePath(year, day);
-  await Deno.mkdir(dirname(path), { recursive: true });
-  await Deno.writeTextFile(path, input);
+  // Bun.write creates missing parent directories.
+  await Bun.write(getCachePath(year, day), input);
 };

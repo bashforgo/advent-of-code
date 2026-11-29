@@ -108,7 +108,7 @@ const walk = (map: Grid<Tile>, robot: Point) => {
   return [steps, isLoop] as const;
 };
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const printMap = (map: Grid<Tile>, robot: Point) => {
   const lines = map.map((row, y) =>
     row.map((tile, x) => isSamePoint(robot, point(x, y)) ? "@" : tile)

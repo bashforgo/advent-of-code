@@ -46,7 +46,7 @@ const step = ({ position, velocity }: Robot): Robot => {
   return { position: nextPosition, velocity };
 };
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const print = (robots: readonly Robot[]) => {
   const robotsByPosition = Map.groupBy(
     robots,

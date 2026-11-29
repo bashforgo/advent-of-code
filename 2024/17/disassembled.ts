@@ -1,4 +1,4 @@
-let A = BigInt(Deno.args[0]) || 0n;
+let A = BigInt(Bun.argv[2]) || 0n;
 let B = 0n;
 let C = 0n;
 

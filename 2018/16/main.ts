@@ -2,6 +2,7 @@ import { assertEquals } from "@std/assert";
 import { sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { mapMapValues } from "@utilities/mapMap.ts";
+import { test } from "@utilities/test.ts";
 
 const input = await getInput(2018, 16);
 
@@ -51,7 +52,7 @@ Before: [3, 2, 1, 1]
 9 2 1 2
 After:  [3, 2, 2, 1]
 `;
-  Deno.test("parseInput(example)", () => {
+  test("parseInput(example)", () => {
     const [samples, program] = parseInput(example);
     assertEquals(samples, [
       {
@@ -165,7 +166,7 @@ Before: [3, 2, 1, 1]
 9 2 1 2
 After:  [3, 2, 2, 1]
 `);
-  Deno.test("possibleOpcodesForSample(example)", () => {
+  test("possibleOpcodesForSample(example)", () => {
     assertEquals([...possibleOpcodesForSample(example)], [
       Opcode.addi,
       Opcode.mulr,

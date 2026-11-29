@@ -46,7 +46,7 @@ const step = (lights: Grid<boolean>) => {
   );
 };
 
-// deno-lint-ignore no-unused-vars
+// biome-ignore lint/correctness/noUnusedVariables: kept for debugging
 const printLights = (lights: Grid<boolean>) => {
   console.log(
     lights.map((row) => row.map((l) => (l ? "#" : ".")).join("")).join("\n"),
