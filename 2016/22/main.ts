@@ -13,6 +13,7 @@ import { setPoint } from "@utilities/grid/setPoint.ts";
 import { swap } from "@utilities/grid/swap.ts";
 import { pickN } from "@utilities/pickN.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -41,17 +42,21 @@ interface Node {
   available: number;
 }
 
-const nodes = dataLines.map((line) => {
-  const match = line.match(
-    /node-x(?<x>\d+)-y(?<y>\d+)\s+(?<size>\d+)T\s+(?<used>\d+)T\s+(?<available>\d+)T/,
-  ) ?? unreachable();
+const nodes = dataLines.map((line): Node => {
+  const match =
+    line.match(
+      /node-x(?<x>\d+)-y(?<y>\d+)\s+(?<size>\d+)T\s+(?<used>\d+)T\s+(?<available>\d+)T/,
+    ) ?? unreachable();
 
   return {
-    position: point(Number(match.groups!.x), Number(match.groups!.y)),
-    size: Number(match.groups!.size),
-    used: Number(match.groups!.used),
-    available: Number(match.groups!.available),
-  } as Node;
+    position: point(
+      Number((match.groups ?? throw_()).x),
+      Number((match.groups ?? throw_()).y),
+    ),
+    size: Number((match.groups ?? throw_()).size),
+    used: Number((match.groups ?? throw_()).used),
+    available: Number((match.groups ?? throw_()).available),
+  };
 });
 
 const part1 = () => {
@@ -71,16 +76,20 @@ const part2 = () => {
     Goal = "G",
   }
 
-  const freeNodeSize = nodes.find((node) => node.used === 0)!.size;
+  const freeNodeSize = (nodes.find((node) => node.used === 0) ?? throw_()).size;
   const [width, height] = (() => {
-    const lastNode = nodes.at(-1)!;
+    const lastNode = nodes.at(-1) ?? throw_();
     return [lastNode.position.x + 1, lastNode.position.y + 1];
   })();
   const initialGoalPosition = point(width - 1, 0);
   const targetGoalPosition = point(0, 0);
 
   const grid: Grid<NodeType> = range(1, height)
-    .map(() => range(1, width).map(() => NodeType.Empty).toArray())
+    .map(() =>
+      range(1, width)
+        .map(() => NodeType.Empty)
+        .toArray(),
+    )
     .toArray();
   for (const node of nodes) {
     const type = (() => {
@@ -97,14 +106,13 @@ const part2 = () => {
   const path = aStar(
     grid,
     function* (grid) {
-      const emptyNodePosition = findPosition(
-        grid,
-        (n) => n === NodeType.Empty,
-      )!;
+      const emptyNodePosition =
+        findPosition(grid, (n) => n === NodeType.Empty) ?? throw_();
 
-      for (
-        const adjacent of getAdjacentPointsInBounds(grid, emptyNodePosition)
-      ) {
+      for (const adjacent of getAdjacentPointsInBounds(
+        grid,
+        emptyNodePosition,
+      )) {
         const adjacentNode = getPoint(grid, adjacent);
         if (adjacentNode === NodeType.Obstacle) continue;
 
@@ -114,14 +122,10 @@ const part2 = () => {
     () => 1,
     (grid) => getPoint(grid, targetGoalPosition) === NodeType.Goal,
     (grid) => {
-      const currentGoalPosition = findPosition(
-        grid,
-        (n) => n === NodeType.Goal,
-      )!;
-      const emptyNodePosition = findPosition(
-        grid,
-        (n) => n === NodeType.Empty,
-      )!;
+      const currentGoalPosition =
+        findPosition(grid, (n) => n === NodeType.Goal) ?? throw_();
+      const emptyNodePosition =
+        findPosition(grid, (n) => n === NodeType.Empty) ?? throw_();
       const goalDistance = getManhattanDistance(
         targetGoalPosition,
         currentGoalPosition,
@@ -130,7 +134,7 @@ const part2 = () => {
         currentGoalPosition,
         emptyNodePosition,
       );
-      return (5 * goalDistance) + goalToEmptyDistance;
+      return 5 * goalDistance + goalToEmptyDistance;
     },
   );
 

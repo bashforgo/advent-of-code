@@ -48,23 +48,22 @@ const input = DEBUG
   : await getInput(2024, 25);
 
 const locksAndKeys = input.split("\n\n");
-const [locksStrings, keysStrings] = partition(
-  locksAndKeys,
-  (lockOrKey) => lockOrKey.startsWith("#####"),
+const [locksStrings, keysStrings] = partition(locksAndKeys, (lockOrKey) =>
+  lockOrKey.startsWith("#####"),
 );
 
 const locks = locksStrings
   .map((s) => s.split("\n").map((row) => row.split("")))
   .map((lockGrid) => transpose(lockGrid))
   .map((transposedLock) =>
-    transposedLock.map((row) => sumOf(row, (c) => c === "#" ? 1 : 0) - 1)
+    transposedLock.map((row) => sumOf(row, (c) => (c === "#" ? 1 : 0)) - 1),
   );
 
 const keys = keysStrings
   .map((s) => s.split("\n").map((row) => row.split("")))
   .map((keyGrid) => transpose(keyGrid))
   .map((transposedKey) =>
-    transposedKey.map((row) => sumOf(row, (c) => c === "#" ? 1 : 0) - 1)
+    transposedKey.map((row) => sumOf(row, (c) => (c === "#" ? 1 : 0)) - 1),
   );
 
 const part1 = () => {

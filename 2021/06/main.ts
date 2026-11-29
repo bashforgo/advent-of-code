@@ -2,6 +2,7 @@ import { sumOf } from "@std/collections";
 import { countBy } from "@utilities/countBy.ts";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -20,7 +21,7 @@ const step = (fishes: Map<number, number>): Map<number, number> => {
   const timers = Array.from(fishes.keys()).sort((a, b) => b - a);
 
   for (const timer of timers) {
-    const numberOfFishes = fishes.get(timer)!;
+    const numberOfFishes = fishes.get(timer) ?? throw_();
 
     if (timer === 0) {
       nextFishes.set(8, numberOfFishes);

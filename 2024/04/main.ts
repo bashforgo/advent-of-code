@@ -17,7 +17,10 @@ MXMXAXMASX
 `
   : await getInput(2024, 4);
 
-const matrix = input.trim().split("\n").map((line) => line.split(""));
+const matrix = input
+  .trim()
+  .split("\n")
+  .map((line) => line.split(""));
 
 function* iterate() {
   yield* rows();
@@ -93,8 +96,9 @@ function* iterate3x3() {
 }
 const part2 = iterate3x3()
   .map((subMatrix) => subMatrix.flat().join(""))
-  .filter((word) =>
-    /^(M...A...S|S...A...M)$/.test(word) &&
-    /^(..M.A.S..|..S.A.M..)$/.test(word)
+  .filter(
+    (word) =>
+      /^(M...A...S|S...A...M)$/.test(word) &&
+      /^(..M.A.S..|..S.A.M..)$/.test(word),
   );
 console.log(Array.from(part2).length);

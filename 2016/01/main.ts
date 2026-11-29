@@ -8,6 +8,8 @@ import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
 import { moveBy } from "@utilities/grid/moveBy.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -26,30 +28,31 @@ interface Instruction {
   distance: number;
 }
 
-const instructions = input.trim().split(", ").map((s): Instruction => {
-  const [, turn, distance] = s.match(/(L|R)(\d+)/)!;
-  return { turn: turn as Turn, distance: Number(distance) };
-});
+const instructions = input
+  .trim()
+  .split(", ")
+  .map((s): Instruction => {
+    const [, turn, distance] = s.match(/(L|R)(\d+)/) ?? throw_();
+    return { turn: toEnum(Turn, turn), distance: Number(distance) };
+  });
 
-const turnToDirection = ObjectMap.from<[Turn, Direction], Direction>(
-  [
-    [[Turn.Right, Direction.North], Direction.East],
-    [[Turn.Right, Direction.East], Direction.South],
-    [[Turn.Right, Direction.South], Direction.West],
-    [[Turn.Right, Direction.West], Direction.North],
-    [[Turn.Left, Direction.North], Direction.West],
-    [[Turn.Left, Direction.West], Direction.South],
-    [[Turn.Left, Direction.South], Direction.East],
-    [[Turn.Left, Direction.East], Direction.North],
-  ],
-);
+const turnToDirection = ObjectMap.from<[Turn, Direction], Direction>([
+  [[Turn.Right, Direction.North], Direction.East],
+  [[Turn.Right, Direction.East], Direction.South],
+  [[Turn.Right, Direction.South], Direction.West],
+  [[Turn.Right, Direction.West], Direction.North],
+  [[Turn.Left, Direction.North], Direction.West],
+  [[Turn.Left, Direction.West], Direction.South],
+  [[Turn.Left, Direction.South], Direction.East],
+  [[Turn.Left, Direction.East], Direction.North],
+]);
 
 const part1 = () => {
   const initialPosition = point(0, 0);
   let position = initialPosition;
   let direction = Direction.North;
   for (const { turn, distance } of instructions) {
-    direction = turnToDirection.get([turn, direction])!;
+    direction = turnToDirection.get([turn, direction]) ?? throw_();
     position = moveBy(position, distance, direction);
   }
   return getManhattanDistance(initialPosition, position);
@@ -62,7 +65,7 @@ const part2 = () => {
   let position = initialPosition;
   let direction = Direction.North;
   for (const { turn, distance } of instructions) {
-    direction = turnToDirection.get([turn, direction])!;
+    direction = turnToDirection.get([turn, direction]) ?? throw_();
 
     for (const _ of range(1, distance)) {
       position = getAdjacentPoint(position, direction);

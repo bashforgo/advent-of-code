@@ -1,4 +1,5 @@
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -30,7 +31,7 @@ const getGroup = (start: number) => {
     open.delete(current);
     closed.add(current);
 
-    for (const connection of connections.get(current)!) {
+    for (const connection of connections.get(current) ?? throw_()) {
       if (closed.has(connection)) continue;
       open.add(connection);
     }

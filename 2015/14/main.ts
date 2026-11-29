@@ -1,5 +1,6 @@
 import { maxOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -11,9 +12,10 @@ Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.
 
 const lines = input.trim().split("\n");
 const reindeers = lines.map((line) => {
-  const [, name, flySpeed, flyTime, restTime] = line.match(
-    /(\w+) can fly (\d+) km\/s for (\d+) seconds, but then must rest for (\d+) seconds\./,
-  )!;
+  const [, name, flySpeed, flyTime, restTime] =
+    line.match(
+      /(\w+) can fly (\d+) km\/s for (\d+) seconds, but then must rest for (\d+) seconds\./,
+    ) ?? throw_();
   return {
     name,
     flySpeed: Number(flySpeed),
@@ -29,8 +31,10 @@ const part1 = () => {
     const cycleTime = flyTime + restTime;
     const numberOfCycles = Math.floor(raceTime / cycleTime);
     const remainingTime = raceTime % cycleTime;
-    return numberOfCycles * flySpeed * flyTime +
-      Math.min(flyTime, remainingTime) * flySpeed;
+    return (
+      numberOfCycles * flySpeed * flyTime +
+      Math.min(flyTime, remainingTime) * flySpeed
+    );
   });
 };
 console.log(part1());
@@ -43,18 +47,21 @@ const part2 = () => {
     points: number;
   }
   const reindeerStates = new Map<string, ReindeerState>(
-    reindeers.map(({ name, flyTime }) => [name, {
-      distance: 0,
-      isFlying: true,
-      until: flyTime,
-      points: 0,
-    }]),
+    reindeers.map(({ name, flyTime }) => [
+      name,
+      {
+        distance: 0,
+        isFlying: true,
+        until: flyTime,
+        points: 0,
+      },
+    ]),
   );
 
   let maxDistance = 0;
   for (let i = 1; i <= raceTime; i++) {
     for (const reindeer of reindeers) {
-      const state = reindeerStates.get(reindeer.name)!;
+      const state = reindeerStates.get(reindeer.name) ?? throw_();
       if (state.isFlying) state.distance += reindeer.flySpeed;
 
       if (state.until === i) {

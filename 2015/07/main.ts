@@ -28,17 +28,17 @@ enum InstructionType {
 type Instruction =
   | { type: InstructionType.Value; value: string; output: string }
   | {
-    type: InstructionType.And | InstructionType.Or;
-    left: string;
-    right: string;
-    output: string;
-  }
+      type: InstructionType.And | InstructionType.Or;
+      left: string;
+      right: string;
+      output: string;
+    }
   | {
-    type: InstructionType.LShift | InstructionType.RShift;
-    input: string;
-    value: number;
-    output: string;
-  }
+      type: InstructionType.LShift | InstructionType.RShift;
+      input: string;
+      value: number;
+      output: string;
+    }
   | { type: InstructionType.Not; input: string; output: string };
 
 const instructions = input
@@ -66,9 +66,8 @@ const instructions = input
     if (match != null) {
       const [, input, type, value, output] = match;
       return {
-        type: type === "LSHIFT"
-          ? InstructionType.LShift
-          : InstructionType.RShift,
+        type:
+          type === "LSHIFT" ? InstructionType.LShift : InstructionType.RShift,
         input,
         value: Number(value),
         output,

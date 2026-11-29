@@ -2,6 +2,7 @@ import { getPoint } from "@utilities/grid/getPoint.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { makeGrid } from "@utilities/grid/makeGrid.ts";
 import { Rectangle } from "@utilities/grid/Rectangle.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 export const subGrid = <T>(
   grid: Grid<T>,
@@ -10,7 +11,7 @@ export const subGrid = <T>(
   return makeGrid(
     width,
     height,
-    ({ x: dx, y: dy }) => getPoint(grid, { x: x + dx, y: y + dy })!,
+    ({ x: dx, y: dy }) => getPoint(grid, { x: x + dx, y: y + dy }) ?? throw_(),
   );
 };
 
@@ -20,7 +21,7 @@ export function* subGridValues<T>(
 ): Generator<T> {
   for (let dy = 0; dy < height; dy++) {
     for (let dx = 0; dx < width; dx++) {
-      yield getPoint(grid, { x: x + dx, y: y + dy })!;
+      yield getPoint(grid, { x: x + dx, y: y + dy }) ?? throw_();
     }
   }
 }

@@ -1,5 +1,6 @@
 import { unreachable } from "@std/assert";
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -37,14 +38,14 @@ type Operation =
   | { type: OperationType.Move; x: number; y: number };
 
 const operations = lines.map((line): Operation => {
-  let match: RegExpMatchArray | null = null;
+  let match: RegExpMatchArray | null;
 
   match = line.match(/^swap position (?<x>\d+) with position (?<y>\d+)$/);
   if (match != null) {
     return {
       type: OperationType.SwapPosition,
-      x: Number(match.groups!.x),
-      y: Number(match.groups!.y),
+      x: Number((match.groups ?? throw_()).x),
+      y: Number((match.groups ?? throw_()).y),
     };
   }
 
@@ -52,8 +53,8 @@ const operations = lines.map((line): Operation => {
   if (match != null) {
     return {
       type: OperationType.SwapLetter,
-      x: match.groups!.x,
-      y: match.groups!.y,
+      x: (match.groups ?? throw_()).x,
+      y: (match.groups ?? throw_()).y,
     };
   }
 
@@ -61,7 +62,7 @@ const operations = lines.map((line): Operation => {
   if (match != null) {
     return {
       type: OperationType.RotateLeft,
-      x: Number(match.groups!.x),
+      x: Number((match.groups ?? throw_()).x),
     };
   }
 
@@ -69,7 +70,7 @@ const operations = lines.map((line): Operation => {
   if (match != null) {
     return {
       type: OperationType.RotateRight,
-      x: Number(match.groups!.x),
+      x: Number((match.groups ?? throw_()).x),
     };
   }
 
@@ -77,7 +78,7 @@ const operations = lines.map((line): Operation => {
   if (match != null) {
     return {
       type: OperationType.RotateBasedOnPosition,
-      x: match.groups!.x,
+      x: (match.groups ?? throw_()).x,
     };
   }
 
@@ -85,8 +86,8 @@ const operations = lines.map((line): Operation => {
   if (match != null) {
     return {
       type: OperationType.Reverse,
-      x: Number(match.groups!.x),
-      y: Number(match.groups!.y),
+      x: Number((match.groups ?? throw_()).x),
+      y: Number((match.groups ?? throw_()).y),
     };
   }
 
@@ -94,8 +95,8 @@ const operations = lines.map((line): Operation => {
   if (match != null) {
     return {
       type: OperationType.Move,
-      x: Number(match.groups!.x),
-      y: Number(match.groups!.y),
+      x: Number((match.groups ?? throw_()).x),
+      y: Number((match.groups ?? throw_()).y),
     };
   }
 
@@ -136,7 +137,11 @@ const applyReverse = (s: string, x: number, y: number) => {
   const [start, end] = x < y ? [x, y] : [y, x];
 
   const prefix = s.slice(0, start);
-  const middle = s.slice(start, end + 1).split("").reverse().join("");
+  const middle = s
+    .slice(start, end + 1)
+    .split("")
+    .reverse()
+    .join("");
   const suffix = s.slice(end + 1);
   return `${prefix}${middle}${suffix}`;
 };

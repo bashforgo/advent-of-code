@@ -7,9 +7,9 @@ import { ObjectSet } from "@utilities/ObjectSet.ts";
 
 const DEBUG = false;
 const [size, input] = DEBUG
-  ? [
-    6,
-    `\
+  ? ([
+      6,
+      `\
 5,4
 4,2
 4,5
@@ -36,13 +36,16 @@ const [size, input] = DEBUG
 1,6
 2,0
 `,
-  ] as const
-  : [70, await getInput(2024, 18)] as const;
+    ] as const)
+  : ([70, await getInput(2024, 18)] as const);
 
-const bytes = input.trim().split("\n").map((line) => {
-  const [x, y] = line.split(",").map(Number);
-  return point(x, y);
-});
+const bytes = input
+  .trim()
+  .split("\n")
+  .map((line) => {
+    const [x, y] = line.split(",").map(Number);
+    return point(x, y);
+  });
 
 const printMap = (points: Point[]) => {
   const width = size + 1;

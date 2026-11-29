@@ -19,14 +19,14 @@ interface Node {
 }
 
 const parseNode = (licenseFile: number[]): Node => {
-  const [quantityOfChildNodes, quantityOfMetadata] = licenseFile
-    .splice(0, 2);
+  const [quantityOfChildNodes, quantityOfMetadata] = licenseFile.splice(0, 2);
 
-  const children = quantityOfChildNodes === 0
-    ? []
-    : range(1, quantityOfChildNodes)
-      .map(() => parseNode(licenseFile))
-      .toArray();
+  const children =
+    quantityOfChildNodes === 0
+      ? []
+      : range(1, quantityOfChildNodes)
+          .map(() => parseNode(licenseFile))
+          .toArray();
 
   const metadata = licenseFile.splice(0, quantityOfMetadata);
 
@@ -49,14 +49,16 @@ const part1 = () => {
 console.log(part1());
 
 const getValue = memoize((node: Node): number => {
-  return node.children.length === 0 ? sumOf(node.metadata, identity) : sumOf(
-    node.metadata.map((ordinal) => {
-      const index = ordinal - 1;
-      const child = node.children.at(index);
-      return child == null ? 0 : getValue(child);
-    }),
-    identity,
-  );
+  return node.children.length === 0
+    ? sumOf(node.metadata, identity)
+    : sumOf(
+        node.metadata.map((ordinal) => {
+          const index = ordinal - 1;
+          const child = node.children.at(index);
+          return child == null ? 0 : getValue(child);
+        }),
+        identity,
+      );
 });
 
 const part2 = () => {

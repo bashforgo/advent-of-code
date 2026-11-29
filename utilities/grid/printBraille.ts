@@ -1,6 +1,8 @@
 import { Grid } from "@utilities/grid/Grid.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
+import { isInBounds } from "@utilities/grid/isInBounds.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 export const printBraille = <T>(
   grid: Grid<T>,
@@ -12,7 +14,9 @@ export const printBraille = <T>(
   printBrailleRaw(
     width,
     height,
-    (point) => getPixel(getPoint(grid, point)!, point),
+    (point) =>
+      isInBounds(grid, point) &&
+      getPixel(getPoint(grid, point) ?? throw_(), point),
   );
 };
 
@@ -51,21 +55,15 @@ type Braille = readonly [
   [boolean, boolean],
   [boolean, boolean],
 ];
-const getChar = (
-  [
-    [_1, _4],
-    [_2, _5],
-    [_3, _6],
-    [_7, _8],
-  ]: Braille,
-) => {
-  const code = Number(_1) << 0 |
-    Number(_2) << 1 |
-    Number(_3) << 2 |
-    Number(_4) << 3 |
-    Number(_5) << 4 |
-    Number(_6) << 5 |
-    Number(_7) << 6 |
-    Number(_8) << 7;
+const getChar = ([[_1, _4], [_2, _5], [_3, _6], [_7, _8]]: Braille) => {
+  const code =
+    (Number(_1) << 0) |
+    (Number(_2) << 1) |
+    (Number(_3) << 2) |
+    (Number(_4) << 3) |
+    (Number(_5) << 4) |
+    (Number(_6) << 5) |
+    (Number(_7) << 6) |
+    (Number(_8) << 7);
   return String.fromCharCode(0x2800 + code);
 };

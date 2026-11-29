@@ -24,23 +24,18 @@ interface Range {
   end: number;
 }
 
-const [inputFreshRanges, inputIngredients] = input
-  .trim()
-  .split("\n\n");
+const [inputFreshRanges, inputIngredients] = input.trim().split("\n\n");
 
-const freshRanges = inputFreshRanges
-  .split("\n")
-  .map((line): Range => {
-    const [start, end] = line.split("-").map(Number);
-    return { start, end };
-  });
+const freshRanges = inputFreshRanges.split("\n").map((line): Range => {
+  const [start, end] = line.split("-").map(Number);
+  return { start, end };
+});
 
-const freshRangesSortedByStart = freshRanges
-  .toSorted((a, b) => ascend(a.start, b.start) || ascend(a.end, b.end));
+const freshRangesSortedByStart = freshRanges.toSorted(
+  (a, b) => ascend(a.start, b.start) || ascend(a.end, b.end),
+);
 
-const ingredients = inputIngredients
-  .split("\n")
-  .map(Number);
+const ingredients = inputIngredients.split("\n").map(Number);
 
 const findFreshRange = (ingredient: number) =>
   freshRangesSortedByStart
@@ -49,9 +44,8 @@ const findFreshRange = (ingredient: number) =>
     .find(({ end }) => end >= ingredient);
 
 const part1 = () => {
-  return sumOf(
-    ingredients,
-    (ingredient) => findFreshRange(ingredient) != null ? 1 : 0,
+  return sumOf(ingredients, (ingredient) =>
+    findFreshRange(ingredient) != null ? 1 : 0,
   );
 };
 console.log(part1());
@@ -64,8 +58,9 @@ const part2 = () => {
     const range = findFreshRange(ingredient);
 
     if (range == null) {
-      const nextRange = freshRangesSortedByStart
-        .find(({ start }) => start > ingredient);
+      const nextRange = freshRangesSortedByStart.find(
+        ({ start }) => start > ingredient,
+      );
       if (nextRange == null) break;
       ingredient = nextRange.start;
     } else {

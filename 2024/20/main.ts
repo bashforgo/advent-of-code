@@ -43,7 +43,7 @@ const map: Grid<Tile> = lines.map((line) =>
       default:
         return Tile.Empty;
     }
-  })
+  }),
 );
 
 const start = (() => {
@@ -58,16 +58,14 @@ const end = (() => {
 const noCheatResult = dijkstras(
   start,
   (point) =>
-    getAdjacentPointsInBounds(map, point)
-      .filter((point) => getPoint(map, point) === Tile.Empty),
+    getAdjacentPointsInBounds(map, point).filter(
+      (point) => getPoint(map, point) === Tile.Empty,
+    ),
   () => 1,
 );
 const noCheatPath = getPath(end, noCheatResult.previous);
 
-function* cheatSavings(
-  minTimeSaving: number,
-  maxCheatDistance: number,
-) {
+function* cheatSavings(minTimeSaving: number, maxCheatDistance: number) {
   const length = noCheatPath.length;
   for (let i = 0; i < length; i++) {
     for (let j = i + 1 + minTimeSaving; j < length; j++) {
@@ -84,10 +82,6 @@ function* cheatSavings(
   }
 }
 
-console.log(
-  sumOf(cheatSavings(DEBUG ? 20 : 100, 2), () => 1),
-);
+console.log(sumOf(cheatSavings(DEBUG ? 20 : 100, 2), () => 1));
 
-console.log(
-  sumOf(cheatSavings(DEBUG ? 70 : 100, 20), () => 1),
-);
+console.log(sumOf(cheatSavings(DEBUG ? 70 : 100, 20), () => 1));

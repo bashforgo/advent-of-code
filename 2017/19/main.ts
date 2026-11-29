@@ -13,13 +13,13 @@ import { gridEntries } from "@utilities/grid/gridEntries.ts";
 const DEBUG = false;
 const input = DEBUG
   ? [
-    "     |          ",
-    "     |  +--+    ",
-    "     A  |  C    ",
-    " F---|----E|--+ ",
-    "     |  |  |  D ",
-    "     +B-+  +--+ ",
-  ].join("\n")
+      "     |          ",
+      "     |  +--+    ",
+      "     A  |  C    ",
+      " F---|----E|--+ ",
+      "     |  |  |  D ",
+      "     +B-+  +--+ ",
+    ].join("\n")
   : await getInput(2017, 19);
 
 const lines = input.split("\n").filter(Boolean);
@@ -30,8 +30,7 @@ enum TileType {
 }
 
 type Tile =
-  | { type: TileType.Empty }
-  | { type: TileType.Pipe; waypoint?: string };
+  { type: TileType.Empty } | { type: TileType.Pipe; waypoint?: string };
 
 const grid: Grid<Tile> = lines.map((line) =>
   line.split("").map((char) => {
@@ -45,13 +44,13 @@ const grid: Grid<Tile> = lines.map((line) =>
       default:
         return { type: TileType.Pipe, waypoint: char };
     }
-  })
+  }),
 );
 const emptyTile = () => ({ type: TileType.Empty });
 
 const [startingPoint] =
   gridEntries(grid).find(([_, tile]) => tile.type === TileType.Pipe) ??
-    unreachable();
+  unreachable();
 
 let position = startingPoint;
 let direction = Direction.South;
@@ -60,11 +59,11 @@ let numberOfSteps = 1;
 
 while (true) {
   const tile = getPoint(grid, position) ?? unreachable();
-  path = "waypoint" in tile ? `${path}${tile.waypoint}` : path;
+  path = "waypoint" in tile ? `${path}${String(tile.waypoint)}` : path;
 
   const nextPositionCandidate = getAdjacentPoint(position, direction);
-  const nextTileCandidate = getPoint(grid, nextPositionCandidate) ??
-    emptyTile();
+  const nextTileCandidate =
+    getPoint(grid, nextPositionCandidate) ?? emptyTile();
 
   if (nextTileCandidate.type === TileType.Empty) {
     const nextDirection = (() => {

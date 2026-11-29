@@ -3,6 +3,7 @@ import { sumOf } from "@std/collections";
 import { BinaryHeap } from "@std/data-structures";
 import { ObjectMap } from "./ObjectMap.ts";
 import { ObjectSet } from "./ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 export const dijkstras = <T>(
   start: T,
@@ -21,7 +22,7 @@ export const dijkstras = <T>(
   queue.push(start);
 
   while (!queue.isEmpty()) {
-    const current = queue.pop()!;
+    const current = queue.pop() ?? throw_();
 
     if (visited.has(current)) continue;
     visited.add(current);
@@ -43,17 +44,11 @@ export const dijkstras = <T>(
   return { distances, previous };
 };
 
-export const getPath = <T>(
-  end: T,
-  previous: ObjectMap<T, ObjectSet<T>>,
-) => {
+export const getPath = <T>(end: T, previous: ObjectMap<T, ObjectSet<T>>) => {
   return getPaths(end, previous).next().value ?? [];
 };
 
-export function* getPaths<T>(
-  end: T,
-  previous: ObjectMap<T, ObjectSet<T>>,
-) {
+export function* getPaths<T>(end: T, previous: ObjectMap<T, ObjectSet<T>>) {
   yield* inner(end, []);
   return;
 
@@ -77,10 +72,7 @@ export function getNumberOfPaths<T>(
     const previousNodes = previous.get(end);
     if (previousNodes == null) return 0;
     if (previousNodes.size === 0) return 1;
-    return sumOf(
-      previousNodes,
-      (node) => memoized(node),
-    );
+    return sumOf(previousNodes, (node) => memoized(node));
   };
   const memoized = memoize<typeof inner, T, ObjectMap<T, number>>(inner, {
     cache: new ObjectMap(),

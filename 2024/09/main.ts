@@ -14,9 +14,7 @@ enum BlockType {
   File = "File",
   Empty = "Empty",
 }
-type Block =
-  | { type: BlockType.File; id: number }
-  | { type: BlockType.Empty };
+type Block = { type: BlockType.File; id: number } | { type: BlockType.Empty };
 
 const inputDisk: Block[] = [];
 let id = 0;
@@ -62,22 +60,15 @@ const compactFragments = () => {
       continue;
     }
 
-    [
-      disk[headIndex],
-      disk[tailIndex],
-    ] = [
-      disk[tailIndex],
-      disk[headIndex],
-    ];
+    [disk[headIndex], disk[tailIndex]] = [disk[tailIndex], disk[headIndex]];
   }
 
   return disk;
 };
 
 console.log(
-  sumOf(
-    compactFragments().entries(),
-    ([index, block]) => block.type === BlockType.File ? index * block.id : 0,
+  sumOf(compactFragments().entries(), ([index, block]) =>
+    block.type === BlockType.File ? index * block.id : 0,
   ),
 );
 
@@ -132,8 +123,7 @@ const compactFiles = () => {
 };
 
 console.log(
-  sumOf(
-    compactFiles().entries(),
-    ([index, block]) => block.type === BlockType.File ? index * block.id : 0,
+  sumOf(compactFiles().entries(), ([index, block]) =>
+    block.type === BlockType.File ? index * block.id : 0,
   ),
 );

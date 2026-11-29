@@ -33,23 +33,20 @@ const computeScannerDepthAtTime = (scanner: Scanner, time: number) => {
 };
 
 const part1 = () => {
-  return sumOf(
-    scanners,
-    (scanner) =>
-      computeScannerDepthAtTime(scanner, scanner.depth) === 0
-        ? scanner.depth * scanner.range
-        : 0,
+  return sumOf(scanners, (scanner) =>
+    computeScannerDepthAtTime(scanner, scanner.depth) === 0
+      ? scanner.depth * scanner.range
+      : 0,
   );
 };
 console.log(part1());
 
 const part2 = () => {
-  return range(1, Infinity)
-    .find((delay) =>
-      scanners.every(
-        (scanner) =>
-          computeScannerDepthAtTime(scanner, scanner.depth + delay) !== 0,
-      )
-    );
+  return range(1, Infinity).find((delay) =>
+    scanners.every(
+      (scanner) =>
+        computeScannerDepthAtTime(scanner, scanner.depth + delay) !== 0,
+    ),
+  );
 };
 console.log(part2());

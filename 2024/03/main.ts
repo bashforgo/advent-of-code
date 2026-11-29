@@ -1,5 +1,6 @@
 import { sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const input = await getInput(2024, 3);
 
@@ -11,7 +12,7 @@ const expressionRegex = new RegExp(
   "g",
 );
 
-const expressions = input.match(expressionRegex)!;
+const expressions = input.match(expressionRegex) ?? throw_();
 
 let isEnabled = true;
 const enabledMulExpressions = expressions.filter((expression) => {
@@ -27,7 +28,7 @@ const enabledMulExpressions = expressions.filter((expression) => {
 });
 
 const sum = sumOf(enabledMulExpressions, (expression) => {
-  const [, a, b] = expression.match(mulExpressionRegex)!;
+  const [, a, b] = expression.match(mulExpressionRegex) ?? throw_();
   return Number(a) * Number(b);
 });
 console.log(sum);

@@ -10,19 +10,22 @@ const input = DEBUG
 ^v^v^v^v^v
 `
   : await getInput(2015, 3);
-const directions = input.trim().split("").map((char) => {
-  switch (char) {
-    case "^":
-      return Direction.North;
-    case ">":
-      return Direction.East;
-    case "v":
-      return Direction.South;
-    case "<":
-      return Direction.West;
-  }
-  throw new Error();
-});
+const directions = input
+  .trim()
+  .split("")
+  .map((char) => {
+    switch (char) {
+      case "^":
+        return Direction.North;
+      case ">":
+        return Direction.East;
+      case "v":
+        return Direction.South;
+      case "<":
+        return Direction.West;
+    }
+    throw new Error();
+  });
 
 const part1 = () => {
   let current = point(0, 0);
@@ -38,10 +41,7 @@ const part1 = () => {
 console.log(part1());
 
 const part2 = () => {
-  const current = [
-    point(0, 0),
-    point(0, 0),
-  ];
+  const current = [point(0, 0), point(0, 0)];
   const visited = ObjectSet.from(current);
 
   for (let i = 0; i < directions.length; i++) {

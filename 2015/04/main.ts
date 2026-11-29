@@ -9,16 +9,16 @@ abcdef
   : await getInput(2015, 4);
 
 const part1 = () => {
-  for (let i = 0;; i++) {
-    const hash = md5(`${input.trim()}${i}`);
+  for (let i = 0; ; i++) {
+    const hash = md5(`${input.trim()}${String(i)}`);
     if (hash.startsWith("0".repeat(5))) return i;
   }
 };
 console.log(part1());
 
 const part2 = () => {
-  for (let i = 0;; i++) {
-    const hash = md5(`${input.trim()}${i}`);
+  for (let i = 0; ; i++) {
+    const hash = md5(`${input.trim()}${String(i)}`);
     if (hash.startsWith("0".repeat(6))) return i;
   }
 };

@@ -8,6 +8,7 @@ import { Rectangle } from "@utilities/grid/Rectangle.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -31,20 +32,19 @@ const points = ObjectSet.from(
     }),
 );
 
-const minX = minOf(points, (p) => p.x)! - 1;
-const minY = minOf(points, (p) => p.y)! - 1;
-const maxX = maxOf(points, (p) => p.x)! + 1;
-const maxY = maxOf(points, (p) => p.y)! + 1;
+const minX = (minOf(points, (p) => p.x) ?? throw_()) - 1;
+const minY = (minOf(points, (p) => p.y) ?? throw_()) - 1;
+const maxX = (maxOf(points, (p) => p.x) ?? throw_()) + 1;
+const maxY = (maxOf(points, (p) => p.y) ?? throw_()) + 1;
 const width = maxX - minX + 1;
 const height = maxY - minY + 1;
 
 const getClosestPoints = (from: Point) => {
-  const pointsByDistance = Map.groupBy(
-    points,
-    (to) => getManhattanDistance(from, to),
+  const pointsByDistance = Map.groupBy(points, (to) =>
+    getManhattanDistance(from, to),
   );
-  const minDistance = minBy(pointsByDistance.keys(), identity)!;
-  return pointsByDistance.get(minDistance)!;
+  const minDistance = minBy(pointsByDistance.keys(), identity) ?? throw_();
+  return pointsByDistance.get(minDistance) ?? throw_();
 };
 
 const floodFill = (
@@ -56,7 +56,7 @@ const floodFill = (
 
   const stack = [from];
   while (stack.length > 0) {
-    const point = stack.pop()!;
+    const point = stack.pop() ?? throw_();
 
     const shouldFill = predicate?.(point) ?? true;
     if (!shouldFill) continue;
@@ -66,8 +66,9 @@ const floodFill = (
     filled.add(point);
 
     stack.push(
-      ...getAdjacentPoints(point)
-        .filter((p) => isInBoundsOfRectangle(bounds, p)),
+      ...getAdjacentPoints(point).filter((p) =>
+        isInBoundsOfRectangle(bounds, p),
+      ),
     );
   }
 

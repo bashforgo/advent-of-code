@@ -13,9 +13,7 @@ const input = DEBUG
 `
   : await getInput(2025, 3);
 
-const banks = input
-  .trim()
-  .split("\n");
+const banks = input.trim().split("\n");
 
 const part1 = () => {
   function* regExpsGenerator() {
@@ -43,13 +41,14 @@ const part2 = () => {
     let lastPickedIndex = -1;
     const pickedDigits: number[] = [];
     for (const pick of range(1, NUMBER_OF_PICKS)) {
-      const [pickedIndex, pickedDigit] = maxBy(
-        digits
-          .entries()
-          .drop(lastPickedIndex + 1)
-          .take(length - (NUMBER_OF_PICKS - pick) - lastPickedIndex - 1),
-        ([_, digit]) => digit,
-      ) ?? throw_();
+      const [pickedIndex, pickedDigit] =
+        maxBy(
+          digits
+            .entries()
+            .drop(lastPickedIndex + 1)
+            .take(length - (NUMBER_OF_PICKS - pick) - lastPickedIndex - 1),
+          ([_, digit]) => digit,
+        ) ?? throw_();
       lastPickedIndex = pickedIndex;
       pickedDigits.push(pickedDigit);
     }

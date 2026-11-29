@@ -20,7 +20,7 @@ const TOP_FLOOR = 3;
 
 const lines = input.trim().split("\n");
 
-type Element = string & { "ElementType": true };
+type Element = string & { ElementType: true };
 interface State {
   elevator: number;
   generators: Record<Element, number>;
@@ -34,22 +34,18 @@ const elements = new Set(
 const initialState = {
   elevator: BOTTOM_FLOOR,
   generators: Object.fromEntries(
-    elements.values().map((
-      element,
-    ) => {
+    elements.values().map((element) => {
       const floor = lines.findIndex((line) =>
-        line.includes(`${element} generator`)
-      )!;
+        line.includes(`${element} generator`),
+      );
       return [element, floor];
     }),
   ),
   microchips: Object.fromEntries(
-    elements.values().map((
-      element,
-    ) => {
+    elements.values().map((element) => {
       const floor = lines.findIndex((line) =>
-        line.includes(`${element}-compatible microchip`)
-      )!;
+        line.includes(`${element}-compatible microchip`),
+      );
       return [element, floor];
     }),
   ),
@@ -71,7 +67,8 @@ const formatState = (state: State) => {
     .map((floor) => {
       const elevator = state.elevator === floor ? "E" : ".";
       const { generators, microchips } = getItems(state, floor);
-      const items = elements.values()
+      const items = elements
+        .values()
         .map((element) => {
           const key = element[0].toUpperCase();
           const generator = generators.has(element) ? `${key}G` : ".";
@@ -80,7 +77,7 @@ const formatState = (state: State) => {
         })
         .toArray()
         .join("\t");
-      return `F${floor + 1}\t${elevator}\t${items}`;
+      return `F${String(floor + 1)}\t${elevator}\t${items}`;
     })
     .toArray()
     .toReversed()
@@ -94,9 +91,8 @@ function* adjacentFloors(floor: number) {
 
 function* adjacentStates(state: State): Generator<State> {
   const { elevator, generators, microchips } = state;
-  const movableItems = mapValues(
-    getItems(state, elevator),
-    (is) => Array.from(is),
+  const movableItems = mapValues(getItems(state, elevator), (is) =>
+    Array.from(is),
   );
   for (const adjacentFloor of adjacentFloors(elevator)) {
     for (const generator of movableItems.generators) {
@@ -162,10 +158,12 @@ const part1 = () => {
     (s) => adjacentStates(s).filter((s) => isValidState(s)),
     () => 1,
     (s) => {
-      const allGeneratorsOnTopFloor = Object.values(s.generators)
-        .every((f) => f === TOP_FLOOR);
-      const allMicrochipsOnTopFloor = Object.values(s.microchips)
-        .every((f) => f === TOP_FLOOR);
+      const allGeneratorsOnTopFloor = Object.values(s.generators).every(
+        (f) => f === TOP_FLOOR,
+      );
+      const allMicrochipsOnTopFloor = Object.values(s.microchips).every(
+        (f) => f === TOP_FLOOR,
+      );
       return allGeneratorsOnTopFloor && allMicrochipsOnTopFloor;
     },
     (s) =>
@@ -200,10 +198,12 @@ const part2 = () => {
     },
     () => 1,
     (s) => {
-      const allGeneratorsOnTopFloor = Object.values(s.generators)
-        .every((f) => f === TOP_FLOOR);
-      const allMicrochipsOnTopFloor = Object.values(s.microchips)
-        .every((f) => f === TOP_FLOOR);
+      const allGeneratorsOnTopFloor = Object.values(s.generators).every(
+        (f) => f === TOP_FLOOR,
+      );
+      const allMicrochipsOnTopFloor = Object.values(s.microchips).every(
+        (f) => f === TOP_FLOOR,
+      );
       return allGeneratorsOnTopFloor && allMicrochipsOnTopFloor;
     },
     (s) =>

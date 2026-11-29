@@ -2,6 +2,7 @@ import { maxBy, slidingWindows, sumOf, unzip } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -67,7 +68,7 @@ const buyersPatternToPriceMap = buyers.map((b) => {
   for (const pattern of slidingWindows(prices, 4)) {
     const [pricePattern, changePattern] = unzip(pattern);
     if (patternToPriceMap.has(changePattern)) continue;
-    patternToPriceMap.set(changePattern, pricePattern.at(-1)!);
+    patternToPriceMap.set(changePattern, pricePattern.at(-1) ?? throw_());
   }
   return patternToPriceMap;
 });
@@ -85,5 +86,6 @@ for (const pattern of allPriceChangePatterns) {
 }
 console.log(sellsByPattern);
 
-const [bestPattern, sells] = maxBy(sellsByPattern, ([, sells]) => sells)!;
+const [bestPattern, sells] =
+  maxBy(sellsByPattern, ([, sells]) => sells) ?? throw_();
 console.log(bestPattern, sells);

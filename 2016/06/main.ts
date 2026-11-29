@@ -31,11 +31,12 @@ const characterArrays = lines.map((line) => line.split(""));
 const part1 = () => {
   const positions = transpose(characterArrays);
   const positionCharacterFrequencies = positions.map((position) =>
-    countBy(position, identity)
+    countBy(position, identity),
   );
   return positionCharacterFrequencies
     .map((frequency) => {
-      const [[mostFrequentCharacter]] = frequency.entries()
+      const [[mostFrequentCharacter]] = frequency
+        .entries()
         .toArray()
         .sort(([, a], [, b]) => b - a);
       return mostFrequentCharacter;
@@ -47,11 +48,12 @@ console.log(part1());
 const part2 = () => {
   const positions = transpose(characterArrays);
   const positionCharacterFrequencies = positions.map((position) =>
-    countBy(position, identity)
+    countBy(position, identity),
   );
   return positionCharacterFrequencies
     .map((frequency) => {
-      const [[leastFrequentCharacter]] = frequency.entries()
+      const [[leastFrequentCharacter]] = frequency
+        .entries()
         .toArray()
         .sort(([, a], [, b]) => a - b);
       return leastFrequentCharacter;

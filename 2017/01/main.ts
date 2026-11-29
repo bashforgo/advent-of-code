@@ -12,9 +12,8 @@ const captcha = input.trim();
 
 const part1 = () => {
   const circularCaptcha = `${captcha}${captcha[0]}`;
-  return sumOf(
-    circularCaptcha.matchAll(/(\d)(?=\1)/g),
-    ([, digit]) => Number(digit),
+  return sumOf(circularCaptcha.matchAll(/(\d)(?=\1)/g), ([, digit]) =>
+    Number(digit),
   );
 };
 console.log(part1());
@@ -22,7 +21,7 @@ console.log(part1());
 const part2 = () => {
   const halfLength = captcha.length / 2;
   const oneHalfCaptcha = `${captcha}${captcha.slice(0, halfLength)}`;
-  const regExp = new RegExp(`(\\d)(?=.{${halfLength - 1}}\\1)`, "g");
+  const regExp = new RegExp(`(\\d)(?=.{${String(halfLength - 1)}}\\1)`, "g");
   return sumOf(oneHalfCaptcha.matchAll(regExp), ([, digit]) => Number(digit));
 };
 console.log(part2());

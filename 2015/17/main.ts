@@ -15,10 +15,7 @@ const input = DEBUG
 const lines = input.trim().split("\n");
 const containers = lines.map(Number).sort((a, b) => b - a);
 
-function* compositions(
-  x: number,
-  ys: number[],
-): Generator<number[]> {
+function* compositions(x: number, ys: number[]): Generator<number[]> {
   const ysThatFit = ys.filter((y) => y <= x);
   if (ysThatFit.length === 0) {
     return;

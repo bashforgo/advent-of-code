@@ -3,6 +3,7 @@ import { maxOf, slidingWindows } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { pickN } from "@utilities/pickN.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -30,26 +31,21 @@ const lines = input.trim().split("\n");
 
 const redTilePoints = lines.map((line) => {
   const [x, y] = line.split(",").map(Number);
-  return point(Number(x), Number(y));
+  return point(x, y);
 });
 
 const rectangles = () =>
-  pickN(redTilePoints, 2)
-    .map(([a, b]): Rectangle => {
-      const area = (Math.abs(b.x - a.x) + 1) * (Math.abs(b.y - a.y) + 1);
-      return { a, b, area };
-    });
+  pickN(redTilePoints, 2).map(([a, b]): Rectangle => {
+    const area = (Math.abs(b.x - a.x) + 1) * (Math.abs(b.y - a.y) + 1);
+    return { a, b, area };
+  });
 
 const part1 = () => {
-  return maxOf(rectangles(), (area) => area.area)!;
+  return maxOf(rectangles(), (area) => area.area) ?? throw_();
 };
 console.log(part1());
 
-const doesEdgeIntersectRectangle = (
-  [p, q]: Edge,
-  a: Point,
-  b: Point,
-) => {
+const doesEdgeIntersectRectangle = ([p, q]: Edge, a: Point, b: Point) => {
   const minX = Math.min(a.x, b.x);
   const maxX = Math.max(a.x, b.x);
   const minY = Math.min(a.y, b.y);
@@ -83,12 +79,13 @@ const part2 = () => {
     2,
   ) as Edge[];
 
-  return maxOf(
-    rectangles()
-      .filter(({ a, b }) =>
-        edges.every((edge) => !doesEdgeIntersectRectangle(edge, a, b))
+  return (
+    maxOf(
+      rectangles().filter(({ a, b }) =>
+        edges.every((edge) => !doesEdgeIntersectRectangle(edge, a, b)),
       ),
-    (area) => area.area,
-  )!;
+      (area) => area.area,
+    ) ?? throw_()
+  );
 };
 console.log(part2());

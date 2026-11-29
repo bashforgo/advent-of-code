@@ -21,10 +21,13 @@ interface Component {
   b: number;
 }
 
-const components = input.trim().split("\n").map((line) => {
-  const [a, b] = line.split("/").map(Number);
-  return { a, b };
-});
+const components = input
+  .trim()
+  .split("\n")
+  .map((line) => {
+    const [a, b] = line.split("/").map(Number);
+    return { a, b };
+  });
 
 const componentsByPort = new Map<number, Component[]>();
 for (const component of components) {
@@ -41,9 +44,10 @@ function* bridges(
   currentPort: number = 0,
   availableComponents = ObjectSet.from(components),
 ): Generator<Component[]> {
-  const availableComponentsForPort = componentsByPort.get(currentPort)
-    ?.filter((component) => availableComponents.has(component)) ??
-    [];
+  const availableComponentsForPort =
+    componentsByPort
+      .get(currentPort)
+      ?.filter((component) => availableComponents.has(component)) ?? [];
   for (const component of availableComponentsForPort) {
     const nextPort = component.a === currentPort ? component.b : component.a;
     const nextAvailableComponents = availableComponents.without(component);

@@ -2,6 +2,7 @@ import { unreachable } from "@std/assert";
 import { sortBy, sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { pickN } from "@utilities/pickN.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -26,9 +27,9 @@ const bossStatsMap = new Map(
   }),
 );
 const bossStats: CharacterStats = {
-  hitPoints: bossStatsMap.get("Hit Points")!,
-  damage: bossStatsMap.get("Damage")!,
-  armor: bossStatsMap.get("Armor")!,
+  hitPoints: bossStatsMap.get("Hit Points") ?? throw_(),
+  damage: bossStatsMap.get("Damage") ?? throw_(),
+  armor: bossStatsMap.get("Armor") ?? throw_(),
 };
 
 interface ItemStats {
@@ -128,9 +129,8 @@ const fight = (player: CharacterStats, boss: CharacterStats) => {
 };
 
 const part1 = () => {
-  const itemCombinationsByCost = sortBy(
-    Array.from(itemCombinations()),
-    (is) => sumOf(is, (i) => i.cost),
+  const itemCombinationsByCost = sortBy(Array.from(itemCombinations()), (is) =>
+    sumOf(is, (i) => i.cost),
   );
   for (const items of itemCombinationsByCost) {
     const damage = sumOf(items, (i) => i.damage);

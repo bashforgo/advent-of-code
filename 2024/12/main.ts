@@ -15,6 +15,7 @@ import {
   getAdjacentPointsInBounds,
 } from "@utilities/grid/getAdjacentPoints.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -99,9 +100,7 @@ function* walkSide(
 ) {
   yield start;
 
-  const clockwiseDirection = getNextDirectionClockwise(
-    perimeterCheckDirection,
-  );
+  const clockwiseDirection = getNextDirectionClockwise(perimeterCheckDirection);
   const counterClockwiseDirection = getNextDirectionCounterClockwise(
     perimeterCheckDirection,
   );
@@ -123,7 +122,7 @@ const calculateNumberOfSides = (area: ObjectSet<Point>) => {
 
   for (const point of area) {
     for (const direction of directions) {
-      const seen = seenByDirection.get(direction)!;
+      const seen = seenByDirection.get(direction) ?? throw_();
       if (seen.has(point)) continue;
       if (isPerimeterPoint(point, direction)) {
         numberOfSides++;

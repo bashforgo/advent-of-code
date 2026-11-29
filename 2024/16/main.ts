@@ -19,7 +19,7 @@ import { throw_ } from "@utilities/throw.ts";
 const DEBUG = false;
 const input = DEBUG
   ? [
-    `\
+      `\
 ###############
 #.......#....E#
 #.#.###.#.###.#
@@ -36,7 +36,7 @@ const input = DEBUG
 #S..#.....#...#
 ###############
 `,
-    `\
+      `\
 #################
 #...#...#...#..E#
 #.#.#.#.#.#.#.#.#
@@ -55,7 +55,7 @@ const input = DEBUG
 #S#.............#
 #################
 `,
-  ][1]
+    ][1]
   : await getInput(2024, 16);
 
 const lines = input.trim().split("\n");
@@ -73,7 +73,7 @@ const map: Grid<Tile> = lines.map((line) =>
       default:
         return Tile.Empty;
     }
-  })
+  }),
 );
 
 printBraille(map, (tile) => tile === Tile.Wall);
@@ -93,10 +93,12 @@ interface State {
 }
 
 const maze = new ObjectMap<State, ObjectSet<State>>();
-const open = ObjectSet.from<State>([{
-  point: start,
-  direction: Direction.East,
-}]);
+const open = ObjectSet.from<State>([
+  {
+    point: start,
+    direction: Direction.East,
+  },
+]);
 
 while (open.size > 0) {
   const [previousState] = Array.from(Iterator.from(open).take(1));
@@ -115,7 +117,7 @@ while (open.size > 0) {
     for (const turn of turns) {
       const state = { point: currentLocation, direction: turn };
       if (maze.has(state)) continue;
-      maze.get(previousState)!.add(state);
+      (maze.get(previousState) ?? throw_()).add(state);
       open.add(state);
     }
 
@@ -125,7 +127,7 @@ while (open.size > 0) {
     if (nextTile === Tile.Wall) {
       const state = { point: currentLocation, direction: currentDirection };
       if (!isSamePoint(currentLocation, previousState.point)) {
-        maze.get(previousState)!.add(state);
+        (maze.get(previousState) ?? throw_()).add(state);
       }
       if (!maze.has(state)) open.add(state);
       break;
@@ -146,20 +148,19 @@ const getWeight: GetWeight<State> = (a, b) =>
 
 const { distances, previous } = dijkstras<State>(
   { point: start, direction: Direction.East },
-  (state) => Array.from(maze.get(state)!),
+  (state) => Array.from(maze.get(state) ?? throw_()),
   getWeight,
 );
 
-const [endState, cost] = minBy(
-  Iterator.from(distances).filter(([state]) => isSamePoint(state.point, end)),
-  ([, distance]) => distance,
-) ?? throw_("No path found");
+const [endState, cost] =
+  minBy(
+    Iterator.from(distances).filter(([state]) => isSamePoint(state.point, end)),
+    ([, distance]) => distance,
+  ) ?? throw_("No path found");
 
 console.log(cost);
 
-const reconstructPaths = function* (
-  state: State,
-): Generator<State[]> {
+const reconstructPaths = function* (state: State): Generator<State[]> {
   const previousStates = previous.get(state);
 
   if (previousStates == null) {

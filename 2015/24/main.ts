@@ -1,6 +1,7 @@
 import { minOf, sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -34,7 +35,10 @@ function* pickPackages(
       const prefix = packages.slice(0, i);
       const suffix = packages.slice(i + 1);
       for (const [picked, rest] of pickPackages(suffix, target - package_)) {
-        yield [[package_, ...picked], [...prefix, ...rest]];
+        yield [
+          [package_, ...picked],
+          [...prefix, ...rest],
+        ];
       }
     }
   }
@@ -50,13 +54,13 @@ const part1 = () => {
     arrangementForPassengerCompartment,
     ([picked]) => picked.length,
   );
-  const bestLegRoomKeys = [...arrangementsByLegRoom.keys()]
-    .sort((a, b) => a - b);
+  const bestLegRoomKeys = [...arrangementsByLegRoom.keys()].sort(
+    (a, b) => a - b,
+  );
   for (const legRoom of bestLegRoomKeys) {
-    const validArrangements = arrangementsByLegRoom.get(legRoom)!
-      .filter(([picked, rest]) =>
-        isValidPassengerCompartmentPick(picked, rest)
-      );
+    const validArrangements = (
+      arrangementsByLegRoom.get(legRoom) ?? throw_()
+    ).filter(([picked, rest]) => isValidPassengerCompartmentPick(picked, rest));
     if (validArrangements.length <= 0) continue;
     const bestArrangementQuantumEntanglement = minOf(
       validArrangements,
@@ -67,10 +71,10 @@ const part1 = () => {
 
   function isValidPassengerCompartmentPick(pick: number[], rest: number[]) {
     const someArrangementForOtherCompartments = pickPackages(rest, target);
-    return someArrangementForOtherCompartments
-      .some(([left, right]) =>
-        pick.length <= left.length && pick.length <= right.length
-      );
+    return someArrangementForOtherCompartments.some(
+      ([left, right]) =>
+        pick.length <= left.length && pick.length <= right.length,
+    );
   }
 };
 console.log(part1());
@@ -85,14 +89,14 @@ const part2 = () => {
     arrangementForPassengerCompartment,
     ([picked]) => picked.length,
   );
-  const bestLegRoomKeys = [...arrangementsByLegRoom.keys()]
-    .sort((a, b) => a - b);
+  const bestLegRoomKeys = [...arrangementsByLegRoom.keys()].sort(
+    (a, b) => a - b,
+  );
 
   for (const legRoom of bestLegRoomKeys) {
-    const validArrangements = arrangementsByLegRoom.get(legRoom)!
-      .filter(([picked, rest]) =>
-        isValidPassengerCompartmentPick(picked, rest)
-      );
+    const validArrangements = (
+      arrangementsByLegRoom.get(legRoom) ?? throw_()
+    ).filter(([picked, rest]) => isValidPassengerCompartmentPick(picked, rest));
     if (validArrangements.length <= 0) continue;
     const bestArrangementQuantumEntanglement = minOf(
       validArrangements,

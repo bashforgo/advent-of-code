@@ -15,12 +15,12 @@ const lookAndSay = (input: string) => {
     if (input[i] === current) {
       count++;
     } else {
-      result += `${count}${current}`;
+      result += `${String(count)}${current}`;
       current = input[i];
       count = 1;
     }
   }
-  result += `${count}${current}`;
+  result += `${String(count)}${current}`;
 
   return result;
 };

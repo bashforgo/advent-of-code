@@ -9,6 +9,5 @@ export const findPosition = <T>(
     .filter(([, value]) => predicate(value))
     .take(1)
     .map(([point]) => point)
-    .next()
-    .value;
+    .next().value;
 };

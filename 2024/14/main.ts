@@ -2,13 +2,14 @@ import { getInput } from "@utilities/getInput.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { printBrailleRaw } from "@utilities/grid/printBraille.ts";
 import { productOf } from "@utilities/productOf.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const [width, height, input] = DEBUG
-  ? [
-    11,
-    7,
-    `\
+  ? ([
+      11,
+      7,
+      `\
 p=0,4 v=3,-3
 p=6,3 v=-1,-3
 p=10,3 v=-1,2
@@ -22,21 +23,25 @@ p=7,3 v=-1,2
 p=2,4 v=2,-3
 p=9,5 v=-3,-3
 `,
-  ] as const
-  : [101, 103, await getInput(2024, 14)] as const;
+    ] as const)
+  : ([101, 103, await getInput(2024, 14)] as const);
 
 interface Robot {
   readonly position: Point;
   readonly velocity: Point;
 }
 
-const robots = input.trim().split("\n").map((line): Robot => {
-  const [, px, py, vx, vy] = line.match(/p=(\d+),(\d+) v=(-?\d+),(-?\d+)/)!;
-  return {
-    position: point(Number(px), Number(py)),
-    velocity: point(Number(vx), Number(vy)),
-  };
-});
+const robots = input
+  .trim()
+  .split("\n")
+  .map((line): Robot => {
+    const [, px, py, vx, vy] =
+      line.match(/p=(\d+),(\d+) v=(-?\d+),(-?\d+)/) ?? throw_();
+    return {
+      position: point(Number(px), Number(py)),
+      velocity: point(Number(vx), Number(vy)),
+    };
+  });
 
 const step = ({ position, velocity }: Robot): Robot => {
   const nextPosition = point(
@@ -50,14 +55,16 @@ const step = ({ position, velocity }: Robot): Robot => {
 const print = (robots: readonly Robot[]) => {
   const robotsByPosition = Map.groupBy(
     robots,
-    (robot) => `${robot.position.x},${robot.position.y}`,
+    (robot) => `${String(robot.position.x)},${String(robot.position.y)}`,
   );
 
   let map = "";
   for (let y = 0; y < height; y++) {
     let line = "";
     for (let x = 0; x < width; x++) {
-      line += robotsByPosition.get(`${x},${y}`)?.length ?? ".";
+      line += String(
+        robotsByPosition.get(`${String(x)},${String(y)}`)?.length ?? ".",
+      );
     }
     map += line + "\n";
   }
@@ -77,9 +84,8 @@ const getRobotsByQuadrant = (robots: readonly Robot[]) => {
     return NaN;
   };
 
-  const robotsByQuadrant = Map.groupBy(
-    robots,
-    (robot) => getQuadrant(robot.position),
+  const robotsByQuadrant = Map.groupBy(robots, (robot) =>
+    getQuadrant(robot.position),
   );
   robotsByQuadrant.delete(NaN);
 
@@ -93,12 +99,7 @@ const getRobotsByQuadrant = (robots: readonly Robot[]) => {
   }
 
   const robotsByQuadrant = getRobotsByQuadrant(updatedRobots);
-  console.log(
-    productOf(
-      robotsByQuadrant.values(),
-      (robots) => robots.length,
-    ),
-  );
+  console.log(productOf(robotsByQuadrant.values(), (robots) => robots.length));
 }
 
 {
@@ -107,20 +108,18 @@ const getRobotsByQuadrant = (robots: readonly Robot[]) => {
   while (++i) {
     updatedRobots = updatedRobots.map(step);
     const robotsByQuadrant = getRobotsByQuadrant(updatedRobots);
-    const isOddDistribution = Array
-      .from(robotsByQuadrant.values())
-      .some((robots) => robots.length > 215);
+    const isOddDistribution = Array.from(robotsByQuadrant.values()).some(
+      (robots) => robots.length > 215,
+    );
     if (isOddDistribution) break;
   }
   {
     const robotsByPosition = Map.groupBy(
       updatedRobots,
-      (robot) => `${robot.position.x},${robot.position.y}`,
+      (robot) => `${String(robot.position.x)},${String(robot.position.y)}`,
     );
-    printBrailleRaw(
-      width,
-      height,
-      (point) => robotsByPosition.has(`${point.x},${point.y}`),
+    printBrailleRaw(width, height, (point) =>
+      robotsByPosition.has(`${String(point.x)},${String(point.y)}`),
     );
   }
   console.log(i);

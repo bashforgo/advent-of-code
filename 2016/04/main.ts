@@ -2,6 +2,7 @@ import { sumOf } from "@std/collections";
 import { countBy } from "@utilities/countBy.ts";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -23,23 +24,26 @@ interface Room {
 }
 
 const rooms = lines.map((line): Room => {
-  const [, name, sectorId, checksum] = line.match(
-    /([a-z-]+)-(\d+)\[([a-z]+)\]/,
-  )!;
+  const [, name, sectorId, checksum] =
+    line.match(/([a-z-]+)-(\d+)\[([a-z]+)\]/) ?? throw_();
   return { name, sectorId: Number(sectorId), checksum };
 });
 
 const computeChecksum = (name: string) => {
   const letters = name.replace(/-/g, "");
   const counts = countBy(letters, identity);
-  const sortedCounts = counts.entries()
+  const sortedCounts = counts
+    .entries()
     .toArray()
     .toSorted(([aLetter, aCount], [bLetter, bCount]) => {
       return aCount === bCount
         ? aLetter.localeCompare(bLetter)
         : bCount - aCount;
     });
-  return sortedCounts.slice(0, 5).map(([letter]) => letter).join("");
+  return sortedCounts
+    .slice(0, 5)
+    .map(([letter]) => letter)
+    .join("");
 };
 
 const part1 = () => {
@@ -60,17 +64,21 @@ const shiftLetter = (letter: string, shift: number) => {
 };
 
 const decrypt = (name: string, sectorId: number) => {
-  return name.split("-")
+  return name
+    .split("-")
     .map((word) =>
-      word.split("").map((letter) => shiftLetter(letter, sectorId)).join("")
+      word
+        .split("")
+        .map((letter) => shiftLetter(letter, sectorId))
+        .join(""),
     )
     .join(" ");
 };
 
 const part2 = () => {
-  return rooms
+  return (rooms
     .filter(({ name, checksum }) => checksum === computeChecksum(name))
     .map(({ name, sectorId }) => [decrypt(name, sectorId), sectorId] as const)
-    .find(([decrypted]) => decrypted.includes("north"))![1];
+    .find(([decrypted]) => decrypted.includes("north")) ?? throw_())[1];
 };
 console.log(part2());

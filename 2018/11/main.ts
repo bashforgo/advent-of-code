@@ -10,6 +10,7 @@ import { Point, point } from "@utilities/grid/Point.ts";
 import { Rectangle } from "@utilities/grid/Rectangle.ts";
 import { range } from "@utilities/range.ts";
 import { test } from "@utilities/test.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const input = await getInput(2018, 11);
 const serialNumber = Number(input);
@@ -49,19 +50,20 @@ const computePowerLevel = ({ x, y }: Point, serialNumber: number): number => {
 }
 
 const computeGrid = (serialNumber: number): Grid<number> => {
-  return makeGrid(
-    width + 1,
-    height + 1,
-    ({ x, y }) => computePowerLevel(point(x, y), serialNumber),
+  return makeGrid(width + 1, height + 1, ({ x, y }) =>
+    computePowerLevel(point(x, y), serialNumber),
   );
 };
 
 const computeSummedAreaTable = (grid: Grid<number>): Grid<number> => {
-  return mapGrid(grid, (value, { x, y }, partialSummedAreaTable) =>
-    value +
-    (getPoint(partialSummedAreaTable, point(x, y - 1)) ?? 0) +
-    (getPoint(partialSummedAreaTable, point(x - 1, y)) ?? 0) -
-    (getPoint(partialSummedAreaTable, point(x - 1, y - 1)) ?? 0));
+  return mapGrid(
+    grid,
+    (value, { x, y }, partialSummedAreaTable) =>
+      value +
+      (getPoint(partialSummedAreaTable, point(x, y - 1)) ?? 0) +
+      (getPoint(partialSummedAreaTable, point(x - 1, y)) ?? 0) -
+      (getPoint(partialSummedAreaTable, point(x - 1, y - 1)) ?? 0),
+  );
 };
 
 {
@@ -126,19 +128,21 @@ const computeMaxSquare = (
   summedAreaTable: Grid<number>,
   size = 3,
 ) => {
-  return maxBy(
-    gridEntries(grid)
-      .filter(([{ x, y }]) => x + size <= width && y + size <= height)
-      .map(([point]) => ({
-        point,
-        power: computeSum(summedAreaTable, {
-          ...point,
-          width: size,
-          height: size,
-        }),
-      })),
-    ({ power }) => power,
-  )!;
+  return (
+    maxBy(
+      gridEntries(grid)
+        .filter(([{ x, y }]) => x + size <= width && y + size <= height)
+        .map(([point]) => ({
+          point,
+          power: computeSum(summedAreaTable, {
+            ...point,
+            width: size,
+            height: size,
+          }),
+        })),
+      ({ power }) => power,
+    ) ?? throw_()
+  );
 };
 
 {
@@ -162,7 +166,7 @@ const summedAreaTable = computeSummedAreaTable(grid);
 
 const part1 = () => {
   const { point } = computeMaxSquare(grid, summedAreaTable);
-  return `${point.x},${point.y}`;
+  return `${String(point.x)},${String(point.y)}`;
 };
 console.log(part1());
 
@@ -170,14 +174,15 @@ const computeMaxSquareOfAnySize = (
   grid: Grid<number>,
   summedAreaTable: Grid<number>,
 ) => {
-  return maxBy(
-    range(1, 300)
-      .map((size) => ({
+  return (
+    maxBy(
+      range(1, 300).map((size) => ({
         size,
         ...computeMaxSquare(grid, summedAreaTable, size),
       })),
-    ({ power }) => power,
-  )!;
+      ({ power }) => power,
+    ) ?? throw_()
+  );
 };
 
 {
@@ -198,6 +203,6 @@ const computeMaxSquareOfAnySize = (
 
 const part2 = () => {
   const maxSquare = computeMaxSquareOfAnySize(grid, summedAreaTable);
-  return `${maxSquare.point.x},${maxSquare.point.y},${maxSquare.size}`;
+  return `${String(maxSquare.point.x)},${String(maxSquare.point.y)},${String(maxSquare.size)}`;
 };
 console.log(part2());

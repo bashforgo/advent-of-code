@@ -3,6 +3,7 @@ import { getInput } from "@utilities/getInput.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -27,9 +28,11 @@ interface Particle {
 }
 
 const particles: Particle[] = lines.map((line) => {
-  const [, px, py, pz, vx, vy, vz, ax, ay, az] = line.match(
-    /p=<(-?\d+),(-?\d+),(-?\d+)>, v=<(-?\d+),(-?\d+),(-?\d+)>, a=<(-?\d+),(-?\d+),(-?\d+)>/,
-  )!.map(Number);
+  const [, px, py, pz, vx, vy, vz, ax, ay, az] = (
+    line.match(
+      /p=<(-?\d+),(-?\d+),(-?\d+)>, v=<(-?\d+),(-?\d+),(-?\d+)>, a=<(-?\d+),(-?\d+),(-?\d+)>/,
+    ) ?? throw_()
+  ).map(Number);
   return {
     p: { x: px, y: py, z: pz },
     v: { x: vx, y: vy, z: vz },
@@ -57,10 +60,9 @@ const part1 = () => {
     return computeParticlePositionAtTime(particle, 999_999);
   });
 
-  const [closestParticleId] = minBy(
-    futureParticlePositions.entries(),
-    ([, pos]) => getDistance(pos),
-  )!;
+  const [closestParticleId] =
+    minBy(futureParticlePositions.entries(), ([, pos]) => getDistance(pos)) ??
+    throw_();
   return closestParticleId;
 };
 console.log(part1());
@@ -69,9 +71,8 @@ const part2 = () => {
   const particlesSet = ObjectSet.from(particles);
 
   for (const i of range(1, 999)) {
-    const particlesByPosition = ObjectMap.groupBy(
-      particlesSet,
-      (p) => computeParticlePositionAtTime(p, i),
+    const particlesByPosition = ObjectMap.groupBy(particlesSet, (p) =>
+      computeParticlePositionAtTime(p, i),
     );
     for (const [, particles] of particlesByPosition) {
       if (particles.length > 1) {

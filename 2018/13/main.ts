@@ -14,22 +14,24 @@ import { mapGrid } from "@utilities/grid/mapGrid.ts";
 import { Point } from "@utilities/grid/Point.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { isEnum } from "@utilities/isEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
   ? [
-    "┌->-┐        ",
-    "|   |  ┌----┐",
-    "| ┌-+--+-┐  |",
-    "| | |  | v  |",
-    "└-+-┘  └-+--┘",
-    "  └------┘   ",
-    "",
-  ].join("\n")
-    .replaceAll("└", "\\")
-    .replaceAll("┌", "/")
-    .replaceAll("┐", "\\")
-    .replaceAll("┘", "/")
+      "┌->-┐        ",
+      "|   |  ┌----┐",
+      "| ┌-+--+-┐  |",
+      "| | |  | v  |",
+      "└-+-┘  └-+--┘",
+      "  └------┘   ",
+      "",
+    ]
+      .join("\n")
+      .replaceAll("└", "\\")
+      .replaceAll("┌", "/")
+      .replaceAll("┐", "\\")
+      .replaceAll("┘", "/")
   : await getInput(2018, 13);
 
 const normalizedInput = input
@@ -55,16 +57,8 @@ enum Track {
 }
 
 const map = mapGrid(rawMap, (cell) => {
+  if (isEnum(Track, cell)) return cell;
   switch (cell) {
-    case Track.Vertical:
-    case Track.Horizontal:
-    case Track.Intersection:
-    case Track.CurveNorthEast:
-    case Track.CurveSouthEast:
-    case Track.CurveSouthWest:
-    case Track.CurveNorthWest:
-    case Track.Nothing:
-      return cell;
     case "^":
     case "v":
       return Track.Vertical;
@@ -105,29 +99,37 @@ const initialCarts: Cart[] = gridEntries(rawMap)
   .flatMap(([position, cell]) => {
     switch (cell) {
       case "^":
-        return [{
-          position,
-          direction: Direction.North,
-          nextTurn: DEFAULT_TURN,
-        }];
+        return [
+          {
+            position,
+            direction: Direction.North,
+            nextTurn: DEFAULT_TURN,
+          },
+        ];
       case "v":
-        return [{
-          position,
-          direction: Direction.South,
-          nextTurn: DEFAULT_TURN,
-        }];
+        return [
+          {
+            position,
+            direction: Direction.South,
+            nextTurn: DEFAULT_TURN,
+          },
+        ];
       case "<":
-        return [{
-          position,
-          direction: Direction.West,
-          nextTurn: DEFAULT_TURN,
-        }];
+        return [
+          {
+            position,
+            direction: Direction.West,
+            nextTurn: DEFAULT_TURN,
+          },
+        ];
       case ">":
-        return [{
-          position,
-          direction: Direction.East,
-          nextTurn: DEFAULT_TURN,
-        }];
+        return [
+          {
+            position,
+            direction: Direction.East,
+            nextTurn: DEFAULT_TURN,
+          },
+        ];
       default:
         return [];
     }
@@ -191,14 +193,16 @@ const changeDirection = (
     [Track.CurveNorthWest]: [Direction.North, Direction.West],
   }[curve];
   const nextDirectionCandidates = perpendicularDirections[currentDirection];
-  return nextDirectionCandidates.find((direction) =>
-    curveDirections.includes(direction)
-  ) ?? unreachable();
+  return (
+    nextDirectionCandidates.find((direction) =>
+      curveDirections.includes(direction),
+    ) ?? unreachable()
+  );
 };
 
 const tick = (carts: Cart[]): [ok: Cart[], collided: Cart[]] => {
   const sortedCarts = carts.toSorted((a, b) =>
-    comparePoints(a.position, b.position)
+    comparePoints(a.position, b.position),
   );
 
   const occupiedPositions = ObjectMap.groupBy(
@@ -249,7 +253,9 @@ const stringifyState = (carts: Cart[]): string => {
       default:
         return cell;
     }
-  }).map((line) => line.join("")).join("\n");
+  })
+    .map((line) => line.join(""))
+    .join("\n");
 };
 
 const part1 = () => {
@@ -258,7 +264,7 @@ const part1 = () => {
     const [nextCarts, collided] = tick(carts);
     if (collided.length > 0) {
       const [{ position }] = collided;
-      return `${position.x},${position.y}`;
+      return `${String(position.x)},${String(position.y)}`;
     }
     carts = nextCarts;
   }
@@ -271,7 +277,7 @@ const part2 = () => {
     const [nextCarts] = tick(carts);
     if (nextCarts.length === 1) {
       const [{ position }] = nextCarts;
-      return `${position.x},${position.y}`;
+      return `${String(position.x)},${String(position.y)}`;
     }
     carts = nextCarts;
   }

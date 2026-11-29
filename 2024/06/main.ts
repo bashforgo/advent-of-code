@@ -10,6 +10,7 @@ import { isInBounds } from "@utilities/grid/isInBounds.ts";
 import { isSamePoint } from "@utilities/grid/isSamePoint.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -42,7 +43,7 @@ const parseMap = () => {
         default:
           return Tile.Empty;
       }
-    })
+    }),
   );
   const robotY = lines.findIndex((line) => line.includes("^"));
   const robotX = lines[robotY].indexOf("^");
@@ -73,7 +74,7 @@ const walk = (map: Grid<Tile>, robot: Point) => {
 
   let direction = Direction.North;
   let position = robot;
-  let isLoop = false;
+  let isLoop: boolean;
   path.add({ direction, position });
 
   while (true) {
@@ -92,7 +93,7 @@ const walk = (map: Grid<Tile>, robot: Point) => {
 
   const steps = function* () {
     const iterator = Iterator.from(path);
-    let { position, direction } = iterator.next().value!;
+    let { position, direction } = iterator.next().value ?? throw_();
 
     yield position;
 
@@ -111,7 +112,7 @@ const walk = (map: Grid<Tile>, robot: Point) => {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const printMap = (map: Grid<Tile>, robot: Point) => {
   const lines = map.map((row, y) =>
-    row.map((tile, x) => isSamePoint(robot, point(x, y)) ? "@" : tile)
+    row.map((tile, x) => (isSamePoint(robot, point(x, y)) ? "@" : tile)),
   );
   console.log(lines.map((line) => line.join("")).join("\n"));
 };

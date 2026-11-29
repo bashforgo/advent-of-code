@@ -3,6 +3,7 @@ import { zip } from "@std/collections";
 import { DoublyLinkedList } from "@utilities/DoublyLinkedList.ts";
 import { getInput } from "@utilities/getInput.ts";
 import { test } from "@utilities/test.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const input = await getInput(2018, 14);
 
@@ -19,10 +20,12 @@ function* produceRecipes() {
     } else {
       list.push(newRecipe);
     }
-    [elf1] = list.clockwiseCircle(elf1)
+    [elf1] = list
+      .clockwiseCircle(elf1)
       .drop(1 + elf1.value)
       .take(1);
-    [elf2] = list.clockwiseCircle(elf2)
+    [elf2] = list
+      .clockwiseCircle(elf2)
       .drop(1 + elf2.value)
       .take(1);
     yield list;
@@ -30,13 +33,11 @@ function* produceRecipes() {
 }
 
 const scoresOf10RecipesAfterN = (n: number) => {
-  const list = produceRecipes()
-    .find((list) => list.size >= n + 10)!;
+  const list = produceRecipes().find((list) => list.size >= n + 10) ?? throw_();
   const walkBackBy = list.size - n - 1;
-  const [firstScoringNode] = list.nodesReverse()
-    .drop(walkBackBy)
-    .take(1);
-  return list.nodes(firstScoringNode)
+  const [firstScoringNode] = list.nodesReverse().drop(walkBackBy).take(1);
+  return list
+    .nodes(firstScoringNode)
     .take(10)
     .map((node) => node.value)
     .toArray();
@@ -44,31 +45,19 @@ const scoresOf10RecipesAfterN = (n: number) => {
 
 {
   test("scoresOf10RecipesAfterN(9)", () => {
-    assertEquals(
-      scoresOf10RecipesAfterN(9),
-      [5, 1, 5, 8, 9, 1, 6, 7, 7, 9],
-    );
+    assertEquals(scoresOf10RecipesAfterN(9), [5, 1, 5, 8, 9, 1, 6, 7, 7, 9]);
   });
 
   test("scoresOf10RecipesAfterN(5)", () => {
-    assertEquals(
-      scoresOf10RecipesAfterN(5),
-      [0, 1, 2, 4, 5, 1, 5, 8, 9, 1],
-    );
+    assertEquals(scoresOf10RecipesAfterN(5), [0, 1, 2, 4, 5, 1, 5, 8, 9, 1]);
   });
 
   test("scoresOf10RecipesAfterN(18)", () => {
-    assertEquals(
-      scoresOf10RecipesAfterN(18),
-      [9, 2, 5, 1, 0, 7, 1, 0, 8, 5],
-    );
+    assertEquals(scoresOf10RecipesAfterN(18), [9, 2, 5, 1, 0, 7, 1, 0, 8, 5]);
   });
 
   test("scoresOf10RecipesAfterN(2018)", () => {
-    assertEquals(
-      scoresOf10RecipesAfterN(2018),
-      [5, 9, 4, 1, 4, 2, 9, 8, 8, 2],
-    );
+    assertEquals(scoresOf10RecipesAfterN(2018), [5, 9, 4, 1, 4, 2, 9, 8, 8, 2]);
   });
 }
 
@@ -79,19 +68,17 @@ const part1 = () => {
 console.log(part1());
 
 const findIndexOfPattern = (pattern: string) => {
-  const reversePattern = pattern.split("")
-    .reverse()
-    .map(Number);
+  const reversePattern = pattern.split("").reverse().map(Number);
 
   for (const list of produceRecipes()) {
     const [last, secondToLast] = list.nodesReverse();
 
     if (last.value === reversePattern[0]) {
-      const values = list.valuesReverse(last)
+      const values = list
+        .valuesReverse(last)
         .take(reversePattern.length)
         .toArray();
-      const matches = zip(values, reversePattern)
-        .every(([a, b]) => a === b);
+      const matches = zip(values, reversePattern).every(([a, b]) => a === b);
       if (matches) {
         return {
           list,
@@ -99,11 +86,11 @@ const findIndexOfPattern = (pattern: string) => {
         };
       }
     } else if (secondToLast.value === reversePattern[0]) {
-      const values = list.valuesReverse(secondToLast)
+      const values = list
+        .valuesReverse(secondToLast)
         .take(reversePattern.length)
         .toArray();
-      const matches = zip(values, reversePattern)
-        .every(([a, b]) => a === b);
+      const matches = zip(values, reversePattern).every(([a, b]) => a === b);
       if (matches) {
         return {
           list,

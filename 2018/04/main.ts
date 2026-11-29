@@ -3,6 +3,7 @@ import { maxBy, sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -64,69 +65,68 @@ interface WakeUpRecord extends BaseRecord {
   type: RecordType.WakeUp;
 }
 
-type Record =
-  | BeginShiftRecord
-  | FallAsleepRecord
-  | WakeUpRecord;
+type Record = BeginShiftRecord | FallAsleepRecord | WakeUpRecord;
 
-const records = input.trim()
+const records = input
+  .trim()
   .split("\n")
   .map((line): Record => {
-    const match = line.match(
-      /^\[(?<timestamp>.+?)\] Guard #(?<guardId>\d+) (?<type>begins shift)/,
-    ) ??
+    const match =
+      line.match(
+        /^\[(?<timestamp>.+?)\] Guard #(?<guardId>\d+) (?<type>begins shift)/,
+      ) ??
       line.match(/^\[(?<timestamp>.+?)\] (?<type>falls asleep|wakes up)/) ??
       unreachable();
-    const timestamp = Temporal.PlainDateTime.from(match.groups!.timestamp);
-    switch (match.groups!.type) {
+    const timestamp = Temporal.PlainDateTime.from(
+      (match.groups ?? throw_()).timestamp,
+    );
+    switch ((match.groups ?? throw_()).type) {
       case "begins shift":
         return {
           type: RecordType.BeginShift,
           timestamp,
-          guardId: Number(match.groups!.guardId),
-        } as BeginShiftRecord;
+          guardId: Number((match.groups ?? throw_()).guardId),
+        };
       case "falls asleep":
         return {
           type: RecordType.FallAsleep,
           timestamp,
-        } as FallAsleepRecord;
+        };
       case "wakes up":
         return {
           type: RecordType.WakeUp,
           timestamp,
-        } as WakeUpRecord;
+        };
       default:
         return unreachable();
     }
   })
   .sort((a, b) => Temporal.PlainDateTime.compare(a.timestamp, b.timestamp));
 
-const recordsByDate = ObjectMap.groupBy(
-  records,
-  (r) => r.timestamp.toPlainDate(),
+const recordsByDate = ObjectMap.groupBy(records, (r) =>
+  r.timestamp.toPlainDate(),
 );
 
-const beginShiftRecords = records.filter((r) =>
-  r.type === RecordType.BeginShift
+const beginShiftRecords = records.filter(
+  (r) => r.type === RecordType.BeginShift,
 );
 
 const guardIdByDate = ObjectMap.from(
-  recordsByDate.keys()
-    .flatMap((date) => {
-      const shiftEndDateTime = date.toPlainDateTime(MIDNIGHT_HOUR.END);
-      const record = beginShiftRecords.findLast((r) =>
-        Temporal.PlainDateTime.compare(r.timestamp, shiftEndDateTime) <= 0
-      );
-      return record == null ? [] : [[date, record.guardId]];
-    }),
+  recordsByDate.keys().flatMap((date) => {
+    const shiftEndDateTime = date.toPlainDateTime(MIDNIGHT_HOUR.END);
+    const record = beginShiftRecords.findLast(
+      (r) => Temporal.PlainDateTime.compare(r.timestamp, shiftEndDateTime) <= 0,
+    );
+    return record == null ? [] : [[date, record.guardId]];
+  }),
 );
 
 function* minutelyRecords(date: Temporal.PlainDate) {
-  const records = recordsByDate.get(date)!;
+  const records = recordsByDate.get(date) ?? throw_();
 
   for (const minute of MIDNIGHT_HOUR_MINUTES()) {
-    const record = records.findLast((r) =>
-      Temporal.PlainTime.compare(r.timestamp.toPlainTime(), minute) <= 0
+    const record = records.findLast(
+      (r) => Temporal.PlainTime.compare(r.timestamp.toPlainTime(), minute) <= 0,
     );
     const isAsleep = record?.type === RecordType.FallAsleep;
     yield { minute, isAsleep };
@@ -134,37 +134,32 @@ function* minutelyRecords(date: Temporal.PlainDate) {
 }
 
 const allMinutelyRecords = ObjectMap.from(
-  guardIdByDate.keys()
-    .map((date) => [date, [...minutelyRecords(date)]]),
+  guardIdByDate.keys().map((date) => [date, [...minutelyRecords(date)]]),
 );
 
 const minutelyRecordsByGuardId = ObjectMap.groupBy(
   allMinutelyRecords.entries(),
-  ([date]) => guardIdByDate.get(date)!,
+  ([date]) => guardIdByDate.get(date) ?? throw_(),
 );
 
-const sleepingHistogramByGuardId = minutelyRecordsByGuardId
-  .map((records) => {
-    return ObjectMap.countBy(
-      records.flatMap(([, records]) => records)
-        .filter((r) => r.isAsleep),
-      (r) => r.minute,
-    );
-  });
+const sleepingHistogramByGuardId = minutelyRecordsByGuardId.map((records) => {
+  return ObjectMap.countBy(
+    records.flatMap(([, records]) => records).filter((r) => r.isAsleep),
+    (r) => r.minute,
+  );
+});
 
 const part1 = () => {
-  const asleepMinutesByGuardId = sleepingHistogramByGuardId.map(
-    (histogram) => sumOf(histogram.values(), identity),
+  const asleepMinutesByGuardId = sleepingHistogramByGuardId.map((histogram) =>
+    sumOf(histogram.values(), identity),
   );
-  const [mostSleepyGuardId] = maxBy(
-    asleepMinutesByGuardId.entries(),
-    ([, minutes]) => minutes,
-  )!;
-  const sleepingHistogram = sleepingHistogramByGuardId.get(mostSleepyGuardId)!;
-  const [mostFrequentSleepingMinute] = maxBy(
-    sleepingHistogram.entries(),
-    ([, count]) => count,
-  )!;
+  const [mostSleepyGuardId] =
+    maxBy(asleepMinutesByGuardId.entries(), ([, minutes]) => minutes) ??
+    throw_();
+  const sleepingHistogram =
+    sleepingHistogramByGuardId.get(mostSleepyGuardId) ?? throw_();
+  const [mostFrequentSleepingMinute] =
+    maxBy(sleepingHistogram.entries(), ([, count]) => count) ?? throw_();
   return mostSleepyGuardId * mostFrequentSleepingMinute.minute;
 };
 console.log(part1());
@@ -172,15 +167,14 @@ console.log(part1());
 const part2 = () => {
   const mostFrequentSleepingMinuteByGuardId = sleepingHistogramByGuardId.map(
     (histogram) =>
-      maxBy(
-        histogram.entries(),
-        ([, count]) => count,
-      ) ?? [MIDNIGHT_HOUR.START, -1] as const,
+      maxBy(histogram.entries(), ([, count]) => count) ??
+      ([MIDNIGHT_HOUR.START, -1] as const),
   );
-  const [mostFrequentSleepingGuardId, [mostFrequentSleepingMinute]] = maxBy(
-    mostFrequentSleepingMinuteByGuardId.entries(),
-    ([, [, count]]) => count,
-  )!;
+  const [mostFrequentSleepingGuardId, [mostFrequentSleepingMinute]] =
+    maxBy(
+      mostFrequentSleepingMinuteByGuardId.entries(),
+      ([, [, count]]) => count,
+    ) ?? throw_();
   return mostFrequentSleepingGuardId * mostFrequentSleepingMinute.minute;
 };
 console.log(part2());

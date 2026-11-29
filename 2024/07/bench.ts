@@ -4,9 +4,10 @@ import { bench, run } from "mitata";
 const getBenchData = () => {
   const right = randomIntegerBetween(1, 99_999_999_999);
   const rightLength = Math.floor(Math.log10(right)) + 1;
-  const left = randomIntegerBetween(0, 1) === 1
-    ? Number(String(right).slice(-1 * randomIntegerBetween(1, rightLength)))
-    : randomIntegerBetween(1, 99_999_999_999);
+  const left =
+    randomIntegerBetween(0, 1) === 1
+      ? Number(String(right).slice(-1 * randomIntegerBetween(1, rightLength)))
+      : randomIntegerBetween(1, 99_999_999_999);
   return { left, right };
 };
 
@@ -32,9 +33,8 @@ bench("math concatenate reversal", function* () {
       for (let i = 0; i < 1_000_000; i++) {
         const rightLength = Math.floor(Math.log10(right)) + 1;
         const divisor = Math.pow(10, rightLength);
-        const _result = left % divisor === right
-          ? Math.floor(left / divisor)
-          : NaN;
+        const _result =
+          left % divisor === right ? Math.floor(left / divisor) : NaN;
       }
     },
   };

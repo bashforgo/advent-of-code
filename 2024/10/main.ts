@@ -6,6 +6,7 @@ import { Point, point } from "@utilities/grid/Point.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
 import { isInBounds } from "@utilities/grid/isInBounds.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -42,7 +43,7 @@ const isTrailhead = (point: Point) => {
 };
 
 const reachablePeaks = (point: Point) => {
-  const height = getPoint(map, point)!;
+  const height = getPoint(map, point) ?? throw_();
 
   function* inner(point: Point, nextHeight: number): Generator<Point> {
     for (const adjacent of adjacentPoints(point)) {
@@ -55,7 +56,7 @@ const reachablePeaks = (point: Point) => {
   const set = new Set<string>();
   const result: Point[] = [];
   for (const peak of inner(point, height + 1)) {
-    const key = `${peak.x},${peak.y}`;
+    const key = `${String(peak.x)},${String(peak.y)}`;
     if (!set.has(key)) {
       set.add(key);
       result.push(peak);
@@ -69,7 +70,7 @@ const trailheads = points.filter(isTrailhead);
 console.log(sumOf(trailheads, (p) => reachablePeaks(p).length));
 
 function* trails(point: Point): Generator<Point[]> {
-  const height = getPoint(map, point)!;
+  const height = getPoint(map, point) ?? throw_();
 
   if (height === 9) {
     yield [point];

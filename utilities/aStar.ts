@@ -1,6 +1,7 @@
 import { BinaryHeap } from "@std/data-structures";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 export const aStar = <T>(
   start: T,
@@ -24,7 +25,7 @@ export const aStar = <T>(
   queue.push(start);
 
   while (openSet.size > 0) {
-    const current = queue.pop()!;
+    const current = queue.pop() ?? throw_();
     openSet.delete(current);
 
     if (isGoalState(current)) {
@@ -53,7 +54,7 @@ export const aStar = <T>(
 const reconstructPath = <T>(cameFrom: ObjectMap<T, T>, current: T): T[] => {
   const totalPath = [current];
   while (cameFrom.has(current)) {
-    current = cameFrom.get(current)!;
+    current = cameFrom.get(current) ?? throw_();
     totalPath.unshift(current);
   }
   return totalPath;

@@ -5,16 +5,14 @@ import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { range } from "@utilities/range.ts";
 import { test } from "@utilities/test.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const input = await getInput(2018, 9);
-const [, numberOfPlayers, lastMarbleNumber] = input.match(
-  /(\d+) players; last marble is worth (\d+) points/,
-)!.map(Number);
+const [, numberOfPlayers, lastMarbleNumber] = (
+  input.match(/(\d+) players; last marble is worth (\d+) points/) ?? throw_()
+).map(Number);
 
-const play = (
-  numberOfPlayers: number,
-  lastMarbleNumber: number,
-) => {
+const play = (numberOfPlayers: number, lastMarbleNumber: number) => {
   const scoreBoard = range(1, numberOfPlayers)
     .map(() => 0)
     .toArray();
@@ -32,9 +30,7 @@ const play = (
       const [removedMarbleNode] = marbles
         .counterClockwiseCircle(currentMarbleNode)
         .drop(7);
-      [currentMarbleNode] = marbles
-        .clockwiseCircle(removedMarbleNode)
-        .drop(1);
+      [currentMarbleNode] = marbles.clockwiseCircle(removedMarbleNode).drop(1);
       marbles.remove(removedMarbleNode);
 
       score = nextMarbleNumber + removedMarbleNode.value;

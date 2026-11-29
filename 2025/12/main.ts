@@ -3,6 +3,8 @@ import { getInput } from "@utilities/getInput.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { rotateClockwise } from "@utilities/grid/rotate.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -62,28 +64,30 @@ interface Region {
 
 const { presents, regions } = (() => {
   const sections = input.trim().split("\n\n");
-  const regionsString = sections.pop()!;
+  const regionsString = sections.pop() ?? throw_();
   const shapesStrings = sections;
 
   const presents = shapesStrings.map((shapeString): Present => {
     const [idLine, ...shapeLines] = shapeString.split("\n");
     const id = Number(idLine.slice(0, -1));
-    const shape = shapeLines.map((line) => line.split("") as Tile[]);
+    const shape = shapeLines.map((line) =>
+      line.split("").map((tile) => toEnum(Tile, tile)),
+    );
     return {
       id,
-      shapeRotations: ObjectSet.from((function* () {
-        let currentShape: Shape = shape;
-        yield currentShape;
-        currentShape = rotateClockwise(currentShape);
-        yield currentShape;
-        currentShape = rotateClockwise(currentShape);
-        yield currentShape;
-        currentShape = rotateClockwise(currentShape);
-        yield currentShape;
-      })()),
-      numberOfFilledTiles: shape
-        .flat()
-        .filter((tile) => tile === Tile.Filled)
+      shapeRotations: ObjectSet.from(
+        (function* () {
+          let currentShape: Shape = shape;
+          yield currentShape;
+          currentShape = rotateClockwise(currentShape);
+          yield currentShape;
+          currentShape = rotateClockwise(currentShape);
+          yield currentShape;
+          currentShape = rotateClockwise(currentShape);
+          yield currentShape;
+        })(),
+      ),
+      numberOfFilledTiles: shape.flat().filter((tile) => tile === Tile.Filled)
         .length,
     };
   });
@@ -101,15 +105,13 @@ const { presents, regions } = (() => {
 })();
 
 const part1 = () => {
-  return regions
-    .filter((region) => {
-      const totalRequiredTiles = sumOf(
-        zip(region.presentRequirements, presents),
-        ([requirement, present]) => requirement * present.numberOfFilledTiles,
-      );
-      const area = region.width * region.height;
-      return totalRequiredTiles <= area;
-    })
-    .length;
+  return regions.filter((region) => {
+    const totalRequiredTiles = sumOf(
+      zip(region.presentRequirements, presents),
+      ([requirement, present]) => requirement * present.numberOfFilledTiles,
+    );
+    const area = region.width * region.height;
+    return totalRequiredTiles <= area;
+  }).length;
 };
 console.log(part1());

@@ -20,18 +20,20 @@ interface Claim extends Rectangle {
   id: number;
 }
 
-const claims = input.trim().split("\n").map((line) => {
-  const [, id, x, y, width, height] = line.match(
-    /#(\d+) @ (\d+),(\d+): (\d+)x(\d+)/,
-  ) ?? unreachable();
-  return {
-    id: Number(id),
-    x: Number(x),
-    y: Number(y),
-    width: Number(width),
-    height: Number(height),
-  } as Claim;
-});
+const claims = input
+  .trim()
+  .split("\n")
+  .map((line): Claim => {
+    const [, id, x, y, width, height] =
+      line.match(/#(\d+) @ (\d+),(\d+): (\d+)x(\d+)/) ?? unreachable();
+    return {
+      id: Number(id),
+      x: Number(x),
+      y: Number(y),
+      width: Number(width),
+      height: Number(height),
+    };
+  });
 
 const grid = makeGrid(width, height, () => new Set<number>());
 
@@ -42,7 +44,7 @@ for (const claim of claims) {
 }
 
 const part1 = () => {
-  return sumOf(grid.flat(), (x) => x.size > 1 ? 1 : 0);
+  return sumOf(grid.flat(), (x) => (x.size > 1 ? 1 : 0));
 };
 console.log(part1());
 

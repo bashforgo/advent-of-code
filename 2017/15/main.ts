@@ -40,10 +40,8 @@ const part1 = () => {
   const A = getGenerator(16_807, initialValueForA);
   const B = getGenerator(48_271, initialValueForB);
 
-  return sumOf(
-    zip(A, B).take(40_000_000),
-    ([a, b]) =>
-      getLeastSignificant16Bits(a) === getLeastSignificant16Bits(b) ? 1 : 0,
+  return sumOf(zip(A, B).take(40_000_000), ([a, b]) =>
+    getLeastSignificant16Bits(a) === getLeastSignificant16Bits(b) ? 1 : 0,
   );
 };
 console.log(part1());
@@ -64,10 +62,8 @@ const part2 = () => {
   const A = getGenerator(16_807, 4, initialValueForA);
   const B = getGenerator(48_271, 8, initialValueForB);
 
-  return sumOf(
-    zip(A, B).take(5_000_000),
-    ([a, b]) =>
-      getLeastSignificant16Bits(a) === getLeastSignificant16Bits(b) ? 1 : 0,
+  return sumOf(zip(A, B).take(5_000_000), ([a, b]) =>
+    getLeastSignificant16Bits(a) === getLeastSignificant16Bits(b) ? 1 : 0,
   );
 };
 console.log(part2());

@@ -15,28 +15,25 @@ interface Range {
   end: number;
 }
 
-const ranges = input
-  .split(",")
-  .map((part): Range => {
-    const [start, end] = part.split("-").map(Number);
-    return { start, end };
-  });
+const ranges = input.split(",").map((part): Range => {
+  const [start, end] = part.split("-").map(Number);
+  return { start, end };
+});
 
-const allIDs = ranges
-  .flatMap(({ start, end }) => Array.from(range(start, end)));
+const allIDs = ranges.flatMap(({ start, end }) =>
+  Array.from(range(start, end)),
+);
 
 const part1 = () => {
   const invalidIDRegExp = /^(\d+)\1$/;
-  const invalidIDs = allIDs
-    .filter((id) => invalidIDRegExp.test(String(id)));
+  const invalidIDs = allIDs.filter((id) => invalidIDRegExp.test(String(id)));
   return sumOf(invalidIDs, identity);
 };
 console.log(part1());
 
 const part2 = () => {
   const invalidIDRegExp = /^(\d+)\1{1,}$/;
-  const invalidIDs = allIDs
-    .filter((id) => invalidIDRegExp.test(String(id)));
+  const invalidIDs = allIDs.filter((id) => invalidIDRegExp.test(String(id)));
   return sumOf(invalidIDs, identity);
 };
 console.log(part2());

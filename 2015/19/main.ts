@@ -1,6 +1,7 @@
 import { BinaryHeap } from "@std/data-structures";
 import { getInput } from "@utilities/getInput.ts";
 import { mapMapValues } from "@utilities/mapMap.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -77,8 +78,8 @@ const countTrickyElements = (molecule: string) => {
 const part2 = () => {
   const ELECTRON = "e";
 
-  const open = new BinaryHeap<string>((a, b) =>
-    countTrickyElements(a) - countTrickyElements(b)
+  const open = new BinaryHeap<string>(
+    (a, b) => countTrickyElements(a) - countTrickyElements(b),
   );
   open.push(molecule);
   const openSet = new Set([molecule]);
@@ -88,7 +89,7 @@ const part2 = () => {
   const parent = new Map<string, string>();
 
   while (open.length > 0) {
-    const current = open.pop()!;
+    const current = open.pop() ?? throw_();
     openSet.delete(current);
     closed.add(current);
 
@@ -109,11 +110,11 @@ const part2 = () => {
     }
   }
 
-  let current = ELECTRON;
+  let current: string | undefined = ELECTRON;
   const path: string[] = [];
   while (current != null) {
     path.push(current);
-    current = parent.get(current)!;
+    current = parent.get(current);
   }
 
   return path.length - 1;

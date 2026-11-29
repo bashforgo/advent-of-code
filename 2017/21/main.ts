@@ -34,9 +34,10 @@ enum Pixel {
 type Pattern = Grid<Pixel>;
 
 const parsePattern = (pattern: string): Pattern => {
-  return pattern.split("/")
+  return pattern
+    .split("/")
     .map((row) =>
-      row.split("").map((char) => char === "#" ? Pixel.On : Pixel.Off)
+      row.split("").map((char) => (char === "#" ? Pixel.On : Pixel.Off)),
     );
 };
 
@@ -44,7 +45,8 @@ const initialPattern = parsePattern(".#./..#/###");
 
 const replacements = ObjectMap.from(
   lines.flatMap((line) => {
-    const [pattern, replacement] = line.split(" => ")
+    const [pattern, replacement] = line
+      .split(" => ")
       .map((p) => parsePattern(p));
 
     const clockwise = rotateClockwise(pattern);
@@ -69,9 +71,9 @@ const replacements = ObjectMap.from(
 );
 
 const stringifyPattern = (pattern: Pattern, joinWith = "\n"): string => {
-  return pattern.map((row) =>
-    row.map((pixel) => pixel === Pixel.On ? "#" : ".").join("")
-  ).join(joinWith);
+  return pattern
+    .map((row) => row.map((pixel) => (pixel === Pixel.On ? "#" : ".")).join(""))
+    .join(joinWith);
 };
 
 const splitGrid = <T>(
@@ -88,37 +90,28 @@ const splitGrid = <T>(
   console.assert(Number.isInteger(outputWidth), "Invalid width");
   console.assert(Number.isInteger(outputHeight), "Invalid height");
 
-  return makeGrid(
-    outputWidth,
-    outputHeight,
-    ({ x, y }) =>
-      subGrid(
-        grid,
-        {
-          x: x * innerWidth,
-          y: y * innerHeight,
-          width: innerWidth,
-          height: innerHeight,
-        },
-      ),
+  return makeGrid(outputWidth, outputHeight, ({ x, y }) =>
+    subGrid(grid, {
+      x: x * innerWidth,
+      y: y * innerHeight,
+      width: innerWidth,
+      height: innerHeight,
+    }),
   );
 };
 
-const joinGrid = <T>(
-  gridOfGrids: Grid<Grid<T>>,
-): Grid<T> => {
+const joinGrid = <T>(gridOfGrids: Grid<Grid<T>>): Grid<T> => {
   return gridOfGrids.flatMap((rowOfGrids) =>
     rowOfGrids.reduce((result, innerGrid) =>
-      result.map((resultRow, i) => [...resultRow, ...getRow(innerGrid, i)])
-    )
+      result.map((resultRow, i) => [...resultRow, ...getRow(innerGrid, i)]),
+    ),
   );
 };
 
 const iterate = (pattern: Pattern): Pattern => {
   const size = pattern.length;
-  const grids = size % 2 === 0
-    ? splitGrid(2, 2, pattern)
-    : splitGrid(3, 3, pattern);
+  const grids =
+    size % 2 === 0 ? splitGrid(2, 2, pattern) : splitGrid(3, 3, pattern);
 
   return joinGrid(
     mapGrid(grids, (grid) => replacements.get(grid) ?? unreachable()),
@@ -137,29 +130,28 @@ const part1 = () => {
 };
 console.log(part1());
 
-const getNumberOfPixelsOnAfterNIterations = memoize((
-  pattern: Pattern,
-  n: number,
-): number => {
-  if (n === 0) return sumOf(pattern.flat(), identity);
+const getNumberOfPixelsOnAfterNIterations = memoize(
+  (pattern: Pattern, n: number): number => {
+    if (n === 0) return sumOf(pattern.flat(), identity);
 
-  console.assert(pattern.length === 3, "Invalid pattern size");
+    console.assert(pattern.length === 3, "Invalid pattern size");
 
-  const size4 = iterate(pattern);
-  if (n === 1) return sumOf(size4.flat(), identity);
+    const size4 = iterate(pattern);
+    if (n === 1) return sumOf(size4.flat(), identity);
 
-  const size6 = iterate(size4);
-  if (n === 2) return sumOf(size6.flat(), identity);
+    const size6 = iterate(size4);
+    if (n === 2) return sumOf(size6.flat(), identity);
 
-  const size9 = iterate(size6);
-  if (n === 3) return sumOf(size9.flat(), identity);
+    const size9 = iterate(size6);
+    if (n === 3) return sumOf(size9.flat(), identity);
 
-  const size3s = splitGrid(3, 3, size9);
-  return sumOf(
-    size3s.flat(),
-    (size3) => getNumberOfPixelsOnAfterNIterations(size3, n - 3),
-  );
-}, { getKey: (p, n) => `${stringifyPattern(p, "/")}:${n}` });
+    const size3s = splitGrid(3, 3, size9);
+    return sumOf(size3s.flat(), (size3) =>
+      getNumberOfPixelsOnAfterNIterations(size3, n - 3),
+    );
+  },
+  { getKey: (p, n) => `${stringifyPattern(p, "/")}:${String(n)}` },
+);
 
 const part2 = () => {
   const numberOfIterations = DEBUG ? 2 : 18;

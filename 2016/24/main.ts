@@ -12,6 +12,7 @@ import { isSamePoint } from "@utilities/grid/isSamePoint.ts";
 import { mapGrid } from "@utilities/grid/mapGrid.ts";
 import { Point } from "@utilities/grid/Point.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -33,12 +34,11 @@ enum Tile {
   Passage = " ",
 }
 
-const grid: Grid<Tile> = mapGrid(
-  rawGrid,
-  (char) => char === "#" ? Tile.Wall : Tile.Passage,
+const grid: Grid<Tile> = mapGrid(rawGrid, (char) =>
+  char === "#" ? Tile.Wall : Tile.Passage,
 );
 
-const startPosition = findPosition(rawGrid, (char) => char === "0")!;
+const startPosition = findPosition(rawGrid, (char) => char === "0") ?? throw_();
 const exposedWirePositions = ObjectSet.from(
   gridEntries(rawGrid)
     .filter(([, char]) => /[1-9]/.test(char))
@@ -65,7 +65,8 @@ const getShortestPath = memoize(
     return path.length - 1;
   },
   {
-    getKey: (a, b) => `${a.x},${a.y},${b.x},${b.y}`,
+    getKey: (a, b) =>
+      `${String(a.x)},${String(a.y)},${String(b.x)},${String(b.y)}`,
   },
 );
 
@@ -84,8 +85,8 @@ const part1 = () => {
       for (const exposedWirePosition of state.unvisitedExposedWirePositions) {
         yield {
           position: exposedWirePosition,
-          unvisitedExposedWirePositions: state.unvisitedExposedWirePositions
-            .without(exposedWirePosition),
+          unvisitedExposedWirePositions:
+            state.unvisitedExposedWirePositions.without(exposedWirePosition),
         };
       }
     },
@@ -99,9 +100,8 @@ const part1 = () => {
       ) ?? 0,
   );
 
-  return sumOf(
-    slidingWindows(path, 2),
-    ([a, b]) => getShortestPath(a.position, b.position),
+  return sumOf(slidingWindows(path, 2), ([a, b]) =>
+    getShortestPath(a.position, b.position),
   );
 };
 console.log(part1());
@@ -121,8 +121,8 @@ const part2 = () => {
       for (const exposedWirePosition of state.unvisitedExposedWirePositions) {
         yield {
           position: exposedWirePosition,
-          unvisitedExposedWirePositions: state.unvisitedExposedWirePositions
-            .without(exposedWirePosition),
+          unvisitedExposedWirePositions:
+            state.unvisitedExposedWirePositions.without(exposedWirePosition),
         };
       }
       if (state.unvisitedExposedWirePositions.isEmpty()) {
@@ -144,9 +144,8 @@ const part2 = () => {
       ) ?? 0 + getManhattanDistance(state.position, startPosition),
   );
 
-  return sumOf(
-    slidingWindows(path, 2),
-    ([a, b]) => getShortestPath(a.position, b.position),
+  return sumOf(slidingWindows(path, 2), ([a, b]) =>
+    getShortestPath(a.position, b.position),
   );
 };
 console.log(part2());

@@ -16,13 +16,13 @@ const input = DEBUG
 
 const lines = input.trim().split("\n");
 const triangleCandidates = lines.map((line) =>
-  line.trim().split(/\s+/g).map(Number)
+  line.trim().split(/\s+/g).map(Number),
 );
 
 const part1 = () => {
-  return triangleCandidates
-    .filter(([a, b, c]) => a + b > c && a + c > b && b + c > a)
-    .length;
+  return triangleCandidates.filter(
+    ([a, b, c]) => a + b > c && a + c > b && b + c > a,
+  ).length;
 };
 console.log(part1());
 
@@ -31,8 +31,8 @@ const part2 = () => {
     transpose(triangleCandidates).flat(),
     3,
   );
-  return verticalTriangleCandidates
-    .filter(([a, b, c]) => a + b > c && a + c > b && b + c > a)
-    .length;
+  return verticalTriangleCandidates.filter(
+    ([a, b, c]) => a + b > c && a + c > b && b + c > a,
+  ).length;
 };
 console.log(part2());

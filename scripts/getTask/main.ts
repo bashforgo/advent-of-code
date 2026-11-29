@@ -1,5 +1,5 @@
-import { DOMParser } from "linkedom";
 import { fetchAdventOfCode } from "@utilities/fetchAdventOfCode.ts";
+import { DOMParser } from "linkedom";
 import TurndownService from "turndown";
 
 const [year, day] = Bun.argv.slice(2);
@@ -12,7 +12,9 @@ Usage:
 }
 
 const turndownService = new TurndownService({ codeBlockStyle: "fenced" });
-turndownService.keep((node) => node.hasAttribute("title"));
+turndownService.keep((node: { hasAttribute(name: string): boolean }) =>
+  node.hasAttribute("title"),
+);
 
 const taskResponse = await fetchAdventOfCode(`/${year}/day/${day}`);
 const taskHtml = await taskResponse.text();

@@ -1,6 +1,8 @@
 import { unreachable } from "@std/assert";
 import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const input = await getInput(2016, 25);
 
@@ -22,15 +24,16 @@ type Instruction =
   | { type: InstructionType.out; x: string | number };
 
 const instructions = lines.map((line): Instruction => {
-  const match = line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
+  const match =
+    line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
     line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
     line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>[a-d]|-?\d+)/) ??
     line.match(/(?<type>out) (?<x>[a-d]|-?\d+)/) ??
     unreachable();
 
-  const { type, x, y } = match.groups!;
+  const { type, x, y } = match.groups ?? throw_();
 
-  switch (type) {
+  switch (toEnum(InstructionType, type)) {
     case InstructionType.cpy:
       return {
         type: InstructionType.cpy,
@@ -164,9 +167,10 @@ function* interpret(
         pointer++;
         break;
       case InstructionType.jnz:
-        pointer += getRegisterOrValue(instruction.x) !== 0
-          ? getRegisterOrValue(instruction.y)
-          : 1;
+        pointer +=
+          getRegisterOrValue(instruction.x) !== 0
+            ? getRegisterOrValue(instruction.y)
+            : 1;
         break;
       case InstructionType.out:
         yield getRegisterOrValue(instruction.x);

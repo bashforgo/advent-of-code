@@ -1,5 +1,7 @@
 import { unreachable } from "@std/assert";
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -27,11 +29,11 @@ enum InstructionType {
 type Instruction =
   | { type: InstructionType.cpy; x: string | number; y: string }
   | {
-    type: InstructionType.cpy;
-    x: string | number;
-    y: number;
-    isInvalid: true;
-  }
+      type: InstructionType.cpy;
+      x: string | number;
+      y: number;
+      isInvalid: true;
+    }
   | { type: InstructionType.inc; x: string }
   | { type: InstructionType.inc; x: number; isInvalid: true }
   | { type: InstructionType.dec; x: string }
@@ -40,15 +42,16 @@ type Instruction =
   | { type: InstructionType.tgl; x: string | number };
 
 const initialInstructions = lines.map((line): Instruction => {
-  const match = line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
+  const match =
+    line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
     line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
     line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>[a-d]|-?\d+)/) ??
     line.match(/(?<type>tgl) (?<x>[a-d]|-?\d+)/) ??
     unreachable();
 
-  const { type, x, y } = match.groups!;
+  const { type, x, y } = match.groups ?? throw_();
 
-  switch (type) {
+  switch (toEnum(InstructionType, type)) {
     case InstructionType.cpy:
       return {
         type: InstructionType.cpy,
@@ -204,9 +207,10 @@ const interpret = (
         pointer++;
         break;
       case InstructionType.jnz:
-        pointer += getRegisterOrValue(instruction.x) !== 0
-          ? getRegisterOrValue(instruction.y)
-          : 1;
+        pointer +=
+          getRegisterOrValue(instruction.x) !== 0
+            ? getRegisterOrValue(instruction.y)
+            : 1;
         break;
       case InstructionType.tgl: {
         const target = pointer + getRegisterOrValue(instruction.x);
@@ -225,54 +229,58 @@ const interpret = (
             };
             break;
           case InstructionType.inc:
-            instructions[target] = typeof targetInstruction.x === "string"
-              ? {
-                type: InstructionType.dec,
-                x: targetInstruction.x,
-              }
-              : {
-                type: InstructionType.dec,
-                x: targetInstruction.x,
-                isInvalid: true,
-              };
+            instructions[target] =
+              typeof targetInstruction.x === "string"
+                ? {
+                    type: InstructionType.dec,
+                    x: targetInstruction.x,
+                  }
+                : {
+                    type: InstructionType.dec,
+                    x: targetInstruction.x,
+                    isInvalid: true,
+                  };
             break;
           case InstructionType.dec:
-            instructions[target] = typeof targetInstruction.x === "string"
-              ? {
-                type: InstructionType.inc,
-                x: targetInstruction.x,
-              }
-              : {
-                type: InstructionType.inc,
-                x: targetInstruction.x,
-                isInvalid: true,
-              };
+            instructions[target] =
+              typeof targetInstruction.x === "string"
+                ? {
+                    type: InstructionType.inc,
+                    x: targetInstruction.x,
+                  }
+                : {
+                    type: InstructionType.inc,
+                    x: targetInstruction.x,
+                    isInvalid: true,
+                  };
             break;
           case InstructionType.jnz:
-            instructions[target] = typeof targetInstruction.y === "string"
-              ? {
-                type: InstructionType.cpy,
-                x: targetInstruction.x,
-                y: targetInstruction.y,
-              }
-              : {
-                type: InstructionType.cpy,
-                x: targetInstruction.x,
-                y: targetInstruction.y,
-                isInvalid: true,
-              };
+            instructions[target] =
+              typeof targetInstruction.y === "string"
+                ? {
+                    type: InstructionType.cpy,
+                    x: targetInstruction.x,
+                    y: targetInstruction.y,
+                  }
+                : {
+                    type: InstructionType.cpy,
+                    x: targetInstruction.x,
+                    y: targetInstruction.y,
+                    isInvalid: true,
+                  };
             break;
           case InstructionType.tgl:
-            instructions[target] = typeof targetInstruction.x === "string"
-              ? {
-                type: InstructionType.inc,
-                x: targetInstruction.x,
-              }
-              : {
-                type: InstructionType.inc,
-                x: targetInstruction.x,
-                isInvalid: true,
-              };
+            instructions[target] =
+              typeof targetInstruction.x === "string"
+                ? {
+                    type: InstructionType.inc,
+                    x: targetInstruction.x,
+                  }
+                : {
+                    type: InstructionType.inc,
+                    x: targetInstruction.x,
+                    isInvalid: true,
+                  };
             break;
         }
 
@@ -287,20 +295,22 @@ const interpret = (
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const stringifyInstructions = (instructions: Instruction[]) =>
-  instructions.map((instruction) => {
-    switch (instruction.type) {
-      case InstructionType.cpy:
-        return `cpy ${instruction.x} ${instruction.y}`;
-      case InstructionType.inc:
-        return `inc ${instruction.x}`;
-      case InstructionType.dec:
-        return `dec ${instruction.x}`;
-      case InstructionType.jnz:
-        return `jnz ${instruction.x} ${instruction.y}`;
-      case InstructionType.tgl:
-        return `tgl ${instruction.x}`;
-    }
-  }).join("\n");
+  instructions
+    .map((instruction) => {
+      switch (instruction.type) {
+        case InstructionType.cpy:
+          return `cpy ${String(instruction.x)} ${String(instruction.y)}`;
+        case InstructionType.inc:
+          return `inc ${String(instruction.x)}`;
+        case InstructionType.dec:
+          return `dec ${String(instruction.x)}`;
+        case InstructionType.jnz:
+          return `jnz ${String(instruction.x)} ${String(instruction.y)}`;
+        case InstructionType.tgl:
+          return `tgl ${String(instruction.x)}`;
+      }
+    })
+    .join("\n");
 
 const part1 = () => {
   const registers = interpret([...initialInstructions], { a: 7 });

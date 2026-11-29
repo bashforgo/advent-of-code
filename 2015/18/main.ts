@@ -4,6 +4,7 @@ import { getPoint } from "@utilities/grid/getPoint.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { identity } from "@utilities/identity.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -19,7 +20,7 @@ const input = DEBUG
 
 const lines = input.trim().split("\n");
 const lights: Grid<boolean> = lines.map((line) =>
-  line.split("").map((c) => c === "#")
+  line.split("").map((c) => c === "#"),
 );
 
 const getNeighborStates = (lights: Grid<boolean>, p: Point) => {
@@ -35,14 +36,14 @@ const step = (lights: Grid<boolean>) => {
       const numberOfNeighborsOn = neighborStates.filter(identity).length;
 
       if (light) {
-        const shouldStayOn = numberOfNeighborsOn === 2 ||
-          numberOfNeighborsOn === 3;
+        const shouldStayOn =
+          numberOfNeighborsOn === 2 || numberOfNeighborsOn === 3;
         return shouldStayOn;
       } else {
         const shouldTurnOn = numberOfNeighborsOn === 3;
         return shouldTurnOn;
       }
-    })
+    }),
   );
 };
 
@@ -65,8 +66,8 @@ console.log(part1());
 
 const turnOnCorners = (lights: Grid<boolean>) => {
   return lights
-    .with(0, lights.at(0)!.with(0, true).with(-1, true))
-    .with(-1, lights.at(-1)!.with(0, true).with(-1, true));
+    .with(0, (lights.at(0) ?? throw_()).with(0, true).with(-1, true))
+    .with(-1, (lights.at(-1) ?? throw_()).with(0, true).with(-1, true));
 };
 
 const part2 = () => {

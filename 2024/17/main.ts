@@ -1,24 +1,25 @@
 import { getInput } from "@utilities/getInput.ts";
 import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
   ? [
-    `\
+      `\
 Register A: 729
 Register B: 0
 Register C: 0
 
 Program: 0,1,5,4,3,0
 `,
-    `\
+      `\
 Register A: 2024
 Register B: 0
 Register C: 0
 
 Program: 0,3,5,4,3,0
 `,
-  ][1]
+    ][1]
   : await getInput(2024, 17);
 
 const [registerString, programString] = input.split("\n\n");
@@ -216,7 +217,7 @@ const printAssembly = () => {
   let assembly = "";
 
   for (let i = 0; i < rawProgram.length; i += 2) {
-    const instruction = rawProgram[i] as Instruction;
+    const instruction = toEnum(Instruction, rawProgram[i]);
     const rawOperand = rawProgram[i + 1];
 
     const isLiteralOperand = [Instruction.bxl, Instruction.jnz].includes(
@@ -224,11 +225,11 @@ const printAssembly = () => {
     );
 
     if (isLiteralOperand) {
-      assembly += `${Instruction[instruction]} ${rawOperand}`;
+      assembly += `${Instruction[instruction]} ${String(rawOperand)}`;
     } else {
-      assembly += `${Instruction[instruction]} ${
-        formatComboOperand(rawOperand)
-      }`;
+      assembly += `${Instruction[instruction]} ${formatComboOperand(
+        rawOperand,
+      )}`;
     }
 
     assembly += "\n";
@@ -252,7 +253,7 @@ const debugMachine = (machine: Machine) => {
   debugString += "\n";
 
   for (let i = 0; i < machine.program.length; i += 2) {
-    const instruction = machine.program[i] as Instruction;
+    const instruction = toEnum(Instruction, machine.program[i]);
     const isCurrentInstruction = i === machine.instructionPointer;
     if (isCurrentInstruction) debugString += "> ";
 
@@ -263,13 +264,13 @@ const debugMachine = (machine: Machine) => {
         debugString += `A = A // 2 ** ${formatComboOperand(rawOperand)}`;
         break;
       case Instruction.bxl:
-        debugString += `B = B xor ${rawOperand}`;
+        debugString += `B = B xor ${String(rawOperand)}`;
         break;
       case Instruction.bst:
         debugString += `B = ${formatComboOperand(rawOperand)} mod 8`;
         break;
       case Instruction.jnz:
-        debugString += `if A != 0 goto ${rawOperand}`;
+        debugString += `if A != 0 goto ${String(rawOperand)}`;
         break;
       case Instruction.bxc:
         debugString += `B = B xor C`;
@@ -303,8 +304,10 @@ const debugMachine = (machine: Machine) => {
   while (machine.instructionPointer < machine.program.length) {
     debugMachine(machine);
 
-    const instruction = machine
-      .program[machine.instructionPointer] as Instruction;
+    const instruction = toEnum(
+      Instruction,
+      machine.program[machine.instructionPointer],
+    );
     const operand = machine.program[machine.instructionPointer + 1];
 
     const [didJump] = execute[instruction](machine, operand);

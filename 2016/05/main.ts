@@ -14,7 +14,7 @@ const doorId = input.trim();
 const part1 = () => {
   let password = "";
   for (const i of range(0, Infinity)) {
-    const hash = md5(`${doorId}${i}`);
+    const hash = md5(`${doorId}${String(i)}`);
 
     if (!hash.startsWith("00000")) continue;
 
@@ -30,7 +30,7 @@ const part2 = () => {
 
   let password = PLACEHOLDER.repeat(8);
   for (const i of range(0, Infinity)) {
-    const hash = md5(`${doorId}${i}`);
+    const hash = md5(`${doorId}${String(i)}`);
 
     if (!hash.startsWith("00000")) continue;
 
@@ -39,9 +39,9 @@ const part2 = () => {
     if (position > 7) continue;
     if (password[position] !== PLACEHOLDER) continue;
 
-    password = `${password.slice(0, position)}${hash[6]}${
-      password.slice(position + 1)
-    }`;
+    password = `${password.slice(0, position)}${hash[6]}${password.slice(
+      position + 1,
+    )}`;
     if (!password.includes(PLACEHOLDER)) break;
   }
   return password;

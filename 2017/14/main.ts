@@ -22,15 +22,12 @@ flqrgnkx
 const keyString = input.trim();
 
 const part1 = () => {
-  return sumOf(
-    range(0, 127),
-    (i) => {
-      const key = `${keyString}-${i}`;
-      const hash = knotHash(key);
-      const bytes = decodeHex(hash);
-      return sumOf(bytes, (byte) => countSetBits(byte));
-    },
-  );
+  return sumOf(range(0, 127), (i) => {
+    const key = `${keyString}-${String(i)}`;
+    const hash = knotHash(key);
+    const bytes = decodeHex(hash);
+    return sumOf(bytes, (byte) => countSetBits(byte));
+  });
 };
 console.log(part1());
 
@@ -65,13 +62,13 @@ const stringifyGrid = (grid: Grid<boolean>): string =>
 const part2 = () => {
   const grid: Grid<boolean> = range(0, 127)
     .map((i) => {
-      const key = `${keyString}-${i}`;
+      const key = `${keyString}-${String(i)}`;
       const hash = knotHash(key);
       const bytes = decodeHex(hash);
       return bytes
         .values()
         .flatMap((byte) =>
-          range(0, 7).map((i) => ((byte >> (7 - i)) & 1) === 1)
+          range(0, 7).map((i) => ((byte >> (7 - i)) & 1) === 1),
         )
         .toArray();
     })

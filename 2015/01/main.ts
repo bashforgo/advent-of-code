@@ -4,8 +4,8 @@ import { getInput } from "@utilities/getInput.ts";
 const input = await getInput(2015, 1);
 
 const part1 = () => {
-  const ups = sumOf(input.trim(), (char) => char === "(" ? 1 : 0);
-  const downs = sumOf(input.trim(), (char) => char === ")" ? 1 : 0);
+  const ups = sumOf(input.trim(), (char) => (char === "(" ? 1 : 0));
+  const downs = sumOf(input.trim(), (char) => (char === ")" ? 1 : 0));
   return ups - downs;
 };
 console.log(part1());

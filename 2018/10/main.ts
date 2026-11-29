@@ -9,6 +9,7 @@ import { identity } from "@utilities/identity.ts";
 import { meanBy } from "@utilities/meanBy.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { standardDeviationBy } from "@utilities/standardDeviationBy.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -52,12 +53,11 @@ interface Particle {
   velocity: Point;
 }
 
-const initialParticles = input.trim()
+const initialParticles = input
+  .trim()
   .split("\n")
   .map((line) => {
-    const [x, y, vx, vy] = line
-      .match(/-?\d+/g)!
-      .map(Number);
+    const [x, y, vx, vy] = (line.match(/-?\d+/g) ?? throw_()).map(Number);
     return {
       position: point(x, y),
       velocity: point(vx, vy),
@@ -67,19 +67,17 @@ const initialParticles = input.trim()
 const particlesToGrid = (particles: Particle[]) => {
   const points = ObjectSet.from(particles.map((p) => p.position));
 
-  const minX = minOf(particles, (p) => p.position.x)!;
-  const maxX = maxOf(particles, (p) => p.position.x)!;
+  const minX = minOf(particles, (p) => p.position.x) ?? throw_();
+  const maxX = maxOf(particles, (p) => p.position.x) ?? throw_();
 
-  const minY = minOf(particles, (p) => p.position.y)!;
-  const maxY = maxOf(particles, (p) => p.position.y)!;
+  const minY = minOf(particles, (p) => p.position.y) ?? throw_();
+  const maxY = maxOf(particles, (p) => p.position.y) ?? throw_();
 
   const width = maxX - minX + 1;
   const height = maxY - minY + 1;
 
-  return makeGrid(
-    width,
-    height,
-    ({ x, y }) => points.has(point(x + minX, y + minY)) ? "#" : ".",
+  return makeGrid(width, height, ({ x, y }) =>
+    points.has(point(x + minX, y + minY)) ? "#" : ".",
   );
 };
 
@@ -97,7 +95,7 @@ const computeParticleSpread = (particles: Particle[]) => {
   );
 
   const distances = particles.map((p) =>
-    getManhattanDistance(meanPoint, p.position)
+    getManhattanDistance(meanPoint, p.position),
   );
 
   return standardDeviationBy(distances, identity);

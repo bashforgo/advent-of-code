@@ -3,9 +3,10 @@ import { getInput } from "@utilities/getInput.ts";
 
 const input = await getInput(2024, 2);
 
-const reports = input.split("\n").filter(Boolean).map((line) =>
-  line.split(" ").map(Number)
-);
+const reports = input
+  .split("\n")
+  .filter(Boolean)
+  .map((line) => line.split(" ").map(Number));
 
 const isReportStrictlySafe = (levels: number[]): boolean => {
   // The levels are either all increasing or all decreasing.
@@ -15,12 +16,15 @@ const isReportStrictlySafe = (levels: number[]): boolean => {
   const differences = pairs.map(([a, b]) => b - a);
 
   const direction = Math.sign(differences[0]);
-  return differences.every((diff) =>
-    direction === Math.sign(diff) && 1 <= Math.abs(diff) && Math.abs(diff) <= 3
+  return differences.every(
+    (diff) =>
+      direction === Math.sign(diff) &&
+      1 <= Math.abs(diff) &&
+      Math.abs(diff) <= 3,
   );
 };
 
-console.log(sumOf(reports, (r) => isReportStrictlySafe(r) ? 1 : 0));
+console.log(sumOf(reports, (r) => (isReportStrictlySafe(r) ? 1 : 0)));
 
 const isReportAlmostSafe = (levels: number[]): boolean => {
   const isStrictlySafe = isReportStrictlySafe(levels);
@@ -38,4 +42,4 @@ const isReportAlmostSafe = (levels: number[]): boolean => {
   return false;
 };
 
-console.log(sumOf(reports, (r) => isReportAlmostSafe(r) ? 1 : 0));
+console.log(sumOf(reports, (r) => (isReportAlmostSafe(r) ? 1 : 0)));

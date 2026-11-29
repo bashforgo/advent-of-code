@@ -15,11 +15,10 @@ const strings = input.trim().split("\n");
 
 const part1 = () => {
   const codeSpace = sumOf(strings, (string) => string.length);
-  const memorySpace = sumOf(
-    strings,
-    (string) =>
-      JSON.parse(string.replaceAll(/\\x([\da-f]{2})/g, "\\u00$1")).length,
-  );
+  const memorySpace = sumOf(strings, (string) => {
+    const parsed = JSON.parse(string.replaceAll(/\\x([\da-f]{2})/g, "\\u00$1")) as string;
+    return parsed.length;
+  });
   return codeSpace - memorySpace;
 };
 console.log(part1());

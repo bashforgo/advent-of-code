@@ -2,6 +2,7 @@ import { unreachable } from "@std/assert";
 import { maxBy } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -43,9 +44,10 @@ interface Operation {
 }
 
 const operations: Operation[] = lines.map((line) => {
-  const match = line.match(
-    /(?<register>\w+) (?<type>inc|dec) (?<value>-?\d+) if (?<conditionRegister>\w+) (?<comparison>[><=!]+) (?<conditionValue>-?\d+)/,
-  ) ?? unreachable();
+  const match =
+    line.match(
+      /(?<register>\w+) (?<type>inc|dec) (?<value>-?\d+) if (?<conditionRegister>\w+) (?<comparison>[><=!]+) (?<conditionValue>-?\d+)/,
+    ) ?? unreachable();
 
   const {
     register,
@@ -57,11 +59,11 @@ const operations: Operation[] = lines.map((line) => {
   } = match.groups ?? unreachable();
   return {
     register,
-    type: type as OperationType,
+    type: toEnum(OperationType, type),
     value: Number(value),
     condition: {
       register: conditionRegister,
-      comparison: comparison as ComparisonType,
+      comparison: toEnum(ComparisonType, comparison),
       value: Number(conditionValue),
     },
   };

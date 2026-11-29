@@ -19,9 +19,11 @@ export const getInput = async (year: number, day: number): Promise<string> => {
 };
 
 const fetchInput = async (year: number, day: number) => {
-  const response = await fetchAdventOfCode(`/${year}/day/${day}/input`);
+  const response = await fetchAdventOfCode(
+    `/${String(year)}/day/${String(day)}/input`,
+  );
   if (!response.ok) {
-    throw new Error(`Failed to fetch input: ${response.status}`, {
+    throw new Error(`Failed to fetch input: ${String(response.status)}`, {
       cause: await response.text(),
     });
   }
@@ -30,7 +32,7 @@ const fetchInput = async (year: number, day: number) => {
 
 const getCachePath = (year: number, day: number): string => {
   const zeroPaddedDay = String(day).padStart(2, "0");
-  return `.cache/${year}-${zeroPaddedDay}.txt`;
+  return `.cache/${String(year)}-${zeroPaddedDay}.txt`;
 };
 
 const readCache = async (year: number, day: number) => {

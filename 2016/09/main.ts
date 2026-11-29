@@ -2,12 +2,13 @@ import { assertEquals } from "@std/assert";
 import { mapValues } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { test } from "@utilities/test.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const input = await getInput(2016, 9);
 
 const compressedString = input.trim();
 
-const markerRegExp = /(?<marker>\((?<length>\d+)x(?<times>\d+)\))/gd;
+const markerRegExp = /(?<marker>\((?<length>\d+)x(?<times>\d+)\))/dg;
 
 const decompress = (input: string) => {
   let i = 0;
@@ -15,8 +16,10 @@ const decompress = (input: string) => {
   for (const match of input.matchAll(markerRegExp)) {
     if (match.index < i) continue;
 
-    const { length, times } = mapValues(match.groups!, Number);
-    const [markerStart, markerEnd] = match.indices!.groups!.marker;
+    const { length, times } = mapValues(match.groups ?? throw_(), Number);
+    const [markerStart, markerEnd] = (
+      (match.indices ?? throw_()).groups ?? throw_()
+    ).marker;
 
     const beforeMarker = input.slice(i, markerStart);
     i = markerEnd + length;
@@ -65,8 +68,10 @@ const decompressRecursive = (input: string): string => {
   for (const match of input.matchAll(markerRegExp)) {
     if (match.index < i) continue;
 
-    const { length, times } = mapValues(match.groups!, Number);
-    const [markerStart, markerEnd] = match.indices!.groups!.marker;
+    const { length, times } = mapValues(match.groups ?? throw_(), Number);
+    const [markerStart, markerEnd] = (
+      (match.indices ?? throw_()).groups ?? throw_()
+    ).marker;
 
     const beforeMarker = input.slice(i, markerStart);
     i = markerEnd + length;
@@ -113,8 +118,10 @@ const decompressRecursiveLength = (input: string): number => {
   for (const match of input.matchAll(markerRegExp)) {
     if (match.index < i) continue;
 
-    const { length, times } = mapValues(match.groups!, Number);
-    const [markerStart, markerEnd] = match.indices!.groups!.marker;
+    const { length, times } = mapValues(match.groups ?? throw_(), Number);
+    const [markerStart, markerEnd] = (
+      (match.indices ?? throw_()).groups ?? throw_()
+    ).marker;
 
     const beforeMarker = input.slice(i, markerStart);
     i = markerEnd + length;

@@ -2,6 +2,7 @@ import { memoize } from "@std/cache";
 import { associateBy, sumOf } from "@std/collections";
 import { descend } from "@std/data-structures";
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -31,13 +32,15 @@ interface Program {
 }
 
 const programs: Program[] = lines.map((line) => {
-  const match = line.match(
-    /(?<name>\w+) \((?<weight>\d+)\)(?: -> (?<children>.+))?/,
-  )!;
+  const match =
+    line.match(/(?<name>\w+) \((?<weight>\d+)\)(?: -> (?<children>.+))?/) ??
+    throw_();
   return {
-    name: match.groups!.name,
-    weight: Number(match.groups!.weight),
-    children: match.groups!.children ? match.groups!.children.split(", ") : [],
+    name: (match.groups ?? throw_()).name,
+    weight: Number((match.groups ?? throw_()).weight),
+    children: (match.groups ?? throw_()).children
+      ? (match.groups ?? throw_()).children.split(", ")
+      : [],
   };
 });
 
@@ -62,13 +65,13 @@ const computeWeight = memoize((name: string): number => {
 
 const parents = new Map(
   programs.flatMap((parent) =>
-    parent.children.map((child) => [child, parent.name])
+    parent.children.map((child) => [child, parent.name]),
   ),
 );
 
 const computeLevel = memoize((name: string): number => {
   if (!parents.has(name)) return 0;
-  return 1 + computeLevel(parents.get(name)!);
+  return 1 + computeLevel(parents.get(name) ?? throw_());
 });
 
 const isBalanced = (name: string): boolean => {
@@ -80,20 +83,19 @@ const isBalanced = (name: string): boolean => {
 
 const part2 = () => {
   const programsSortedByLevel = programs.toSorted((a, b) =>
-    descend(computeLevel(a.name), computeLevel(b.name))
+    descend(computeLevel(a.name), computeLevel(b.name)),
   );
   for (const program of programsSortedByLevel) {
     if (isBalanced(program.name)) continue;
 
-    const weightsByProgram = Map.groupBy(
-      program.children,
-      (p) => computeWeight(p),
+    const weightsByProgram = Map.groupBy(program.children, (p) =>
+      computeWeight(p),
     );
 
-    const [outlierWeight, [outlierProgram]] = weightsByProgram.entries()
-      .find(([_, v]) => v.length === 1)!;
-    const [correctWeight] = weightsByProgram.entries()
-      .find(([_, v]) => v.length > 1)!;
+    const [outlierWeight, [outlierProgram]] =
+      weightsByProgram.entries().find(([_, v]) => v.length === 1) ?? throw_();
+    const [correctWeight] =
+      weightsByProgram.entries().find(([_, v]) => v.length > 1) ?? throw_();
 
     const diff = correctWeight - outlierWeight;
     return programsByName[outlierProgram].weight + diff;

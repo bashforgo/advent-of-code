@@ -62,9 +62,8 @@ export class ObjectSet<T> {
   }
 
   union<U>(other: ObjectSet<U>): ObjectSet<T | U> {
-    const [smaller, larger] = this.size < other.size
-      ? [this, other]
-      : [other, this];
+    const [smaller, larger] =
+      this.size < other.size ? [this, other] : [other, this];
 
     if (smaller.isEmpty()) return larger;
 

@@ -2,6 +2,7 @@ import { sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { getNumberOfDigits } from "@utilities/getNumberOfDigits.ts";
 import { splitNumber } from "@utilities/splitNumber.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -55,7 +56,7 @@ const canMakeTestValue = (testValue: number, operands: number[]) => {
   }
 
   for (const operator of operators) {
-    const operand = operands.at(-1)!;
+    const operand = operands.at(-1) ?? throw_();
     const rest = operands.slice(0, -1);
     const result = reverseOperator(operator, testValue, operand);
 
@@ -67,6 +68,6 @@ const canMakeTestValue = (testValue: number, operands: number[]) => {
 };
 
 const validEquations = equations.filter(({ testValue, operands }) =>
-  canMakeTestValue(testValue, operands)
+  canMakeTestValue(testValue, operands),
 );
 console.log(sumOf(validEquations, ({ testValue }) => testValue));

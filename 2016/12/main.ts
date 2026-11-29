@@ -1,5 +1,7 @@
 import { unreachable } from "@std/assert";
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -29,18 +31,19 @@ type Instruction =
   | { type: InstructionType.jnz; x: string | number; y: number };
 
 const instructions = lines.map((line): Instruction => {
-  const match = line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
+  const match =
+    line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
     line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
     line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>-?\d+)/) ??
     unreachable();
 
-  const { type, x, y } = match.groups!;
+  const { type, x, y } = match.groups ?? throw_();
 
-  switch (type) {
+  switch (toEnum(InstructionType, type)) {
     case InstructionType.cpy:
       return {
         type: InstructionType.cpy,
-        x: ((nx) => Number.isNaN(nx) ? x : nx)(Number(x)),
+        x: ((nx) => (Number.isNaN(nx) ? x : nx))(Number(x)),
         y,
       };
     case InstructionType.inc:

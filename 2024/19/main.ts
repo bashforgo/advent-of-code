@@ -24,7 +24,7 @@ const desiredDesigns = desiredDesignsString.split("\n");
 
 const possiblePatternsRegExp = new RegExp(`^(${towelPatterns.join("|")})+$`);
 const possiblePatterns = desiredDesigns.filter((line) =>
-  possiblePatternsRegExp.test(line)
+  possiblePatternsRegExp.test(line),
 );
 
 console.log(possiblePatterns.length);
@@ -82,9 +82,4 @@ const countTowelPatternSplits = memoize((string: string): number => {
   return result;
 });
 
-console.log(
-  sumOf(
-    desiredDesigns,
-    (d) => countTowelPatternSplits(d),
-  ),
-);
+console.log(sumOf(desiredDesigns, (d) => countTowelPatternSplits(d)));

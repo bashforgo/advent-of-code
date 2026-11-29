@@ -44,8 +44,7 @@ const part2 = () => {
     .map((charCode) => String.fromCharCode(charCode))
     .toArray();
   const reactionResultsByRemovingUnit = units.map((unit) => {
-    const polymer = initialPolymer
-      .replaceAll(new RegExp(unit, "gi"), "");
+    const polymer = initialPolymer.replaceAll(new RegExp(unit, "gi"), "");
     return react(polymer);
   });
   return minOf(reactionResultsByRemovingUnit, (polymer) => polymer.length);

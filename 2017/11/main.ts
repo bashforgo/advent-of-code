@@ -2,6 +2,7 @@ import { assertEquals } from "@std/assert";
 import { maxOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { test } from "@utilities/test.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const input = await getInput(2017, 11);
 
@@ -14,7 +15,10 @@ enum Direction {
   NorthWest = "nw",
 }
 
-const path = input.trim().split(",") as Direction[];
+const path = input
+  .trim()
+  .split(",")
+  .map((direction) => toEnum(Direction, direction));
 
 // https://www.redblobgames.com/grids/hexagons/
 

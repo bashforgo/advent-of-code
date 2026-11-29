@@ -1,7 +1,7 @@
 const machine = function* (input: number) {
   let A = BigInt(input);
-  let B = BigInt(0);
-  let C = BigInt(0);
+  let B: bigint;
+  let C: bigint;
 
   do {
     B = A % 8n;
@@ -25,10 +25,11 @@ const possibleNextDigit = function* (
   expectedOutput: bigint[],
 ) {
   for (const digit of octalDigits) {
-    const input = (prefixBits * 8) + digit;
+    const input = prefixBits * 8 + digit;
     const outputs = machine(input);
-    const matchesExpectedOutput = outputs
-      .every((output, i) => output === expectedOutput[i]);
+    const matchesExpectedOutput = outputs.every(
+      (output, i) => output === expectedOutput[i],
+    );
     if (matchesExpectedOutput) yield digit;
   }
 };
@@ -39,7 +40,7 @@ function* possiblePrefixes(expectedOutput: bigint[]): Generator<number> {
   } else {
     for (const prefix of possiblePrefixes(expectedOutput.slice(1))) {
       for (const suffix of possibleNextDigit(prefix, expectedOutput)) {
-        yield (prefix * 8) + suffix;
+        yield prefix * 8 + suffix;
       }
     }
   }

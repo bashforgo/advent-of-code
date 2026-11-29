@@ -2,6 +2,7 @@ import { associateBy, sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -32,8 +33,10 @@ In state B:
   : await getInput(2017, 25);
 
 const [initialInstructions, ...rulesStrings] = input.trim().split("\n\n");
-const [, initialState] = initialInstructions.match(/Begin in state (\w)./)!;
-const [, stepsString] = initialInstructions.match(/after (\d+) steps./)!;
+const [, initialState] =
+  initialInstructions.match(/Begin in state (\w)./) ?? throw_();
+const [, stepsString] =
+  initialInstructions.match(/after (\d+) steps./) ?? throw_();
 const steps = Number(stepsString);
 
 interface Rule {
@@ -63,16 +66,18 @@ const rules: Rule[] = rulesStrings.map((ruleString) => {
     when1NextState,
   ] = ruleString.split("\n");
   return {
-    state: state.match(/In state (\w):/)![1],
+    state: (state.match(/In state (\w):/) ?? throw_())[1],
     when0: {
-      write: Number(when0Write.match(/Write the value (\d)./)![1]),
+      write: Number((when0Write.match(/Write the value (\d)./) ?? throw_())[1]),
       move: when0Move.includes("right") ? 1 : -1,
-      nextState: when0NextState.match(/Continue with state (\w)./)![1],
+      nextState: (when0NextState.match(/Continue with state (\w)./) ??
+        throw_())[1],
     },
     when1: {
-      write: Number(when1Write.match(/Write the value (\d)./)![1]),
+      write: Number((when1Write.match(/Write the value (\d)./) ?? throw_())[1]),
       move: when1Move.includes("right") ? 1 : -1,
-      nextState: when1NextState.match(/Continue with state (\w)./)![1],
+      nextState: (when1NextState.match(/Continue with state (\w)./) ??
+        throw_())[1],
     },
   };
 });
@@ -95,6 +100,4 @@ const part1 = () => {
 };
 console.log(part1());
 
-const part2 = () => {
-};
-console.log(part2());
+// Day 25 has no part 2.

@@ -13,7 +13,7 @@ export const makeGrid = <T>(
     .map((y) =>
       range(0, width - 1)
         .map((x) => getValue(point(x, y)))
-        .toArray()
+        .toArray(),
     )
     .toArray();
 };

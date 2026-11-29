@@ -1,6 +1,7 @@
 import { partition } from "@std/collections";
 import { aStar } from "@utilities/aStar.ts";
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -11,8 +12,8 @@ Damage: 8
   : await getInput(2015, 22);
 
 const bossStats = {
-  hitPoints: Number(input.match(/Hit Points: (\d+)/)![1]),
-  damage: Number(input.match(/Damage: (\d+)/)![1]),
+  hitPoints: Number((input.match(/Hit Points: (\d+)/) ?? throw_())[1]),
+  damage: Number((input.match(/Damage: (\d+)/) ?? throw_())[1]),
 };
 
 interface GameState {
@@ -27,7 +28,7 @@ interface GameState {
     armor: number;
   };
   effects: {
-    id: string;
+    id: Action | "Hard";
     turns: number;
     onTurnStart?: ApplyEffect;
     onEnd?: ApplyEffect;
@@ -66,14 +67,14 @@ const checkMana = (gameState: GameState) => {
 };
 
 const magicMissile: ApplyEffect = (gameState) => {
-  gameState.player.mana -= actionCosts.get(Action.MagicMissile)!;
+  gameState.player.mana -= actionCosts.get(Action.MagicMissile) ?? throw_();
   checkMana(gameState);
 
   gameState.boss.hitPoints -= 4;
 };
 
 const drain: ApplyEffect = (gameState) => {
-  gameState.player.mana -= actionCosts.get(Action.Drain)!;
+  gameState.player.mana -= actionCosts.get(Action.Drain) ?? throw_();
   checkMana(gameState);
 
   gameState.boss.hitPoints -= 2;
@@ -85,7 +86,7 @@ const shield: ApplyEffect = (gameState) => {
     throw new Error("Shield already active");
   }
 
-  gameState.player.mana -= actionCosts.get(Action.Shield)!;
+  gameState.player.mana -= actionCosts.get(Action.Shield) ?? throw_();
   checkMana(gameState);
 
   gameState.player.armor += 7;
@@ -104,7 +105,7 @@ const poison: ApplyEffect = (gameState) => {
     throw new Error("Poison already active");
   }
 
-  gameState.player.mana -= actionCosts.get(Action.Poison)!;
+  gameState.player.mana -= actionCosts.get(Action.Poison) ?? throw_();
   checkMana(gameState);
 
   gameState.effects.push({
@@ -121,7 +122,7 @@ const recharge: ApplyEffect = (gameState) => {
     throw new Error("Recharge already active");
   }
 
-  gameState.player.mana -= actionCosts.get(Action.Recharge)!;
+  gameState.player.mana -= actionCosts.get(Action.Recharge) ?? throw_();
   checkMana(gameState);
 
   gameState.effects.push({
@@ -176,7 +177,7 @@ const takeTurn = (
   gameState: GameState,
   action: Action,
 ): [winner: Character | null, gameState: GameState] => {
-  let winner: Character | null = null;
+  let winner: Character | null;
   let newGameState = copy(gameState);
   newGameState.turn++;
 
@@ -242,18 +243,17 @@ const solve = (initialState: State) => {
     function* (state) {
       if (state.winner != null) return;
 
-      for (
-        const action of [
-          Action.MagicMissile,
-          Action.Drain,
-          Action.Shield,
-          Action.Poison,
-          Action.Recharge,
-        ]
-      ) {
+      for (const action of [
+        Action.MagicMissile,
+        Action.Drain,
+        Action.Shield,
+        Action.Poison,
+        Action.Recharge,
+      ]) {
         try {
           let [winner, newGameState] = takeTurn(state.gameState, action);
-          const manaSpent = state.manaSpent + actionCosts.get(action)!;
+          const manaSpent =
+            state.manaSpent + (actionCosts.get(action) ?? throw_());
 
           if (winner == null) {
             [winner, newGameState] = takeTurn(newGameState, Action.BossAttack);
@@ -284,7 +284,7 @@ const part1 = () => {
   };
 
   const path = solve(initialState);
-  return path.at(-1)!.manaSpent;
+  return (path.at(-1) ?? throw_()).manaSpent;
 };
 console.log(part1());
 
@@ -294,19 +294,21 @@ const part2 = () => {
       turn: -1,
       boss: { ...bossStats },
       player: { hitPoints: 50, mana: 500, armor: 0 },
-      effects: [{
-        id: "Hard",
-        turns: Infinity,
-        onTurnStart: (gameState) => {
-          if (gameState.turn % 2 === 0) gameState.player.hitPoints--;
+      effects: [
+        {
+          id: "Hard",
+          turns: Infinity,
+          onTurnStart: (gameState) => {
+            if (gameState.turn % 2 === 0) gameState.player.hitPoints--;
+          },
         },
-      }],
+      ],
     },
     manaSpent: 0,
     winner: null,
   };
 
   const path = solve(initialState);
-  return path.at(-1)!.manaSpent;
+  return (path.at(-1) ?? throw_()).manaSpent;
 };
 console.log(part2());

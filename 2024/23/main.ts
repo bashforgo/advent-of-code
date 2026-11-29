@@ -2,6 +2,7 @@ import { maxBy } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -56,8 +57,8 @@ const neighborhood = new Map(
   computersSet.values().map((c) => [c, new Set<string>()]),
 );
 for (const [a, b] of connectionsSet) {
-  neighborhood.get(a)!.add(b);
-  neighborhood.get(b)!.add(a);
+  (neighborhood.get(a) ?? throw_()).add(b);
+  (neighborhood.get(b) ?? throw_()).add(a);
 }
 
 const part1 = () => {
@@ -72,8 +73,8 @@ const part1 = () => {
     const hasComputerThatStartsWithT = aStartsWithT || bStartsWithT;
     if (!hasComputerThatStartsWithT) continue;
 
-    for (const neighbor of neighborhood.get(a)!) {
-      const isNeighborOfB = neighborhood.get(b)!.has(neighbor);
+    for (const neighbor of neighborhood.get(a) ?? throw_()) {
+      const isNeighborOfB = (neighborhood.get(b) ?? throw_()).has(neighbor);
       if (!isNeighborOfB) continue;
 
       triConnections.add([a, b, neighbor].sort() as [string, string, string]);
@@ -114,9 +115,9 @@ const part2 = () => {
     new Set(),
     computersSet,
     new Set(),
-    (vertex) => neighborhood.get(vertex)!,
+    (vertex) => neighborhood.get(vertex) ?? throw_(),
   );
-  const maximumClique = maxBy(cliques, (clique) => clique.size)!;
+  const maximumClique = maxBy(cliques, (clique) => clique.size) ?? throw_();
   return Array.from(maximumClique).sort().join(",");
 };
 console.log(part2());

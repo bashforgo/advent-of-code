@@ -1,17 +1,21 @@
 import { minBy, sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const input = await getInput(2015, 2);
-const boxes = input.trim().split("\n").map((line) => {
-  const [length, width, height] = line.split("x").map(Number);
-  return { length, width, height };
-});
+const boxes = input
+  .trim()
+  .split("\n")
+  .map((line) => {
+    const [length, width, height] = line.split("x").map(Number);
+    return { length, width, height };
+  });
 
 const part1 = () => {
   return sumOf(boxes, ({ length, width, height }) => {
     const sides = [length * width, width * height, height * length];
-    const smallestSide = minBy(sides, identity)!;
+    const smallestSide = minBy(sides, identity) ?? throw_();
     return sumOf(sides, (x) => 2 * x) + smallestSide;
   });
 };

@@ -16,57 +16,64 @@ type Instruction =
   | { type: InstructionType.mul; x: string; y: string | number }
   | { type: InstructionType.jnz; x: string | number; y: string | number };
 
-const instructions: Instruction[] = input.trim().split("\n").map((line) => {
-  const match = line.match(/(?<type>set) (?<x>\w+) (?<y>-?\w+)/) ??
-    line.match(/(?<type>sub) (?<x>\w+) (?<y>-?\w+)/) ??
-    line.match(/(?<type>mul) (?<x>\w+) (?<y>-?\w+)/) ??
-    line.match(/(?<type>jnz) (?<x>-?\w+) (?<y>-?\w+)/) ??
-    unreachable();
-
-  switch (match.groups?.type) {
-    case InstructionType.set:
-      return {
-        type: InstructionType.set,
-        x: match.groups.x,
-        y: registerOrValue(match.groups.y),
-      };
-    case InstructionType.sub:
-      return {
-        type: InstructionType.sub,
-        x: match.groups.x,
-        y: registerOrValue(match.groups.y),
-      };
-    case InstructionType.mul:
-      return {
-        type: InstructionType.mul,
-        x: match.groups.x,
-        y: registerOrValue(match.groups.y),
-      };
-    case InstructionType.jnz:
-      return {
-        type: InstructionType.jnz,
-        x: registerOrValue(match.groups.x),
-        y: registerOrValue(match.groups.y),
-      };
-    default:
+const instructions: Instruction[] = input
+  .trim()
+  .split("\n")
+  .map((line) => {
+    const match =
+      line.match(/(?<type>set) (?<x>\w+) (?<y>-?\w+)/) ??
+      line.match(/(?<type>sub) (?<x>\w+) (?<y>-?\w+)/) ??
+      line.match(/(?<type>mul) (?<x>\w+) (?<y>-?\w+)/) ??
+      line.match(/(?<type>jnz) (?<x>-?\w+) (?<y>-?\w+)/) ??
       unreachable();
-  }
 
-  function registerOrValue(s: string): string | number {
-    const n = Number(s);
-    return Number.isNaN(n) ? s : n;
-  }
-});
+    switch (match.groups?.type) {
+      case InstructionType.set:
+        return {
+          type: InstructionType.set,
+          x: match.groups.x,
+          y: registerOrValue(match.groups.y),
+        };
+      case InstructionType.sub:
+        return {
+          type: InstructionType.sub,
+          x: match.groups.x,
+          y: registerOrValue(match.groups.y),
+        };
+      case InstructionType.mul:
+        return {
+          type: InstructionType.mul,
+          x: match.groups.x,
+          y: registerOrValue(match.groups.y),
+        };
+      case InstructionType.jnz:
+        return {
+          type: InstructionType.jnz,
+          x: registerOrValue(match.groups.x),
+          y: registerOrValue(match.groups.y),
+        };
+      default:
+        unreachable();
+    }
+
+    function registerOrValue(s: string): string | number {
+      const n = Number(s);
+      return Number.isNaN(n) ? s : n;
+    }
+  });
 
 const part1 = () => {
   function interpret(instructions: Instruction[]) {
     const registers = new Map<string, number>();
 
     const getRegister = (x: string): number => {
-      return registers.get(x) ?? (() => {
-        setRegister(x, 0);
-        return 0;
-      })();
+      return (
+        registers.get(x) ??
+        (() => {
+          setRegister(x, 0);
+          return 0;
+        })()
+      );
     };
     const setRegister = (x: string, value: number) => {
       registers.set(x, value);
@@ -106,9 +113,10 @@ const part1 = () => {
           break;
         }
         case InstructionType.jnz: {
-          pointer += getRegisterOrValue(instruction.x) !== 0
-            ? getRegisterOrValue(instruction.y)
-            : 1;
+          pointer +=
+            getRegisterOrValue(instruction.x) !== 0
+              ? getRegisterOrValue(instruction.y)
+              : 1;
           break;
         }
       }

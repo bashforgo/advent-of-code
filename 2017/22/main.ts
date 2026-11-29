@@ -26,10 +26,11 @@ enum Tile1 {
   Infected = 1,
 }
 
-const initialGrid: Grid<Tile1> = input.trim()
+const initialGrid: Grid<Tile1> = input
+  .trim()
   .split("\n")
   .map((row) =>
-    row.split("").map((cell) => cell === "." ? Tile1.Clean : Tile1.Infected)
+    row.split("").map((cell) => (cell === "." ? Tile1.Clean : Tile1.Infected)),
   );
 
 const initialWidth = initialGrid[0].length;

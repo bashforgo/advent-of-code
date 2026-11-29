@@ -10,10 +10,12 @@ import { Grid } from "@utilities/grid/Grid.ts";
 import { gridEntries } from "@utilities/grid/gridEntries.ts";
 import { mapGrid } from "@utilities/grid/mapGrid.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
+import { isEnum } from "@utilities/isEnum.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { range } from "@utilities/range.ts";
 import { test } from "@utilities/test.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const input = await getInput(2018, 15);
 const INITIAL_HIT_POINTS = 200;
@@ -41,27 +43,27 @@ interface Unit {
 type Units = ObjectMap<Point, Unit>;
 
 const parseInput = (input: string) => {
-  const rawMap = input.trim().split("\n").map((line) => line.split(""));
-  const map: Map = mapGrid(
-    rawMap,
-    (tile) => tile === Tile.Wall ? Tile.Wall : Tile.Open,
+  const rawMap = input
+    .trim()
+    .split("\n")
+    .map((line) => line.split(""));
+  const map: Map = mapGrid(rawMap, (tile) =>
+    isEnum(Tile, tile) ? tile : Tile.Open,
   );
   const units: Units = ObjectMap.from(
     gridEntries(rawMap)
-      .flatMap(([position, tile]) => {
-        switch (tile) {
-          case UnitType.Elf:
-          case UnitType.Goblin:
-            return [{
-              type: tile,
-              position,
-              hitPoints: INITIAL_HIT_POINTS,
-              attackPower: DEFAULT_ATTACK_POWER,
-            }];
-          default:
-            return [];
-        }
-      })
+      .flatMap(([position, tile]) =>
+        isEnum(UnitType, tile)
+          ? [
+              {
+                type: tile,
+                position,
+                hitPoints: INITIAL_HIT_POINTS,
+                attackPower: DEFAULT_ATTACK_POWER,
+              },
+            ]
+          : [],
+      )
       .map((unit) => [unit.position, unit]),
   );
   return { map, units };
@@ -140,7 +142,7 @@ const move = (
     const result = move(
       example1.map,
       example1.units,
-      example1.units.get(point(1, 1))!,
+      example1.units.get(point(1, 1)) ?? throw_(),
     );
     assertEquals(result, point(2, 1));
   });
@@ -149,7 +151,7 @@ const move = (
     const result = move(
       example1.map,
       example1.units,
-      example1.units.get(point(5, 3))!,
+      example1.units.get(point(5, 3)) ?? throw_(),
     );
     assertEquals(result, NoReachableTargets);
   });
@@ -165,7 +167,7 @@ const move = (
     const result = move(
       example2.map,
       example2.units,
-      example2.units.get(point(2, 1))!,
+      example2.units.get(point(2, 1)) ?? throw_(),
     );
     assertEquals(result, point(3, 1));
   });
@@ -182,7 +184,8 @@ const move = (
 #########
 `);
   test("move(example 3)", () => {
-    let { map, units } = example3;
+    const { map } = example3;
+    let { units } = example3;
 
     const moveAll = () => {
       for (const unit of getUnitsInTurnOrder(units)) {
@@ -248,7 +251,7 @@ const move = (
 
 const getUnitsInTurnOrder = (units: Units) => {
   return Array.from(units.values()).sort((a, b) =>
-    comparePoints(a.position, b.position)
+    comparePoints(a.position, b.position),
   );
 };
 
@@ -309,8 +312,7 @@ function* play(map: Map, units: Units) {
 
 const playUntilEnd = (map: Map, units: Units) => {
   units = ObjectMap.from(units);
-  const gameEntries = play(map, units)
-    .map((result, i) => [result, i] as const);
+  const gameEntries = play(map, units).map((result, i) => [result, i] as const);
   for (const [result, i] of gameEntries) {
     if (result === NoTargets) return i;
   }
@@ -438,14 +440,14 @@ const playUntilEnd = (map: Map, units: Units) => {
 const part1 = () => {
   const { map, units } = parseInput(input);
   const numberOfRounds = playUntilEnd(map, units);
-  const outcome = numberOfRounds *
-    sumOf(units.values(), (unit) => unit.hitPoints);
+  const outcome =
+    numberOfRounds * sumOf(units.values(), (unit) => unit.hitPoints);
   return outcome;
 };
 console.log(part1());
 
 const computeNumberOfElves = (units: Units) => {
-  return sumOf(units.values(), (unit) => unit.type === UnitType.Elf ? 1 : 0);
+  return sumOf(units.values(), (unit) => (unit.type === UnitType.Elf ? 1 : 0));
 };
 
 const changeElfAttackPower = (units: Units, attackPower: number) => {
@@ -462,8 +464,9 @@ const part2 = () => {
   for (const attackPower of range(DEFAULT_ATTACK_POWER + 1, Infinity)) {
     const units = changeElfAttackPower(initialUnits, attackPower);
 
-    const gameEntries = play(map, units)
-      .map((result, i) => [result, i] as const);
+    const gameEntries = play(map, units).map(
+      (result, i) => [result, i] as const,
+    );
     for (const [result, i] of gameEntries) {
       const numberOfElves = computeNumberOfElves(units);
       if (numberOfElves < initialNumberOfElves) break;
@@ -485,23 +488,28 @@ const stringifyState = (
   return mapGrid(map, (tile, position) => {
     const unit = units.get(position);
     return unit == null ? tile : unit.type;
-  }).map((row, y) => {
-    const rowString = row.join("");
-    if (annotateRow == null) return rowString;
+  })
+    .map((row, y) => {
+      const rowString = row.join("");
+      if (annotateRow == null) return rowString;
 
-    const unitsInRow = getUnitsInRow(units, y);
-    return `${rowString} ${annotateRow(unitsInRow)}`;
-  }).join("\n");
+      const unitsInRow = getUnitsInRow(units, y);
+      return `${rowString} ${annotateRow(unitsInRow)}`;
+    })
+    .join("\n");
 };
 
 const getUnitsInRow = (units: Units, row: number) => {
-  return units.filter((unit) => unit.position.y === row).values().toArray()
+  return units
+    .filter((unit) => unit.position.y === row)
+    .values()
+    .toArray()
     .sort((a, b) => comparePoints(a.position, b.position));
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const annotateRowWithHitPoints = (units: Unit[]) => {
   return units
-    .map((unit) => `${unit.type}(${unit.hitPoints})`)
+    .map((unit) => `${unit.type}(${String(unit.hitPoints)})`)
     .join(", ");
 };

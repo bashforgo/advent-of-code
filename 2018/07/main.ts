@@ -4,6 +4,7 @@ import { ascend, BinaryHeap } from "@std/data-structures";
 import { getInput } from "@utilities/getInput.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -24,17 +25,17 @@ const dependencies = input
   .map((line) => {
     const [, dependency, step] =
       line.match(/Step (\w) must be finished before step (\w) can begin./) ??
-        unreachable();
+      unreachable();
     return { dependency, step };
   });
 
 // incoming edges by node
-const initialGraph = ObjectMap
-  .groupBy(dependencies, ({ step }) => step)
-  .map((dependencies) =>
-    new Set(dependencies
-      .map(({ dependency }) => dependency)) as ReadonlySet<string>
-  );
+const initialGraph = ObjectMap.groupBy(dependencies, ({ step }) => step).map(
+  (dependencies) =>
+    new Set(
+      dependencies.map(({ dependency }) => dependency),
+    ) as ReadonlySet<string>,
+);
 
 const steps = new Set(
   dependencies.flatMap(({ dependency, step }) => [dependency, step]),
@@ -49,7 +50,7 @@ const kahnsAlgorithm = () => {
   S.push(...initialS);
 
   while (!S.isEmpty()) {
-    const n = S.pop()!;
+    const n = S.pop() ?? throw_();
     L.push(n);
 
     for (const [m, edges] of graph) {
@@ -81,19 +82,21 @@ function* modifiedKahnsAlgorithm() {
   while (true) {
     const n = S.pop();
 
-    yield n == null ? null : [
-      n,
-      () => {
-        for (const [m, edges] of graph) {
-          if (!edges.has(n)) continue;
-          edges.delete(n);
-          if (edges.size === 0) {
-            S.push(m);
-            graph.delete(m);
-          }
-        }
-      },
-    ] as const;
+    yield n == null
+      ? null
+      : ([
+          n,
+          () => {
+            for (const [m, edges] of graph) {
+              if (!edges.has(n)) continue;
+              edges.delete(n);
+              if (edges.size === 0) {
+                S.push(m);
+                graph.delete(m);
+              }
+            }
+          },
+        ] as const);
 
     if (S.isEmpty() && graph.size === 0) return;
   }
@@ -111,7 +114,9 @@ const part2 = () => {
     | { busyUntil?: never; whenDone?: never }
     | { busyUntil: number; whenDone: () => void };
 
-  const workers = range(1, numberOfWorkers).map((): Worker => ({})).toArray();
+  const workers = range(1, numberOfWorkers)
+    .map((): Worker => ({}))
+    .toArray();
   const steps = modifiedKahnsAlgorithm();
 
   for (const time of range(0, Infinity)) {

@@ -8,6 +8,7 @@ import { isInBoundsRaw } from "@utilities/grid/isInBounds.ts";
 import { isSamePoint } from "@utilities/grid/isSamePoint.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { md5 } from "@utilities/md5.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -75,7 +76,7 @@ const part1 = () => {
       const hash = memoizedMd5(`${passcode}${state.steps}`);
       return directions
         .filter((direction) =>
-          isAbleToMoveInDirection(state.position, hash, direction)
+          isAbleToMoveInDirection(state.position, hash, direction),
         )
         .map((direction) => ({
           position: getAdjacentPoint(state.position, direction),
@@ -87,7 +88,7 @@ const part1 = () => {
     (state) => getManhattanDistance(state.position, goal),
   );
 
-  return path.at(-1)!.steps;
+  return (path.at(-1) ?? throw_()).steps;
 };
 console.log(part1());
 
@@ -103,18 +104,18 @@ const part2 = () => {
       const hash = memoizedMd5(`${passcode}${state.steps}`);
       return directions
         .filter((direction) =>
-          isAbleToMoveInDirection(state.position, hash, direction)
+          isAbleToMoveInDirection(state.position, hash, direction),
         )
         .map((direction) => ({
           position: getAdjacentPoint(state.position, direction),
           steps: `${state.steps}${directionToPathCharacter(direction)}`,
         }));
     },
-    (_state, neighbor) => isSamePoint(neighbor.position, goal) ? 9999 : 1,
+    (_state, neighbor) => (isSamePoint(neighbor.position, goal) ? 9999 : 1),
     (state) => isSamePoint(state.position, goal),
     (state) => -2 * state.steps.length,
   );
 
-  return path.at(-1)!.steps.length;
+  return (path.at(-1) ?? throw_()).steps.length;
 };
 console.log(part2());

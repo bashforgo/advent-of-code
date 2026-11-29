@@ -21,12 +21,10 @@ export class ObjectMap<TKey, TValue> {
     return map;
   }
 
-  static countBy<T, U>(
-    iterable: Iterable<T>,
-    keySelector: (value: T) => U,
-  ) {
-    return ObjectMap.groupBy(iterable, keySelector)
-      .map((group) => group.length);
+  static countBy<T, U>(iterable: Iterable<T>, keySelector: (value: T) => U) {
+    return ObjectMap.groupBy(iterable, keySelector).map(
+      (group) => group.length,
+    );
   }
 
   readonly #map = new Map<string, [TKey, TValue]>();

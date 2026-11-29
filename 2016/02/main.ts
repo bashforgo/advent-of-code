@@ -4,6 +4,7 @@ import { Direction } from "@utilities/grid/Direction.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -30,7 +31,7 @@ const instructions = lines.map((line) =>
       default:
         unreachable();
     }
-  })
+  }),
 );
 
 const part1 = () => {
@@ -59,7 +60,7 @@ const part1 = () => {
       if (!keypad.has(newPositionCandidate)) continue;
       position = newPositionCandidate;
     }
-    code.push(keypad.get(position)!);
+    code.push(keypad.get(position) ?? throw_());
   }
   return code.join("");
 };
@@ -97,7 +98,7 @@ const part2 = () => {
       if (!keypad.has(newPositionCandidate)) continue;
       position = newPositionCandidate;
     }
-    code.push(keypad.get(position)!);
+    code.push(keypad.get(position) ?? throw_());
   }
   return code.join("");
 };

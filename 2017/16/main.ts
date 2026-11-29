@@ -26,7 +26,8 @@ type Move =
   | { type: MoveType.Partner; a: string; b: string };
 
 const moves: Move[] = input.split(",").map((move) => {
-  const match = move.match(/(?<type>s)(?<x>\d+)/) ??
+  const match =
+    move.match(/(?<type>s)(?<x>\d+)/) ??
     move.match(/(?<type>x)(?<a>\d+)\/(?<b>\d+)/) ??
     move.match(/(?<type>p)(?<a>\w+)\/(?<b>\w+)/) ??
     unreachable();

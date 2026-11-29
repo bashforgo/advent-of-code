@@ -3,6 +3,7 @@ import { associateBy } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { productOf } from "@utilities/productOf.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -45,16 +46,12 @@ interface GiveInstruction {
   high: GiveTarget;
 }
 
-type Instruction =
-  | InputInstruction
-  | GiveInstruction;
+type Instruction = InputInstruction | GiveInstruction;
 
 const instructions = lines.map((line): Instruction => {
-  const inputMatch = line.match(
-    /value (?<value>\d+) goes to bot (?<bot>\d+)/,
-  );
+  const inputMatch = line.match(/value (?<value>\d+) goes to bot (?<bot>\d+)/);
   if (inputMatch != null) {
-    const { value, bot } = inputMatch.groups!;
+    const { value, bot } = inputMatch.groups ?? throw_();
     return {
       type: InstructionType.Input,
       value: Number(value),
@@ -66,16 +63,19 @@ const instructions = lines.map((line): Instruction => {
     /bot (?<bot>\d+) gives low to (?<lowType>bot|output) (?<lowValue>\d+) and high to (?<highType>bot|output) (?<highValue>\d+)/,
   );
   if (giveMatch != null) {
-    const { bot, lowType, lowValue, highType, highValue } = giveMatch.groups!;
+    const { bot, lowType, lowValue, highType, highValue } =
+      giveMatch.groups ?? throw_();
     return {
       type: InstructionType.Give,
       bot: Number(bot),
-      low: lowType === "bot"
-        ? { type: GiveTargetType.Bot, bot: Number(lowValue) }
-        : { type: GiveTargetType.Output, output: Number(lowValue) },
-      high: highType === "bot"
-        ? { type: GiveTargetType.Bot, bot: Number(highValue) }
-        : { type: GiveTargetType.Output, output: Number(highValue) },
+      low:
+        lowType === "bot"
+          ? { type: GiveTargetType.Bot, bot: Number(lowValue) }
+          : { type: GiveTargetType.Output, output: Number(lowValue) },
+      high:
+        highType === "bot"
+          ? { type: GiveTargetType.Bot, bot: Number(highValue) }
+          : { type: GiveTargetType.Output, output: Number(highValue) },
     };
   }
 
@@ -90,16 +90,15 @@ const run = () => {
   >();
   const outputs = new Map<number, number[]>();
 
-  const giveInstructions = instructions.filter((i) =>
-    i.type === InstructionType.Give
+  const giveInstructions = instructions.filter(
+    (i) => i.type === InstructionType.Give,
   );
-  const giveInstructionsByBot = associateBy(
-    giveInstructions,
-    (instruction) => String(instruction.bot),
+  const giveInstructionsByBot = associateBy(giveInstructions, (instruction) =>
+    String(instruction.bot),
   );
 
-  const inputInstructions = instructions.filter((i) =>
-    i.type === InstructionType.Input
+  const inputInstructions = instructions.filter(
+    (i) => i.type === InstructionType.Input,
   );
   for (const { value, bot } of inputInstructions) {
     giveToBot(bot, value);
@@ -140,10 +139,13 @@ const run = () => {
     give(giveInstruction.high, high);
 
     const log = botLog.get(bot) ?? [];
-    botLog.set(bot, [...log, {
-      instruction: giveInstruction,
-      values: [low, high],
-    }]);
+    botLog.set(bot, [
+      ...log,
+      {
+        instruction: giveInstruction,
+        values: [low, high],
+      },
+    ]);
   }
 
   function giveToOutput(output: number, value: number) {
@@ -157,18 +159,24 @@ const part1 = () => {
   const predicate = DEBUG
     ? (low: number, high: number) => low === 2 && high === 3
     : (low: number, high: number) => low === 17 && high === 61;
-  const [targetBot] = botLog.entries()
-    .find(([_, log]) => log.some(({ values: [l, h] }) => predicate(l, h)))!;
+  const [targetBot] =
+    botLog
+      .entries()
+      .find(([_, log]) => log.some(({ values: [l, h] }) => predicate(l, h))) ??
+    throw_();
   return targetBot;
 };
 console.log(part1());
 
 const part2 = () => {
   const { outputs } = run();
-  return productOf([
-    ...outputs.get(0)!,
-    ...outputs.get(1)!,
-    ...outputs.get(2)!,
-  ], identity);
+  return productOf(
+    [
+      ...(outputs.get(0) ?? throw_()),
+      ...(outputs.get(1) ?? throw_()),
+      ...(outputs.get(2) ?? throw_()),
+    ],
+    identity,
+  );
 };
 console.log(part2());

@@ -9,6 +9,7 @@ import { setColumn } from "@utilities/grid/setColumn.ts";
 import { setPoint } from "@utilities/grid/setPoint.ts";
 import { setRow } from "@utilities/grid/setRow.ts";
 import { range } from "@utilities/range.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -36,10 +37,12 @@ type Instruction =
   | { type: InstructionType.RotateColumn; column: number; amount: number };
 
 const instructions = lines.map((line): Instruction => {
-  const [, type, ...rest] = line.match(/(rect) (\d+)x(\d+)/) ??
+  const [, rawType, ...rest] =
+    line.match(/(rect) (\d+)x(\d+)/) ??
     line.match(/(rotate row) y=(\d+) by (\d+)/) ??
     line.match(/(rotate column) x=(\d+) by (\d+)/) ??
     unreachable();
+  const type = toEnum(InstructionType, rawType);
 
   switch (type) {
     case InstructionType.Rect: {
@@ -98,29 +101,37 @@ const applyInstruction = (screen: Screen, instruction: Instruction) => {
 };
 
 const part1 = () => {
-  const screen: Screen = range(1, height).map(() =>
-    range(1, width).map(() => false).toArray()
-  ).toArray();
+  const screen: Screen = range(1, height)
+    .map(() =>
+      range(1, width)
+        .map(() => false)
+        .toArray(),
+    )
+    .toArray();
 
   for (const instruction of instructions) {
     applyInstruction(screen, instruction);
   }
 
-  return sumOf(screen.flat(), (pixel) => pixel ? 1 : 0);
+  return sumOf(screen.flat(), (pixel) => (pixel ? 1 : 0));
 };
 console.log(part1());
 
 const part2 = () => {
-  const screen: Screen = range(1, height).map(() =>
-    range(1, width).map(() => false).toArray()
-  ).toArray();
+  const screen: Screen = range(1, height)
+    .map(() =>
+      range(1, width)
+        .map(() => false)
+        .toArray(),
+    )
+    .toArray();
 
   for (const instruction of instructions) {
     applyInstruction(screen, instruction);
   }
 
   return screen
-    .map((row) => row.map((pixel) => pixel ? "#" : ".").join(""))
+    .map((row) => row.map((pixel) => (pixel ? "#" : ".")).join(""))
     .join("\n");
 };
 console.log(part2());

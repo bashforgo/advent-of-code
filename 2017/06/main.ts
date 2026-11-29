@@ -2,6 +2,7 @@ import { maxBy } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -14,10 +15,8 @@ const initialBanks = input.trim().split("\t").map(Number);
 const numberOfBanks = initialBanks.length;
 
 const reallocationRoutine = (banks: number[]) => {
-  const [maxBankIndex, maxBankValue] = maxBy(
-    banks.entries(),
-    ([, blocks]) => blocks,
-  )!;
+  const [maxBankIndex, maxBankValue] =
+    maxBy(banks.entries(), ([, blocks]) => blocks) ?? throw_();
 
   banks[maxBankIndex] = 0;
   for (const i of range(1, maxBankValue)) {

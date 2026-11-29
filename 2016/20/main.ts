@@ -24,7 +24,7 @@ const ranges = lines
   })
   .toSorted((a, b) => ascend(a.start, b.start));
 
-const findBlockingRange = (ip: number): Range | void => {
+const findBlockingRange = (ip: number): Range | undefined => {
   return ranges.find(({ start, end }) => start <= ip && ip <= end);
 };
 

@@ -87,9 +87,8 @@ const part1 = () => {
   for (const _ of range(1, 20)) {
     generation = computeNextGeneration(generation);
   }
-  return sumOf(
-    [...generation.state].entries(),
-    ([i, char]) => (char === "#" ? i + generation.offset : 0),
+  return sumOf(generation.state.split("").entries(), ([i, char]) =>
+    char === "#" ? i + generation.offset : 0,
   );
 };
 console.log(part1());
@@ -127,15 +126,12 @@ const computeLoopSize = (previous: Generation) => {
 const part2 = () => {
   const TARGET_GENERATION = 50_000_000_000;
 
-  let {
-    loopStartsAt,
-    loopSize,
-    loopOffsetChange,
-    generationAfterOneLoop: generation,
-  } = computeLoopSize({
-    offset: 0,
-    state: initialState,
-  });
+  const { loopStartsAt, loopSize, loopOffsetChange, generationAfterOneLoop } =
+    computeLoopSize({
+      offset: 0,
+      state: initialState,
+    });
+  let generation = generationAfterOneLoop;
 
   const remainingGenerations = TARGET_GENERATION - loopStartsAt;
 
@@ -147,9 +143,8 @@ const part2 = () => {
     generation = computeNextGeneration(generation);
   }
 
-  return sumOf(
-    [...generation.state].entries(),
-    ([i, char]) => (char === "#" ? i + generation.offset : 0),
+  return sumOf(generation.state.split("").entries(), ([i, char]) =>
+    char === "#" ? i + generation.offset : 0,
   );
 };
 console.log(part2());

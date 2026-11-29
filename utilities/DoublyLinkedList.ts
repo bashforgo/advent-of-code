@@ -24,10 +24,10 @@ export class DoublyLinkedList<T> {
   size = 0;
 
   constructor() {
-    const head = { value: Head, prev: null, next: null! } as HeadNode<T>;
-    const tail = { value: Tail, prev: null!, next: null } as TailNode<T>;
+    // `next` is set right after `tail` exists.
+    const head = { value: Head, prev: null } as HeadNode<T>;
+    const tail: TailNode<T> = { value: Tail, prev: head, next: null };
     head.next = tail;
-    tail.prev = head;
     this.#head = head;
     this.#tail = tail;
   }

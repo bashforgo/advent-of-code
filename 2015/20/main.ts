@@ -32,7 +32,7 @@ test("divisorsOf", () => {
 });
 
 const part1 = () => {
-  for (let house = 1;; house++) {
+  for (let house = 1; ; house++) {
     const presents = sumOf(divisorsOf(house), (x) => x * 10);
     if (presents >= target) return house;
   }
@@ -40,7 +40,7 @@ const part1 = () => {
 console.log(part1());
 
 const part2 = () => {
-  for (let house = 1;; house++) {
+  for (let house = 1; ; house++) {
     const presents = sumOf(
       divisorsOf(house).filter((x) => house / x <= 50),
       (x) => x * 11,

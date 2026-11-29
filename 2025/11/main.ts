@@ -4,7 +4,7 @@ import { getInput } from "@utilities/getInput.ts";
 const DEBUG = false;
 const input = DEBUG
   ? [
-    `\
+      `\
 aaa: you hhh
 you: bbb ccc
 bbb: ddd eee
@@ -16,7 +16,7 @@ ggg: out
 hhh: ccc fff iii
 iii: out
 `,
-    `\
+      `\
 svr: aaa bbb
 aaa: fft
 fft: ccc
@@ -30,7 +30,7 @@ dac: fff
 fff: ggg hhh
 ggg: out
 hhh: out`,
-  ][1]
+    ][1]
   : await getInput(2025, 11);
 
 const OUT = "out";
@@ -82,10 +82,10 @@ const part2 = () => {
 
   return isThereAPathFromFftToDac
     ? getNumberOfPaths(FFT, fromSvr.previous) *
-      getNumberOfPaths(DAC, fromFft.previous) *
-      getNumberOfPaths(OUT, fromDac.previous)
+        getNumberOfPaths(DAC, fromFft.previous) *
+        getNumberOfPaths(OUT, fromDac.previous)
     : getNumberOfPaths(DAC, fromSvr.previous) *
-      getNumberOfPaths(FFT, fromDac.previous) *
-      getNumberOfPaths(OUT, fromFft.previous);
+        getNumberOfPaths(FFT, fromDac.previous) *
+        getNumberOfPaths(OUT, fromFft.previous);
 };
 console.log(part2());

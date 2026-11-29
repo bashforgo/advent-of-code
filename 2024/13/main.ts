@@ -3,6 +3,7 @@ import { getInput } from "@utilities/getInput.ts";
 import { addPoints } from "@utilities/grid/addPoints.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { identity } from "@utilities/identity.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -29,9 +30,9 @@ const clawMachineConfigStrings = input.trim().split("\n\n");
 const clawMachineConfigs = clawMachineConfigStrings.map((configString) => {
   const [buttonA, buttonB, prize] = configString.split("\n");
 
-  const [, ax, ay] = buttonA.match(/X\+(\d+), Y\+(\d+)/)!;
-  const [, bx, by] = buttonB.match(/X\+(\d+), Y\+(\d+)/)!;
-  const [, px, py] = prize.match(/X=(\d+), Y=(\d+)/)!;
+  const [, ax, ay] = buttonA.match(/X\+(\d+), Y\+(\d+)/) ?? throw_();
+  const [, bx, by] = buttonB.match(/X\+(\d+), Y\+(\d+)/) ?? throw_();
+  const [, px, py] = prize.match(/X=(\d+), Y=(\d+)/) ?? throw_();
 
   return {
     buttonA: point(Number(ax), Number(ay)),
@@ -49,9 +50,14 @@ const solve = (A: Point, B: Point, P: Point) => {
 };
 
 const part1Result = clawMachineConfigs.map(({ buttonA, buttonB, prize }) =>
-  solve(buttonA, buttonB, prize)
+  solve(buttonA, buttonB, prize),
 );
-console.log(sumOf(part1Result.filter((x) => !Number.isNaN(x)), identity));
+console.log(
+  sumOf(
+    part1Result.filter((x) => !Number.isNaN(x)),
+    identity,
+  ),
+);
 
 const part2Result = clawMachineConfigs
   .map(({ buttonA, buttonB, prize }) => ({

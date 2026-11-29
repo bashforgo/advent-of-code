@@ -32,7 +32,7 @@ const machines = lines.map((line): Machine => {
   const buttonMatches = line.matchAll(buttonRegExp).toArray();
   const [, joltageMatch] = line.match(joltageRegExp) ?? throw_();
   const buttons = buttonMatches.map(([, buttonsMatch]) =>
-    buttonsMatch.split(",").map(Number)
+    buttonsMatch.split(",").map(Number),
   );
 
   return {
@@ -57,23 +57,20 @@ const machines = lines.map((line): Machine => {
 });
 
 const part1 = () => {
-  return sumOf(
-    machines,
-    (machine) => {
-      const { previous } = dijkstras<Bitmask>(
-        asBitmask(0),
-        function* (state) {
-          if (state === machine.targetState) return;
-          for (const button of machine.buttonBitmasks) {
-            yield asBitmask(state ^ button);
-          }
-        },
-        () => 1,
-      );
-      const path = getPath(machine.targetState, previous);
-      return path.length - 1;
-    },
-  );
+  return sumOf(machines, (machine) => {
+    const { previous } = dijkstras<Bitmask>(
+      asBitmask(0),
+      function* (state) {
+        if (state === machine.targetState) return;
+        for (const button of machine.buttonBitmasks) {
+          yield asBitmask(state ^ button);
+        }
+      },
+      () => 1,
+    );
+    const path = getPath(machine.targetState, previous);
+    return path.length - 1;
+  });
 };
 console.log(part1());
 
@@ -83,21 +80,20 @@ const part2 = () => {
       direction: "minimize",
       objective: "presses",
       variables: new Map(
-        machine.buttons.map((button, i) =>
-          [
-            `b${i}`,
-            new Map(
-              [
+        machine.buttons.map(
+          (button, i) =>
+            [
+              `b${String(i)}`,
+              new Map([
                 ["presses", 1],
-                ...button.map((joltage) => [`j${joltage}`, 1] as const),
-              ],
-            ),
-          ] as const
+                ...button.map((joltage) => [`j${String(joltage)}`, 1] as const),
+              ]),
+            ] as const,
         ),
       ),
       constraints: new Map(
-        machine.joltage.map((joltage, i) =>
-          [`j${i}`, equalTo(joltage)] as const
+        machine.joltage.map(
+          (joltage, i) => [`j${String(i)}`, equalTo(joltage)] as const,
         ),
       ),
       integers: true,

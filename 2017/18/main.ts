@@ -1,5 +1,6 @@
 import { unreachable } from "@std/assert";
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -36,7 +37,8 @@ type Instruction =
   | { type: InstructionType.jgz; x: string | number; y: string | number };
 
 const instructions: Instruction[] = lines.map((line) => {
-  const match = line.match(/(?<type>snd) (?<x>-?\w+)/) ??
+  const match =
+    line.match(/(?<type>snd) (?<x>-?\w+)/) ??
     line.match(/(?<type>set) (?<x>\w+) (?<y>-?\w+)/) ??
     line.match(/(?<type>add) (?<x>\w+) (?<y>-?\w+)/) ??
     line.match(/(?<type>mul) (?<x>\w+) (?<y>-?\w+)/) ??
@@ -94,10 +96,13 @@ function* interpret(instructions: Instruction[]) {
   const registers = new Map<string, number>();
 
   const getRegister = (x: string): number => {
-    return registers.get(x) ?? (() => {
-      setRegister(x, 0);
-      return 0;
-    })();
+    return (
+      registers.get(x) ??
+      (() => {
+        setRegister(x, 0);
+        return 0;
+      })()
+    );
   };
   const setRegister = (x: string, value: number) => {
     registers.set(x, value);
@@ -153,9 +158,10 @@ function* interpret(instructions: Instruction[]) {
         break;
       }
       case InstructionType.jgz: {
-        pointer += getRegisterOrValue(instruction.x) > 0
-          ? getRegisterOrValue(instruction.y)
-          : 1;
+        pointer +=
+          getRegisterOrValue(instruction.x) > 0
+            ? getRegisterOrValue(instruction.y)
+            : 1;
         break;
       }
     }
@@ -169,16 +175,19 @@ console.log(part1());
 
 function* interpret2(
   instructions: Instruction[],
-  receive: Generator<number>,
+  receive: Generator<number, void>,
   initialRegisters?: Map<string, number>,
-): Generator<number> {
+): Generator<number, void> {
   const registers = new Map(initialRegisters);
 
   const getRegister = (x: string): number => {
-    return registers.get(x) ?? (() => {
-      setRegister(x, 0);
-      return 0;
-    })();
+    return (
+      registers.get(x) ??
+      (() => {
+        setRegister(x, 0);
+        return 0;
+      })()
+    );
   };
   const setRegister = (x: string, value: number) => {
     registers.set(x, value);
@@ -234,9 +243,10 @@ function* interpret2(
         break;
       }
       case InstructionType.jgz: {
-        pointer += getRegisterOrValue(instruction.x) > 0
-          ? getRegisterOrValue(instruction.y)
-          : 1;
+        pointer +=
+          getRegisterOrValue(instruction.x) > 0
+            ? getRegisterOrValue(instruction.y)
+            : 1;
         break;
       }
     }
@@ -253,7 +263,7 @@ const part2 = () => {
       instructions,
       (function* () {
         while (program1SentValues.length > 0) {
-          yield program1SentValues.shift()!;
+          yield program1SentValues.shift() ?? throw_();
         }
       })(),
       new Map([["p", 0]]),

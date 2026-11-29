@@ -24,7 +24,7 @@ const walk = (obj: unknown, cb: (value: unknown) => boolean) => {
 };
 
 const part1 = () => {
-  const obj = JSON.parse(input);
+  const obj: unknown = JSON.parse(input);
   let sum = 0;
   walk(obj, (value) => {
     if (typeof value === "number") {
@@ -37,10 +37,11 @@ const part1 = () => {
 console.log(part1());
 
 const part2 = () => {
-  const obj = JSON.parse(input);
+  const obj: unknown = JSON.parse(input);
   let sum = 0;
   walk(obj, (value) => {
-    const shouldIgnore = typeof value === "object" &&
+    const shouldIgnore =
+      typeof value === "object" &&
       value !== null &&
       !Array.isArray(value) &&
       Object.values(value).includes("red");

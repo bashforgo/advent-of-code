@@ -1,4 +1,5 @@
 import { getInput } from "@utilities/getInput.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -35,7 +36,7 @@ const rotations = input
   .trim()
   .split("\n")
   .map((line): Rotation => {
-    const direction = line.charAt(0) as Direction;
+    const direction = toEnum(Direction, line.charAt(0));
     const amount = Number(line.slice(1));
     return { direction, amount };
   });

@@ -2,6 +2,7 @@ import { maxOf, permutations, slidingWindows, sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -24,17 +25,19 @@ David would gain 41 happiness units by sitting next to Carol.
 const lines = input.trim().split("\n");
 const happinessIndex = ObjectMap.from(
   lines.map((line) => {
-    const [, a, gainOrLose, amount, b] = line.match(
-      /(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)/,
-    )!;
+    const [, a, gainOrLose, amount, b] =
+      line.match(
+        /(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)/,
+      ) ?? throw_();
     return [[a, b], Number(amount) * (gainOrLose === "gain" ? 1 : -1)] as const;
   }),
 );
 const attendees = new Set(happinessIndex.keys().flatMap(identity));
 
 const calculateHappiness = (seating: string[]) => {
-  const neighbors = slidingWindows(seating, 2)
-    .concat([[seating.at(-1)!, seating.at(0)!]]) as [string, string][];
+  const neighbors = slidingWindows(seating, 2).concat([
+    [seating.at(-1) ?? throw_(), seating.at(0) ?? throw_()],
+  ]) as [string, string][];
 
   return sumOf(
     neighbors,

@@ -155,7 +155,8 @@ describe("DoublyLinkedList", () => {
 
   describe("clockwiseCircle", () => {
     test("should iterate over all nodes in the list in a circular manner", () => {
-      const values = list.clockwiseCircle()
+      const values = list
+        .clockwiseCircle()
         .take(4)
         .map((node) => node.value)
         .toArray();
@@ -165,7 +166,8 @@ describe("DoublyLinkedList", () => {
 
   describe("counterClockwiseCircle", () => {
     test("should iterate over all nodes in the list in a circular manner in reverse order", () => {
-      const values = list.counterClockwiseCircle()
+      const values = list
+        .counterClockwiseCircle()
         .take(4)
         .map((node) => node.value)
         .toArray();

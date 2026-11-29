@@ -3,6 +3,8 @@ import { sumOf } from "@std/collections";
 import { getInput } from "@utilities/getInput.ts";
 import { mapMapValues } from "@utilities/mapMap.ts";
 import { test } from "@utilities/test.ts";
+import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const input = await getInput(2018, 16);
 
@@ -23,14 +25,18 @@ const parseInput = (input: string): [Sample[], Instruction[]] => {
     .split("\n\n")
     .filter(Boolean)
     .map((samplesString): Sample => {
-      const [beforeString, instructionString, afterString] = samplesString
-        .split("\n");
+      const [beforeString, instructionString, afterString] =
+        samplesString.split("\n");
 
-      const before = JSON.parse(beforeString.slice("Before: ".length));
+      const before = JSON.parse(
+        beforeString.slice("Before: ".length),
+      ) as Registers;
       const instruction = instructionString
         .split(" ")
         .map(Number) as Instruction;
-      const after = JSON.parse(afterString.slice("After:  ".length));
+      const after = JSON.parse(
+        afterString.slice("After:  ".length),
+      ) as Registers;
 
       return { before, instruction, after };
     });
@@ -39,8 +45,9 @@ const parseInput = (input: string): [Sample[], Instruction[]] => {
     .trim()
     .split("\n")
     .filter(Boolean)
-    .map((instructionString) =>
-      instructionString.split(" ").map(Number) as Instruction
+    .map(
+      (instructionString) =>
+        instructionString.split(" ").map(Number) as Instruction,
     );
 
   return [samples, program];
@@ -141,13 +148,17 @@ const operations: Readonly<Record<Opcode, Operation>> = {
     r[C] = r[A] === r[B] ? 1 : 0;
   },
 };
-const opcodes = Object.keys(operations) as Opcode[];
+const opcodes = Object.keys(operations).map((opcode) => toEnum(Opcode, opcode));
 
 const doesOperationMatchSample = (
   operation: Operation,
   sample: Sample,
 ): boolean => {
-  const { before, instruction: [, A, B, C], after } = sample;
+  const {
+    before,
+    instruction: [, A, B, C],
+    after,
+  } = sample;
   const output = [...before] as Registers;
   operation(output, A, B, C);
   return output.every((value, index) => value === after[index]);
@@ -167,22 +178,19 @@ Before: [3, 2, 1, 1]
 After:  [3, 2, 2, 1]
 `);
   test("possibleOpcodesForSample(example)", () => {
-    assertEquals([...possibleOpcodesForSample(example)], [
-      Opcode.addi,
-      Opcode.mulr,
-      Opcode.seti,
-    ]);
+    assertEquals(
+      [...possibleOpcodesForSample(example)],
+      [Opcode.addi, Opcode.mulr, Opcode.seti],
+    );
   });
 }
 
 const part1 = () => {
   const [samples] = parseInput(input);
 
-  return samples
-    .filter((sample) =>
-      sumOf(possibleOpcodesForSample(sample).take(3), () => 1) >= 3
-    )
-    .length;
+  return samples.filter(
+    (sample) => sumOf(possibleOpcodesForSample(sample).take(3), () => 1) >= 3,
+  ).length;
 };
 console.log(part1());
 
@@ -193,12 +201,15 @@ const computePossibleOpcodes = (
     samples,
     ({ instruction: [opcodeNumber] }) => opcodeNumber,
   );
-  return mapMapValues(samplesByOpcodeNumber, (samples) =>
-    new Set(
-      opcodes.filter((opcode) =>
-        samples.every((s) => doesOperationMatchSample(operations[opcode], s))
+  return mapMapValues(
+    samplesByOpcodeNumber,
+    (samples) =>
+      new Set(
+        opcodes.filter((opcode) =>
+          samples.every((s) => doesOperationMatchSample(operations[opcode], s)),
+        ),
       ),
-    ));
+  );
 };
 
 const interpret = (
@@ -220,24 +231,23 @@ const part2 = () => {
   const opcodeNumberToPossibleOpcodes = computePossibleOpcodes(samples);
   const opcodeNumberToOpcode = new Map<number, Opcode>();
   while (opcodeNumberToPossibleOpcodes.size > 0) {
-    for (
-      const [opcodeNumber, possibleOpcodes] of opcodeNumberToPossibleOpcodes
-    ) {
+    for (const [
+      opcodeNumber,
+      possibleOpcodes,
+    ] of opcodeNumberToPossibleOpcodes) {
       if (possibleOpcodes.size !== 1) continue;
       const [opcode] = possibleOpcodes;
       opcodeNumberToOpcode.set(opcodeNumber, opcode);
       opcodeNumberToPossibleOpcodes.delete(opcodeNumber);
 
-      for (
-        const otherPossibleOpcodes of opcodeNumberToPossibleOpcodes.values()
-      ) {
+      for (const otherPossibleOpcodes of opcodeNumberToPossibleOpcodes.values()) {
         otherPossibleOpcodes.delete(opcode);
       }
     }
   }
 
   const opcodeNumberToOperation = (opcodeNumber: number) =>
-    operations[opcodeNumberToOpcode.get(opcodeNumber)!];
+    operations[opcodeNumberToOpcode.get(opcodeNumber) ?? throw_()];
 
   const [_0] = interpret(opcodeNumberToOperation, program);
   return _0;

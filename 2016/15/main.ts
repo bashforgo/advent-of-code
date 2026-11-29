@@ -1,5 +1,6 @@
 import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -18,9 +19,10 @@ interface Disc {
 }
 
 const discs = lines.map((line) => {
-  const [, index, numberOfPositions, initialPosition] = line.match(
-    /Disc #(\d+) has (\d+) positions; at time=0, it is at position (\d+)\./,
-  )!;
+  const [, index, numberOfPositions, initialPosition] =
+    line.match(
+      /Disc #(\d+) has (\d+) positions; at time=0, it is at position (\d+)\./,
+    ) ?? throw_();
   return {
     index: Number(index),
     numberOfPositions: Number(numberOfPositions),
@@ -41,18 +43,14 @@ const canPassDiscIfDroppedAtTime = (disc: Disc, time: number) => {
 
 const part1 = () => {
   const [firstDisc, ...restOfDiscs] = discs;
-  const firstTimeFirstDiscCanBePassed = firstDisc.numberOfPositions -
-    firstDisc.initialPosition - 1;
-  for (
-    const time of range(
-      firstTimeFirstDiscCanBePassed,
-      Infinity,
-      firstDisc.numberOfPositions,
-    )
-  ) {
-    if (
-      restOfDiscs.every((disc) => canPassDiscIfDroppedAtTime(disc, time))
-    ) {
+  const firstTimeFirstDiscCanBePassed =
+    firstDisc.numberOfPositions - firstDisc.initialPosition - 1;
+  for (const time of range(
+    firstTimeFirstDiscCanBePassed,
+    Infinity,
+    firstDisc.numberOfPositions,
+  )) {
+    if (restOfDiscs.every((disc) => canPassDiscIfDroppedAtTime(disc, time))) {
       return time;
     }
   }
@@ -60,25 +58,21 @@ const part1 = () => {
 console.log(part1());
 
 const part2 = () => {
-  const secondToLastDisc = discs.at(-1)!;
+  const secondToLastDisc = discs.at(-1) ?? throw_();
   const [firstDisc, ...restOfDiscs] = discs.concat({
     index: secondToLastDisc.index + 1,
     numberOfPositions: 11,
     initialPosition: 0,
   });
 
-  const firstTimeFirstDiscCanBePassed = firstDisc.numberOfPositions -
-    firstDisc.initialPosition - 1;
-  for (
-    const time of range(
-      firstTimeFirstDiscCanBePassed,
-      Infinity,
-      firstDisc.numberOfPositions,
-    )
-  ) {
-    if (
-      restOfDiscs.every((disc) => canPassDiscIfDroppedAtTime(disc, time))
-    ) {
+  const firstTimeFirstDiscCanBePassed =
+    firstDisc.numberOfPositions - firstDisc.initialPosition - 1;
+  for (const time of range(
+    firstTimeFirstDiscCanBePassed,
+    Infinity,
+    firstDisc.numberOfPositions,
+  )) {
+    if (restOfDiscs.every((disc) => canPassDiscIfDroppedAtTime(disc, time))) {
       return time;
     }
   }

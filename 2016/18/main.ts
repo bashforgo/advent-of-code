@@ -1,6 +1,7 @@
 import { getInput } from "@utilities/getInput.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { range } from "@utilities/range.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -26,11 +27,14 @@ const isTrap = (left: Tile, center: Tile, right: Tile) => {
 };
 
 const computeGrid = (desiredNumberOfRows: number) => {
-  const grid = [initialRow.split("")] as Grid<Tile>;
+  const grid: Grid<Tile> = [
+    initialRow.split("").map((tile) => toEnum(Tile, tile)),
+  ];
 
   for (const rowIndex of range(1, desiredNumberOfRows - 1)) {
     const previousRow = grid[rowIndex - 1];
-    const currentRow = previousRow.entries()
+    const currentRow = previousRow
+      .entries()
       .map(([columnIndex, tile]) => {
         const left = previousRow[columnIndex - 1] ?? Tile.Safe;
         const center = tile;

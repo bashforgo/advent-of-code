@@ -1,5 +1,6 @@
 import { unreachable } from "@std/assert";
 import { getInput } from "@utilities/getInput.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -31,10 +32,12 @@ type Instruction =
   | { type: InstructionType.jio; register: string; offset: number };
 
 const program = lines.map((line): Instruction => {
-  const [, type, ...rest] = line.match(/^(hlf|tpl|inc) (a|b)$/) ??
+  const [, rawType, ...rest] =
+    line.match(/^(hlf|tpl|inc) (a|b)$/) ??
     line.match(/^(jmp) ([+-]\d+)$/) ??
     line.match(/^(jie|jio) (a|b), ([+-]\d+)$/) ??
     unreachable();
+  const type = toEnum(InstructionType, rawType);
 
   switch (type) {
     case InstructionType.hlf:

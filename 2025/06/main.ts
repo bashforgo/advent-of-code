@@ -4,6 +4,7 @@ import { getInput } from "@utilities/getInput.ts";
 import { transpose } from "@utilities/grid/transpose.ts";
 import { identity } from "@utilities/identity.ts";
 import { productOf } from "@utilities/productOf.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -43,14 +44,11 @@ const part1 = () => {
     { separator: " " },
   );
 
-  const problems = transpose(table)
-    .map((row): Problem => {
-      const numbers = row
-        .slice(0, -1)
-        .map((n) => Number(n));
-      const operation = row.at(-1) as Operation;
-      return { numbers, operation };
-    });
+  const problems = transpose(table).map((row): Problem => {
+    const numbers = row.slice(0, -1).map((n) => Number(n));
+    const operation = toEnum(Operation, row.at(-1));
+    return { numbers, operation };
+  });
 
   return sumOf(problems, (p) => computeProblem(p));
 };
@@ -71,14 +69,9 @@ const part2 = () => {
       (line) => line.join("").trim() !== "",
     );
     if (problemSection.length === 0) break;
-    const operation = problemSection.at(0)?.at(-1) as Operation;
+    const operation = toEnum(Operation, problemSection.at(0)?.at(-1));
     const numbers = problemSection.map((line) =>
-      Number(
-        line
-          .slice(0, -1)
-          .join("")
-          .trim(),
-      )
+      Number(line.slice(0, -1).join("").trim()),
     );
     sum += computeProblem({ numbers, operation });
   }

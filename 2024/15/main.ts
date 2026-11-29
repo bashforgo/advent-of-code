@@ -7,6 +7,7 @@ import { Grid } from "@utilities/grid/Grid.ts";
 import { isInBounds } from "@utilities/grid/isInBounds.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -38,20 +39,23 @@ v^^>>><<^^<>>^v^<v^vv<>v^<<>^<^v^v><^<<<><<^<v><v<>vv>>v><v^<vv<>v^<<^
 const [mapString, movesString] = input.trim().split("\n\n");
 
 const parseMoves = () => {
-  return movesString.split("\n").flatMap((line) => line.split("")).map((c) => {
-    switch (c) {
-      case "^":
-        return Direction.North;
-      case ">":
-        return Direction.East;
-      case "v":
-        return Direction.South;
-      case "<":
-        return Direction.West;
-      default:
-        throw new Error("Unreachable");
-    }
-  });
+  return movesString
+    .split("\n")
+    .flatMap((line) => line.split(""))
+    .map((c) => {
+      switch (c) {
+        case "^":
+          return Direction.North;
+        case ">":
+          return Direction.East;
+        case "v":
+          return Direction.South;
+        case "<":
+          return Direction.West;
+        default:
+          throw new Error("Unreachable");
+      }
+    });
 };
 
 const moves = parseMoves();
@@ -75,7 +79,7 @@ const moves = parseMoves();
           default:
             return Tile.Empty;
         }
-      })
+      }),
     );
     const robotY = lines.findIndex((line) => line.includes("@"));
     const robotX = lines[robotY].indexOf("@");
@@ -120,10 +124,7 @@ const moves = parseMoves();
       newMap[y] = newMap[y].slice();
     }
 
-    [
-      newMap[firstBox.y][firstBox.x],
-      newMap[empty.y][empty.x],
-    ] = [
+    [newMap[firstBox.y][firstBox.x], newMap[empty.y][empty.x]] = [
       Tile.Empty,
       Tile.Box,
     ];
@@ -137,7 +138,7 @@ const moves = parseMoves();
         next = getAdjacentPoint(next, direction);
 
         if (isInBounds(map, next)) {
-          yield [next, getPoint(map, next)!] as const;
+          yield [next, getPoint(map, next) ?? throw_()] as const;
         } else {
           return;
         }
@@ -153,7 +154,7 @@ const moves = parseMoves();
           return "@";
         }
         return tile;
-      })
+      }),
     );
     console.log(mapWithRobot.map((row) => row.join("")).join("\n"));
   };
@@ -165,12 +166,14 @@ const moves = parseMoves();
     [currentMap, currentRobot] = step(currentMap, currentRobot, move);
   }
 
-  console.log(sumOf(
-    currentMap.flatMap((row, y) =>
-      row.flatMap((tile, x) => tile === Tile.Box ? [point(x, y)] : [])
+  console.log(
+    sumOf(
+      currentMap.flatMap((row, y) =>
+        row.flatMap((tile, x) => (tile === Tile.Box ? [point(x, y)] : [])),
+      ),
+      (p) => p.x + 100 * p.y,
     ),
-    (p) => p.x + 100 * p.y,
-  ));
+  );
 }
 
 {
@@ -201,7 +204,7 @@ const moves = parseMoves();
           default:
             return Tile.Empty;
         }
-      })
+      }),
     );
     const robotY = lines.findIndex((line) => line.includes("@"));
     const robotX = lines[robotY].indexOf("@");
@@ -223,7 +226,7 @@ const moves = parseMoves();
 
     const affectedPoints = new ObjectSet<Point>();
     const addAffectedPoints = (point: Point): void => {
-      const tile = getPoint(map, point)!;
+      const tile = getPoint(map, point) ?? throw_();
       switch (tile) {
         case Tile.Empty: {
           affectedPoints.add(point);
@@ -275,8 +278,8 @@ const moves = parseMoves();
     addAffectedPoints(nextRobot);
     const affectedPointsArray = Array.from(affectedPoints);
 
-    const canMove = affectedPointsArray.every((point) =>
-      getPoint(map, point) !== Tile.Wall
+    const canMove = affectedPointsArray.every(
+      (point) => getPoint(map, point) !== Tile.Wall,
     );
 
     if (!canMove) {
@@ -284,7 +287,7 @@ const moves = parseMoves();
     }
 
     const affectedBoxes = affectedPointsArray.filter((point) => {
-      const tile = getPoint(map, point)!;
+      const tile = getPoint(map, point) ?? throw_();
       return tile === Tile.BoxWest || tile === Tile.BoxEast;
     });
 
@@ -294,16 +297,14 @@ const moves = parseMoves();
       [Direction.South]: (a: Point, b: Point) => b.y - a.y, // south to north
       [Direction.West]: (a: Point, b: Point) => a.x - b.x, // west to east
     }[direction];
-    const affectedBoxesInSafeSwappingOrder = affectedBoxes
-      .toSorted((a, b) => safeSwappingOrder(a, b));
+    const affectedBoxesInSafeSwappingOrder = affectedBoxes.toSorted((a, b) =>
+      safeSwappingOrder(a, b),
+    );
 
     const nextMap = map.map((row) => row.slice());
     for (const point of affectedBoxesInSafeSwappingOrder) {
       const swapWith = getAdjacentPoint(point, direction);
-      [
-        nextMap[point.y][point.x],
-        nextMap[swapWith.y][swapWith.x],
-      ] = [
+      [nextMap[point.y][point.x], nextMap[swapWith.y][swapWith.x]] = [
         nextMap[swapWith.y][swapWith.x],
         nextMap[point.y][point.x],
       ];
@@ -320,7 +321,7 @@ const moves = parseMoves();
           return "@";
         }
         return tile;
-      })
+      }),
     );
     console.log(mapWithRobot.map((row) => row.join("")).join("\n"));
   };
@@ -332,10 +333,12 @@ const moves = parseMoves();
     [currentMap, currentRobot] = step(currentMap, currentRobot, move);
   }
 
-  console.log(sumOf(
-    currentMap.flatMap((row, y) =>
-      row.flatMap((tile, x) => tile === Tile.BoxWest ? [point(x, y)] : [])
+  console.log(
+    sumOf(
+      currentMap.flatMap((row, y) =>
+        row.flatMap((tile, x) => (tile === Tile.BoxWest ? [point(x, y)] : [])),
+      ),
+      (p) => p.x + 100 * p.y,
     ),
-    (p) => p.x + 100 * p.y,
-  ));
+  );
 }

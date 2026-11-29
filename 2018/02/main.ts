@@ -21,18 +21,21 @@ const ids = input.trim().split("\n");
 
 const part1 = () => {
   const counts = ids.map((id) => countBy(id, identity));
-  const twos =
-    counts.filter((c) => c.entries().some(([, v]) => v === 2)).length;
-  const threes =
-    counts.filter((c) => c.entries().some(([, v]) => v === 3)).length;
+  const twos = counts.filter((c) =>
+    c.entries().some(([, v]) => v === 2),
+  ).length;
+  const threes = counts.filter((c) =>
+    c.entries().some(([, v]) => v === 3),
+  ).length;
   return twos * threes;
 };
 console.log(part1());
 
 const part2 = () => {
   const sorted = [...ids].sort();
-  const [[a, b]] = slidingWindows(sorted, 2)
-    .filter(([a, b]) => levenshteinDistance(a, b) === 1);
+  const [[a, b]] = slidingWindows(sorted, 2).filter(
+    ([a, b]) => levenshteinDistance(a, b) === 1,
+  );
   return zip(a.split(""), b.split(""))
     .filter(([a, b]) => a === b)
     .map(([a]) => a)

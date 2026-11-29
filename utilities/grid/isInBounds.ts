@@ -11,10 +11,7 @@ export const isInBoundsRaw = (
   { x, y }: Point,
 ): boolean => y >= 0 && y < height && x >= 0 && x < width;
 
-export const isInBoundsOfRectangle = (
-  bounds: Rectangle,
-  { x, y }: Point,
-) => {
+export const isInBoundsOfRectangle = (bounds: Rectangle, { x, y }: Point) => {
   const { x: minX, y: minY, width, height } = bounds;
   if (x < minX) return false;
   if (y < minY) return false;

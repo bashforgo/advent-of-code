@@ -59,17 +59,13 @@ test("swap elements in the same column", () => {
 });
 
 test("swap elements in a single element grid", () => {
-  const grid: Grid<number> = [
-    [1],
-  ];
+  const grid: Grid<number> = [[1]];
   const pointA = point(0, 0);
   const pointB = point(0, 0);
 
   const result = swap(grid, pointA, pointB);
 
-  assertEquals(result, [
-    [1],
-  ]);
+  assertEquals(result, [[1]]);
 });
 
 test("swap does not mutate the input grid", () => {

@@ -17,12 +17,7 @@ const input = DEBUG
 const designersFavoriteNumber = Number(input.trim());
 
 const isWall = memoize((x: number, y: number) => {
-  const sum = x * x +
-    3 * x +
-    2 * x * y +
-    y +
-    y * y +
-    designersFavoriteNumber;
+  const sum = x * x + 3 * x + 2 * x * y + y + y * y + designersFavoriteNumber;
   return countSetBits(sum) % 2 === 1;
 });
 

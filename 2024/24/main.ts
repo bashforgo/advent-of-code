@@ -1,5 +1,6 @@
 import { getInput } from "@utilities/getInput.ts";
 import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -76,30 +77,32 @@ interface Gate {
   readonly output: string;
 }
 
-const gates = gatesString.trim().split("\n").map((line) => {
-  const [, left, operator, right, output] = line.match(
-    /(\w+) (AND|OR|XOR) (\w+) -> (\w+)/,
-  ) ?? throw_();
-  return { left, operator, right, output } as Gate;
-});
+const gates = gatesString
+  .trim()
+  .split("\n")
+  .map((line) => {
+    const [, left, operator, right, output] =
+      line.match(/(\w+) (AND|OR|XOR) (\w+) -> (\w+)/) ?? throw_();
+    return { left, operator: toEnum(Operator, operator), right, output };
+  });
 
-const z10 = gates.find((gate) => gate.output === "z10")!;
-const gpr = gates.find((gate) => gate.output === "gpr")!;
+const z10 = gates.find((gate) => gate.output === "z10") ?? throw_();
+const gpr = gates.find((gate) => gate.output === "gpr") ?? throw_();
 Object.assign(z10, { output: "gpr" });
 Object.assign(gpr, { output: "z10" });
 
-const z33 = gates.find((gate) => gate.output === "z33")!;
-const ghp = gates.find((gate) => gate.output === "ghp")!;
+const z33 = gates.find((gate) => gate.output === "z33") ?? throw_();
+const ghp = gates.find((gate) => gate.output === "ghp") ?? throw_();
 Object.assign(z33, { output: "ghp" });
 Object.assign(ghp, { output: "z33" });
 
-const krs = gates.find((gate) => gate.output === "krs")!;
-const cpm = gates.find((gate) => gate.output === "cpm")!;
+const krs = gates.find((gate) => gate.output === "krs") ?? throw_();
+const cpm = gates.find((gate) => gate.output === "cpm") ?? throw_();
 Object.assign(krs, { output: "cpm" });
 Object.assign(cpm, { output: "krs" });
 
-const nks = gates.find((gate) => gate.output === "nks")!;
-const z21 = gates.find((gate) => gate.output === "z21")!;
+const nks = gates.find((gate) => gate.output === "nks") ?? throw_();
+const z21 = gates.find((gate) => gate.output === "z21") ?? throw_();
 Object.assign(nks, { output: "z21" });
 Object.assign(z21, { output: "nks" });
 
@@ -117,7 +120,7 @@ const wireMap = new Map([
 
 function getWireValue(wire: string): number {
   const maybeValue = wireMap.get(wire);
-  return maybeValue ?? computeGate(gatesByOutput.get(wire)!);
+  return maybeValue ?? computeGate(gatesByOutput.get(wire) ?? throw_());
 }
 
 function computeGate(gate: Gate): number {
@@ -168,20 +171,20 @@ const diagramViaMermaid = () => {
   return `\
 flowchart LR
 
-${inputWires.map(([id, value]) => `${id}("${value}")`).join("\n")}
+${inputWires.map(([id, value]) => `${id}("${String(value)}")`).join("\n")}
 
-${
-    gates
-      .toSorted((a, b) => a.operator.localeCompare(b.operator))
-      .map(({ left, operator, right, output }) =>
-        `\
+${gates
+  .toSorted((a, b) => a.operator.localeCompare(b.operator))
+  .map(
+    ({ left, operator, right, output }) =>
+      `\
 _${output}@${getShape(operator)}
 ${left}@{ shape: f-circ } -- ${left} --> _${output}
 ${right}@{ shape: f-circ } -- ${right} --> _${output}
 _${output} --> ${output}
-`
-      ).join("\n")
-  }
+`,
+  )
+  .join("\n")}
 `;
 };
 console.log(diagramViaMermaid());
@@ -189,32 +192,37 @@ console.log(diagramViaMermaid());
 const part2 = () => {
   const xs = wireMap.keys().filter((id) => id.startsWith("x"));
   const x = parseInt(
-    [...xs].sort().reverse().map((id) => getWireValue(id)).join(""),
+    [...xs]
+      .sort()
+      .reverse()
+      .map((id) => getWireValue(id))
+      .join(""),
     2,
   );
   const ys = wireMap.keys().filter((id) => id.startsWith("y"));
   const y = parseInt(
-    [...ys].sort().reverse().map((id) => getWireValue(id)).join(""),
+    [...ys]
+      .sort()
+      .reverse()
+      .map((id) => getWireValue(id))
+      .join(""),
     2,
   );
   const xy = x + y;
 
   const zs = wireMap.keys().filter((id) => id.startsWith("z"));
   const z = parseInt(
-    [...zs].sort().reverse().map((id) => getWireValue(id)).join(""),
+    [...zs]
+      .sort()
+      .reverse()
+      .map((id) => getWireValue(id))
+      .join(""),
     2,
   );
   console.log({ xy, z });
 
-  return [
-    "z10",
-    "gpr",
-    "z33",
-    "ghp",
-    "krs",
-    "cpm",
-    "nks",
-    "z21",
-  ].sort().join(",");
+  return ["z10", "gpr", "z33", "ghp", "krs", "cpm", "nks", "z21"]
+    .sort()
+    .join(",");
 };
 console.log(part2());

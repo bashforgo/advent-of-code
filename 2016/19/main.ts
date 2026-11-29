@@ -2,6 +2,7 @@ import { unreachable } from "@std/assert";
 import { DoublyLinkedList } from "@utilities/DoublyLinkedList.ts";
 import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -68,8 +69,8 @@ const part2 = () => {
     numberOfElvesLeft--;
     if (numberOfElvesLeft === 1) break;
 
-    left.push(right.shift()!.value);
-    right.push(left.shift()!.value);
+    left.push((right.shift() ?? throw_()).value);
+    right.push((left.shift() ?? throw_()).value);
   }
 
   const [winningElf] = [...left, ...right];

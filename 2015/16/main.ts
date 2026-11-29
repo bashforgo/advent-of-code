@@ -1,4 +1,5 @@
 import { getInput } from "@utilities/getInput.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const input = await getInput(2015, 16);
 
@@ -9,7 +10,8 @@ interface Aunt {
 }
 const aunts = lines.map((line) => {
   const [, id, item1, item1Amount, item2, item2Amount, item3, item3Amount] =
-    line.match(/Sue (\d+): (\w+): (\d+), (\w+): (\d+), (\w+): (\d+)/)!;
+    line.match(/Sue (\d+): (\w+): (\d+), (\w+): (\d+), (\w+): (\d+)/) ??
+    throw_();
   return {
     id: Number(id),
     items: new Map([
@@ -34,14 +36,16 @@ const target = new Map([
 ]);
 
 const part1 = () => {
-  return aunts.find((aunt) => {
-    for (const [item, amount] of aunt.items) {
-      if (target.get(item) !== amount) {
-        return false;
+  return (
+    aunts.find((aunt) => {
+      for (const [item, amount] of aunt.items) {
+        if (target.get(item) !== amount) {
+          return false;
+        }
       }
-    }
-    return true;
-  })!.id;
+      return true;
+    }) ?? throw_()
+  ).id;
 };
 console.log(part1());
 
@@ -57,20 +61,22 @@ const part2 = () => {
     "perfumes",
   ]);
 
-  return aunts.find((aunt) => {
-    for (const [item, amount] of aunt.items) {
-      const targetAmount = target.get(item)!;
-      if (lessThanItems.has(item) && amount >= targetAmount) {
-        return false;
+  return (
+    aunts.find((aunt) => {
+      for (const [item, amount] of aunt.items) {
+        const targetAmount = target.get(item) ?? throw_();
+        if (lessThanItems.has(item) && amount >= targetAmount) {
+          return false;
+        }
+        if (greaterThanItems.has(item) && amount <= targetAmount) {
+          return false;
+        }
+        if (equalItems.has(item) && amount !== targetAmount) {
+          return false;
+        }
       }
-      if (greaterThanItems.has(item) && amount <= targetAmount) {
-        return false;
-      }
-      if (equalItems.has(item) && amount !== targetAmount) {
-        return false;
-      }
-    }
-    return true;
-  })!.id;
+      return true;
+    }) ?? throw_()
+  ).id;
 };
 console.log(part2());

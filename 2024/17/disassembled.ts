@@ -1,6 +1,6 @@
 let A = BigInt(Bun.argv[2]) || 0n;
-let B = 0n;
-let C = 0n;
+let B: bigint;
+let C: bigint;
 
 do {
   B = A % 8n;

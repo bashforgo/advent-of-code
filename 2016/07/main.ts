@@ -23,10 +23,11 @@ const hasAbba = (s: string) => {
 };
 
 const parseIp = (ip: string) => {
-  const partsRegExp = /\[([^\]]+)\]|([^\[\]]+)/g;
-  return ip.matchAll(partsRegExp)
+  const partsRegExp = /\[([^\]]+)\]|([^[\]]+)/g;
+  return ip
+    .matchAll(partsRegExp)
     .map(([, hypernet, supernet]): [isHypernet: boolean, part: string] =>
-      hypernet == null ? [false, supernet] : [true, hypernet]
+      hypernet == null ? [false, supernet] : [true, hypernet],
     );
 };
 
@@ -64,9 +65,11 @@ const part2 = () => {
       new Set<string>(),
     );
 
-    const hasSsl = abas.values().some((aba) =>
-      hypernetParts.some((part) => part.includes(abaToBab(aba)))
-    );
+    const hasSsl = abas
+      .values()
+      .some((aba) =>
+        hypernetParts.some((part) => part.includes(abaToBab(aba))),
+      );
     return hasSsl ? 1 : 0;
   });
 };

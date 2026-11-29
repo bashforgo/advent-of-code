@@ -4,6 +4,7 @@ import { getInput } from "@utilities/getInput.ts";
 import { pickN } from "@utilities/pickN.ts";
 import { productOf } from "@utilities/productOf.ts";
 import { range } from "@utilities/range.ts";
+import { throw_ } from "@utilities/throw.ts";
 
 const DEBUG = false;
 const input = DEBUG
@@ -52,13 +53,11 @@ const junctionBoxes: Point3D[] = table.map(([x, y, z]) => ({
 }));
 
 const computeDistance = (a: Point3D, b: Point3D): number => {
-  return Math.sqrt(
-    (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2,
-  );
+  return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2);
 };
 
 const readonlyDistances = new BinaryHeap<DistanceBetweenPoints>((a, b) =>
-  ascend(a.distance, b.distance)
+  ascend(a.distance, b.distance),
 );
 for (const [a, b] of pickN(junctionBoxes, 2)) {
   readonlyDistances.push({ a, b, distance: computeDistance(a, b) });
@@ -68,14 +67,12 @@ const part1 = () => {
   const NUMBER_OF_CONNECTIONS_TO_MAKE = DEBUG ? 10 : 1000;
   const distances = BinaryHeap.from(readonlyDistances);
 
-  const circuits = new Map(
-    junctionBoxes.map((box) => [box, new Set([box])]),
-  );
+  const circuits = new Map(junctionBoxes.map((box) => [box, new Set([box])]));
   for (const _ of range(1, NUMBER_OF_CONNECTIONS_TO_MAKE)) {
-    const { a, b } = distances.pop()!;
+    const { a, b } = distances.pop() ?? throw_();
 
-    const circuitA = circuits.get(a)!;
-    const circuitB = circuits.get(b)!;
+    const circuitA = circuits.get(a) ?? throw_();
+    const circuitB = circuits.get(b) ?? throw_();
 
     if (circuitA === circuitB) continue;
 
@@ -85,13 +82,10 @@ const part1 = () => {
     }
   }
 
-  const uniqueCircuits = new Set(
-    circuits
-      .values()
-      .filter((c) => c.size > 1),
+  const uniqueCircuits = new Set(circuits.values().filter((c) => c.size > 1));
+  const uniqueCircuitsSortedBySize = Array.from(uniqueCircuits).sort((a, b) =>
+    descend(a.size, b.size),
   );
-  const uniqueCircuitsSortedBySize = Array.from(uniqueCircuits)
-    .sort((a, b) => descend(a.size, b.size));
   return productOf(uniqueCircuitsSortedBySize.values().take(3), (c) => c.size);
 };
 console.log(part1());
@@ -99,15 +93,13 @@ console.log(part1());
 const part2 = () => {
   const distances = BinaryHeap.from(readonlyDistances);
 
-  const circuits = new Map(
-    junctionBoxes.map((box) => [box, new Set([box])]),
-  );
+  const circuits = new Map(junctionBoxes.map((box) => [box, new Set([box])]));
   const uniqueCircuits = new Set(circuits.values());
   while (true) {
-    const { a, b } = distances.pop()!;
+    const { a, b } = distances.pop() ?? throw_();
 
-    const circuitA = circuits.get(a)!;
-    const circuitB = circuits.get(b)!;
+    const circuitA = circuits.get(a) ?? throw_();
+    const circuitB = circuits.get(b) ?? throw_();
 
     if (circuitA === circuitB) continue;
 
