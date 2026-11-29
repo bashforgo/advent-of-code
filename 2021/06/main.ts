@@ -1,19 +1,13 @@
 import { sumOf } from "@std/collections";
 import { countBy } from "@utilities/countBy.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-3,4,3,1,2
-`
-  : await getInput(2021, 6);
-
-const inputNumbers = input.trim().split(",").map(Number);
-
-const numberOfLanternFishesByTimer = countBy(inputNumbers, identity);
+const parseFishes = (input: string) => {
+  const inputNumbers = input.trim().split(",").map(Number);
+  return countBy(inputNumbers, identity);
+};
 
 const step = (fishes: Map<number, number>): Map<number, number> => {
   const nextFishes = new Map<number, number>();
@@ -35,18 +29,20 @@ const step = (fishes: Map<number, number>): Map<number, number> => {
   return nextFishes;
 };
 
-{
-  let currentFishes = numberOfLanternFishesByTimer;
+export const part1 = (input: string) => {
+  let currentFishes = parseFishes(input);
   for (let i = 0; i < 80; i++) {
     currentFishes = step(currentFishes);
   }
-  console.log(sumOf(currentFishes.values(), identity));
-}
+  return sumOf(currentFishes.values(), identity);
+};
 
-{
-  let currentFishes = numberOfLanternFishesByTimer;
+export const part2 = (input: string) => {
+  let currentFishes = parseFishes(input);
   for (let i = 0; i < 256; i++) {
     currentFishes = step(currentFishes);
   }
-  console.log(sumOf(currentFishes.values(), identity));
-}
+  return sumOf(currentFishes.values(), identity);
+};
+
+await run(import.meta, { part1, part2 });

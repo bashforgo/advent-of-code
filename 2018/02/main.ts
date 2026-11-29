@@ -1,25 +1,13 @@
 import { slidingWindows, zip } from "@std/collections";
 import { levenshteinDistance } from "@std/text";
 import { countBy } from "@utilities/countBy.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-abcdef
-bababc
-abbcde
-abcccd
-aabcdd
-abcdee
-ababab
-`
-  : await getInput(2018, 2);
+const parseIds = (input: string) => input.trim().split("\n");
 
-const ids = input.trim().split("\n");
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const ids = parseIds(input);
   const counts = ids.map((id) => countBy(id, identity));
   const twos = counts.filter((c) =>
     c.entries().some(([, v]) => v === 2),
@@ -29,9 +17,9 @@ const part1 = () => {
   ).length;
   return twos * threes;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const ids = parseIds(input);
   const sorted = [...ids].sort();
   const [[a, b]] = slidingWindows(sorted, 2).filter(
     ([a, b]) => levenshteinDistance(a, b) === 1,
@@ -41,4 +29,5 @@ const part2 = () => {
     .map(([a]) => a)
     .join("");
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

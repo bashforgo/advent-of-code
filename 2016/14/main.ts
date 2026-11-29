@@ -1,19 +1,10 @@
 import { memoize } from "@std/cache";
-import { getInput } from "@utilities/getInput.ts";
 import { md5 } from "@utilities/md5.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-abc
-`
-  : await getInput(2016, 14);
-
-const salt = input.trim();
-
-const solve = (hashFunction: (input: string) => string) => {
+const solve = (salt: string, hashFunction: (input: string) => string) => {
   const checkNext1000HashesForPattern = (
     startIndex: number,
     pattern: string,
@@ -43,13 +34,13 @@ const solve = (hashFunction: (input: string) => string) => {
   );
 };
 
-const part1 = () => {
-  return solve(memoize(md5));
+export const part1 = (input: string) => {
+  return solve(input.trim(), memoize(md5));
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
   return solve(
+    input.trim(),
     memoize((input) => {
       let hash = input;
       for (const _ of range(1, 2017)) {
@@ -59,4 +50,5 @@ const part2 = () => {
     }),
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -1,5 +1,4 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { Direction } from "@utilities/grid/Direction.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
@@ -7,38 +6,10 @@ import { Grid } from "@utilities/grid/Grid.ts";
 import { isInBounds } from "@utilities/grid/isInBounds.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-##########
-#..O..O.O#
-#......O.#
-#.OO..O.O#
-#..O@..O.#
-#O#..O...#
-#O..O..O.#
-#.OO.O.OO#
-#....O...#
-##########
-
-<vv>^<v^>v>^vv^v>v<>v^v<v<^vv<<<^><<><>>v<vvv<>^v^>^<<<><<v<<<v^vv^v>^
-vvv<<^>^v^^><<>>><>^<<><^vv^^<>vvv<>><^^v>^>vv<>v<<<<v<^v>^<^^>>>^<v<v
-><>vv>v^v^<>><>>>><^^>vv>v<^^^>>v^v^<^^>v^^>v^<^v>v<>>v^v^<v>v^^<^^vv<
-<<v<^>>^^^^>>>v^<>vvv^><v<<<>^^^vv^<vvv>^>v<^^^^v<>^>vvvv><>>v^<<^^^^^
-^><^><>>><>^^<<^^v>>><^<v>^<vv>>v>>>^v><>^v><<<<v>>v<v<v>vvv>^<><<>^><
-^>><>^v<><^vvv<^^<><v<<<<<><^v<<<><<<^^<v<^^^><^>>^<v^><<<^>>^v<v^v<v^
->^>>^v>vv>^<<^v<>><<><<v<<v><>v<^vv<<<>^^v^>^^>>><<^v>>v^v><^^>>^<>vv^
-<><^^>^^^<><vvvvv^v<v<<>^v<v>v<<^><<><<><<<^^<<<^<<>><<><^^^>^^<>^>v<>
-^^>vv<^v^v<vv>^<><v<^v>^^^>>>^^vvv^>vvv<>>>^<^>>>>>^<<^v>^vvv<>^<><<v>
-v^^>>><<^^<>>^v^<v^vv<>v^<<>^<^v^v><^<<<><<^<v><v<>vv>>v><v^<vv<>v^<<^
-`
-  : await getInput(2024, 15);
-
-const [mapString, movesString] = input.trim().split("\n\n");
-
-const parseMoves = () => {
+const parseMoves = (movesString: string) => {
   return movesString
     .split("\n")
     .flatMap((line) => line.split(""))
@@ -58,9 +29,10 @@ const parseMoves = () => {
     });
 };
 
-const moves = parseMoves();
+export const part1 = (input: string) => {
+  const [mapString, movesString] = input.trim().split("\n\n");
+  const moves = parseMoves(movesString);
 
-{
   enum Tile {
     Box = "O",
     Empty = ".",
@@ -166,17 +138,18 @@ const moves = parseMoves();
     [currentMap, currentRobot] = step(currentMap, currentRobot, move);
   }
 
-  console.log(
-    sumOf(
-      currentMap.flatMap((row, y) =>
-        row.flatMap((tile, x) => (tile === Tile.Box ? [point(x, y)] : [])),
-      ),
-      (p) => p.x + 100 * p.y,
+  return sumOf(
+    currentMap.flatMap((row, y) =>
+      row.flatMap((tile, x) => (tile === Tile.Box ? [point(x, y)] : [])),
     ),
+    (p) => p.x + 100 * p.y,
   );
-}
+};
 
-{
+export const part2 = (input: string) => {
+  const [mapString, movesString] = input.trim().split("\n\n");
+  const moves = parseMoves(movesString);
+
   enum Tile {
     BoxWest = "[",
     BoxEast = "]",
@@ -333,12 +306,12 @@ const moves = parseMoves();
     [currentMap, currentRobot] = step(currentMap, currentRobot, move);
   }
 
-  console.log(
-    sumOf(
-      currentMap.flatMap((row, y) =>
-        row.flatMap((tile, x) => (tile === Tile.BoxWest ? [point(x, y)] : [])),
-      ),
-      (p) => p.x + 100 * p.y,
+  return sumOf(
+    currentMap.flatMap((row, y) =>
+      row.flatMap((tile, x) => (tile === Tile.BoxWest ? [point(x, y)] : [])),
     ),
+    (p) => p.x + 100 * p.y,
   );
-}
+};
+
+await run(import.meta, { part1, part2 });

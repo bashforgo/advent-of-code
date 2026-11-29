@@ -1,20 +1,10 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-ugknbfddgicrmopn
-aaa
-jchzalrnumimnmhp
-haegwjzuvuyypxyu
-dvszwmarrgswjxmb
-`
-  : await getInput(2015, 5);
+const parseWords = (input: string) => input.trim().split("\n");
 
-const words = input.trim().split("\n");
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const words = parseWords(input);
   const hasThreeVowelsRegExp = /(.*[aeiou]){3}/;
   const hasDoubleLetterRegExp = /(.)\1/;
   const hasDisallowedStringsRegExp = /ab|cd|pq|xy/;
@@ -27,9 +17,9 @@ const part1 = () => {
     return isNice ? 1 : 0;
   });
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const words = parseWords(input);
   const pairRepeatsRegExp = /(..).*\1/;
   const letterRepeatsWithGapRegExp = /(.).\1/;
 
@@ -39,4 +29,5 @@ const part2 = () => {
     return isNice ? 1 : 0;
   });
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

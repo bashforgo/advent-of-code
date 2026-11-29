@@ -1,22 +1,8 @@
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-aa bb cc dd ee
-aa bb cc dd aa
-aa bb cc dd aaa
-abcde fghij
-abcde xyz ecdab
-a ab abc abd abf abj
-iiii oiii ooii oooi oooo
-oiii ioii iioi iiio
-`
-  : await getInput(2017, 4);
+export const part1 = (input: string) => {
+  const passphrases = input.trim().split("\n");
 
-const passphrases = input.trim().split("\n");
-
-const part1 = () => {
   const isPassphraseValid = (passphrase: string) => {
     const words = passphrase.split(" ");
     const seen = new Set<string>();
@@ -30,9 +16,10 @@ const part1 = () => {
   return passphrases.filter((passphrase) => isPassphraseValid(passphrase))
     .length;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const passphrases = input.trim().split("\n");
+
   const isPassphraseValid = (passphrase: string) => {
     const words = passphrase.split(" ");
     const seen = new Set<string>();
@@ -47,4 +34,5 @@ const part2 = () => {
   return passphrases.filter((passphrase) => isPassphraseValid(passphrase))
     .length;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

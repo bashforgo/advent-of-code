@@ -1,26 +1,26 @@
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const input = await getInput(2015, 16);
-
-const lines = input.trim().split("\n");
 interface Aunt {
   id: number;
   items: Map<string, number>;
 }
-const aunts = lines.map((line) => {
-  const [, id, item1, item1Amount, item2, item2Amount, item3, item3Amount] =
-    line.match(/Sue (\d+): (\w+): (\d+), (\w+): (\d+), (\w+): (\d+)/) ??
-    throw_();
-  return {
-    id: Number(id),
-    items: new Map([
-      [item1, Number(item1Amount)],
-      [item2, Number(item2Amount)],
-      [item3, Number(item3Amount)],
-    ]),
-  } satisfies Aunt;
-});
+const parseAunts = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) => {
+    const [, id, item1, item1Amount, item2, item2Amount, item3, item3Amount] =
+      line.match(/Sue (\d+): (\w+): (\d+), (\w+): (\d+), (\w+): (\d+)/) ??
+      throw_();
+    return {
+      id: Number(id),
+      items: new Map([
+        [item1, Number(item1Amount)],
+        [item2, Number(item2Amount)],
+        [item3, Number(item3Amount)],
+      ]),
+    } satisfies Aunt;
+  });
+};
 
 const target = new Map([
   ["children", 3],
@@ -35,7 +35,8 @@ const target = new Map([
   ["perfumes", 1],
 ]);
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const aunts = parseAunts(input);
   return (
     aunts.find((aunt) => {
       for (const [item, amount] of aunt.items) {
@@ -47,9 +48,9 @@ const part1 = () => {
     }) ?? throw_()
   ).id;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const aunts = parseAunts(input);
   const greaterThanItems = new Set(["cats", "trees"]);
   const lessThanItems = new Set(["pomeranians", "goldfish"]);
   const equalItems = new Set([
@@ -79,4 +80,5 @@ const part2 = () => {
     }) ?? throw_()
   ).id;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

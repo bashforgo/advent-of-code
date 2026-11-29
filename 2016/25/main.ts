@@ -1,12 +1,8 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const input = await getInput(2016, 25);
-
-const lines = input.trim().split("\n");
 
 enum InstructionType {
   cpy = "cpy",
@@ -23,44 +19,47 @@ type Instruction =
   | { type: InstructionType.jnz; x: string | number; y: string | number }
   | { type: InstructionType.out; x: string | number };
 
-const instructions = lines.map((line): Instruction => {
-  const match =
-    line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
-    line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
-    line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>[a-d]|-?\d+)/) ??
-    line.match(/(?<type>out) (?<x>[a-d]|-?\d+)/) ??
+const parseInstructions = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line): Instruction => {
+    const match =
+      line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
+      line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
+      line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>[a-d]|-?\d+)/) ??
+      line.match(/(?<type>out) (?<x>[a-d]|-?\d+)/) ??
+      unreachable();
+
+    const { type, x, y } = match.groups ?? throw_();
+
+    switch (toEnum(InstructionType, type)) {
+      case InstructionType.cpy:
+        return {
+          type: InstructionType.cpy,
+          x: stringOrNumber(x),
+          y,
+        };
+      case InstructionType.inc:
+        return { type: InstructionType.inc, x };
+      case InstructionType.dec:
+        return { type: InstructionType.dec, x };
+      case InstructionType.jnz:
+        return {
+          type: InstructionType.jnz,
+          x: stringOrNumber(x),
+          y: stringOrNumber(y),
+        };
+      case InstructionType.out:
+        return { type: InstructionType.out, x: stringOrNumber(x) };
+    }
+
     unreachable();
 
-  const { type, x, y } = match.groups ?? throw_();
-
-  switch (toEnum(InstructionType, type)) {
-    case InstructionType.cpy:
-      return {
-        type: InstructionType.cpy,
-        x: stringOrNumber(x),
-        y,
-      };
-    case InstructionType.inc:
-      return { type: InstructionType.inc, x };
-    case InstructionType.dec:
-      return { type: InstructionType.dec, x };
-    case InstructionType.jnz:
-      return {
-        type: InstructionType.jnz,
-        x: stringOrNumber(x),
-        y: stringOrNumber(y),
-      };
-    case InstructionType.out:
-      return { type: InstructionType.out, x: stringOrNumber(x) };
-  }
-
-  unreachable();
-
-  function stringOrNumber(x: string): string | number {
-    const number = Number(x);
-    return Number.isNaN(number) ? x : number;
-  }
-});
+    function stringOrNumber(x: string): string | number {
+      const number = Number(x);
+      return Number.isNaN(number) ? x : number;
+    }
+  });
+};
 
 const matchesPlusEqualPattern = (
   A: Instruction,
@@ -182,7 +181,9 @@ function* interpret(
   return registers;
 }
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const instructions = parseInstructions(input);
+
   outer: for (const i of range(1, Infinity)) {
     let expected = 0;
 
@@ -195,4 +196,5 @@ const part1 = () => {
     return i;
   }
 };
-console.log(part1());
+
+await run(import.meta, { part1 });

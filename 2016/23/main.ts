@@ -1,22 +1,7 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-cpy 2 a
-tgl a
-tgl a
-tgl a
-cpy 1 a
-dec a
-dec a
-`
-  : await getInput(2016, 23);
-
-const lines = input.trim().split("\n");
 
 enum InstructionType {
   cpy = "cpy",
@@ -41,47 +26,50 @@ type Instruction =
   | { type: InstructionType.jnz; x: string | number; y: string | number }
   | { type: InstructionType.tgl; x: string | number };
 
-const initialInstructions = lines.map((line): Instruction => {
-  const match =
-    line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
-    line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
-    line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>[a-d]|-?\d+)/) ??
-    line.match(/(?<type>tgl) (?<x>[a-d]|-?\d+)/) ??
+const parseInstructions = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line): Instruction => {
+    const match =
+      line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
+      line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
+      line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>[a-d]|-?\d+)/) ??
+      line.match(/(?<type>tgl) (?<x>[a-d]|-?\d+)/) ??
+      unreachable();
+
+    const { type, x, y } = match.groups ?? throw_();
+
+    switch (toEnum(InstructionType, type)) {
+      case InstructionType.cpy:
+        return {
+          type: InstructionType.cpy,
+          x: stringOrNumber(x),
+          y,
+        };
+      case InstructionType.inc:
+        return { type: InstructionType.inc, x };
+      case InstructionType.dec:
+        return { type: InstructionType.dec, x };
+      case InstructionType.jnz:
+        return {
+          type: InstructionType.jnz,
+          x: stringOrNumber(x),
+          y: stringOrNumber(y),
+        };
+      case InstructionType.tgl:
+        return {
+          type: InstructionType.tgl,
+          x: stringOrNumber(x),
+        };
+    }
+
     unreachable();
 
-  const { type, x, y } = match.groups ?? throw_();
-
-  switch (toEnum(InstructionType, type)) {
-    case InstructionType.cpy:
-      return {
-        type: InstructionType.cpy,
-        x: stringOrNumber(x),
-        y,
-      };
-    case InstructionType.inc:
-      return { type: InstructionType.inc, x };
-    case InstructionType.dec:
-      return { type: InstructionType.dec, x };
-    case InstructionType.jnz:
-      return {
-        type: InstructionType.jnz,
-        x: stringOrNumber(x),
-        y: stringOrNumber(y),
-      };
-    case InstructionType.tgl:
-      return {
-        type: InstructionType.tgl,
-        x: stringOrNumber(x),
-      };
-  }
-
-  unreachable();
-
-  function stringOrNumber(x: string): string | number {
-    const number = Number(x);
-    return Number.isNaN(number) ? x : number;
-  }
-});
+    function stringOrNumber(x: string): string | number {
+      const number = Number(x);
+      return Number.isNaN(number) ? x : number;
+    }
+  });
+};
 
 const isInvalidInstruction = (
   instruction: Instruction,
@@ -312,14 +300,14 @@ const stringifyInstructions = (instructions: Instruction[]) =>
     })
     .join("\n");
 
-const part1 = () => {
-  const registers = interpret([...initialInstructions], { a: 7 });
+export const part1 = (input: string) => {
+  const registers = interpret(parseInstructions(input), { a: 7 });
   return registers.a;
 };
-console.log(part1());
 
-const part2 = () => {
-  const registers = interpret([...initialInstructions], { a: 12 });
+export const part2 = (input: string) => {
+  const registers = interpret(parseInstructions(input), { a: 12 });
   return registers.a;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

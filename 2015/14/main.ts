@@ -1,32 +1,29 @@
 import { maxOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds.
-Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.
-`
-  : await getInput(2015, 14);
+const parseReindeers = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) => {
+    const [, name, flySpeed, flyTime, restTime] =
+      line.match(
+        /(\w+) can fly (\d+) km\/s for (\d+) seconds, but then must rest for (\d+) seconds\./,
+      ) ?? throw_();
+    return {
+      name,
+      flySpeed: Number(flySpeed),
+      flyTime: Number(flyTime),
+      restTime: Number(restTime),
+    };
+  });
+};
 
-const lines = input.trim().split("\n");
-const reindeers = lines.map((line) => {
-  const [, name, flySpeed, flyTime, restTime] =
-    line.match(
-      /(\w+) can fly (\d+) km\/s for (\d+) seconds, but then must rest for (\d+) seconds\./,
-    ) ?? throw_();
-  return {
-    name,
-    flySpeed: Number(flySpeed),
-    flyTime: Number(flyTime),
-    restTime: Number(restTime),
-  };
-});
+interface Options {
+  raceTime?: number;
+}
 
-const raceTime = DEBUG ? 1000 : 2503;
-
-const part1 = () => {
+export const part1 = (input: string, { raceTime = 2503 }: Options = {}) => {
+  const reindeers = parseReindeers(input);
   return maxOf(reindeers, ({ flySpeed, flyTime, restTime }) => {
     const cycleTime = flyTime + restTime;
     const numberOfCycles = Math.floor(raceTime / cycleTime);
@@ -37,9 +34,9 @@ const part1 = () => {
     );
   });
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string, { raceTime = 2503 }: Options = {}) => {
+  const reindeers = parseReindeers(input);
   interface ReindeerState {
     distance: number;
     isFlying: boolean;
@@ -78,4 +75,5 @@ const part2 = () => {
 
   return maxOf(reindeerStates.values(), ({ points }) => points);
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

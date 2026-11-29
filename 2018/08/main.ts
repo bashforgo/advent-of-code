@@ -1,17 +1,8 @@
 import { memoize } from "@std/cache";
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { range } from "@utilities/range.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-2 3 0 3 10 11 12 1 1 0 1 99 2 1 1 2
-`
-  : await getInput(2018, 8);
-
-const licenseFile = input.trim().split(" ").map(Number);
+import { run } from "@utilities/solution.ts";
 
 interface Node {
   children: Node[];
@@ -33,7 +24,10 @@ const parseNode = (licenseFile: number[]): Node => {
   return { children, metadata };
 };
 
-const root = parseNode([...licenseFile]);
+const parseRoot = (input: string) => {
+  const licenseFile = input.trim().split(" ").map(Number);
+  return parseNode([...licenseFile]);
+};
 
 function* allMetadata(node: Node): Generator<number> {
   yield* node.metadata;
@@ -43,10 +37,10 @@ function* allMetadata(node: Node): Generator<number> {
   }
 }
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const root = parseRoot(input);
   return sumOf(allMetadata(root), identity);
 };
-console.log(part1());
 
 const getValue = memoize((node: Node): number => {
   return node.children.length === 0
@@ -61,7 +55,9 @@ const getValue = memoize((node: Node): number => {
       );
 });
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const root = parseRoot(input);
   return getValue(root);
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

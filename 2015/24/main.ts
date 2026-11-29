@@ -1,28 +1,12 @@
 import { minOf, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-1
-2
-3
-4
-5
-7
-8
-9
-10
-11
-`
-  : await getInput(2015, 24);
-
-const lines = input.trim().split("\n");
-const packages = lines.map(Number).sort((a, b) => b - a);
-
-const totalWeight = sumOf(packages, identity);
+const parsePackages = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map(Number).sort((a, b) => b - a);
+};
 
 function* pickPackages(
   packages: number[],
@@ -44,7 +28,9 @@ function* pickPackages(
   }
 }
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const packages = parsePackages(input);
+  const totalWeight = sumOf(packages, identity);
   const target = totalWeight / 3;
 
   const arrangementForPassengerCompartment = [
@@ -77,9 +63,10 @@ const part1 = () => {
     );
   }
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const packages = parsePackages(input);
+  const totalWeight = sumOf(packages, identity);
   const target = totalWeight / 4;
 
   const arrangementForPassengerCompartment = [
@@ -120,4 +107,5 @@ const part2 = () => {
     return false;
   }
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

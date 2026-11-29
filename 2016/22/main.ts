@@ -1,7 +1,6 @@
 import { unreachable } from "@std/assert";
 import { sumOf } from "@std/collections";
 import { aStar } from "@utilities/aStar.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { findPosition } from "@utilities/grid/findPosition.ts";
 import { getAdjacentPointsInBounds } from "@utilities/grid/getAdjacentPoints.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
@@ -13,27 +12,8 @@ import { setPoint } from "@utilities/grid/setPoint.ts";
 import { swap } from "@utilities/grid/swap.ts";
 import { pickN } from "@utilities/pickN.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-root@ebhq-gridcenter# df -h
-Filesystem            Size  Used  Avail  Use%
-/dev/grid/node-x0-y0   10T    8T     2T   80%
-/dev/grid/node-x0-y1   11T    6T     5T   54%
-/dev/grid/node-x0-y2   32T   28T     4T   87%
-/dev/grid/node-x1-y0    9T    7T     2T   77%
-/dev/grid/node-x1-y1    8T    0T     8T    0%
-/dev/grid/node-x1-y2   11T    7T     4T   63%
-/dev/grid/node-x2-y0   10T    6T     4T   60%
-/dev/grid/node-x2-y1    9T    8T     1T   88%
-/dev/grid/node-x2-y2    9T    6T     3T   66%
-`
-  : await getInput(2016, 22);
-
-const lines = input.trim().split("\n");
-const dataLines = lines.slice(2);
 
 interface Node {
   position: Point;
@@ -42,33 +22,38 @@ interface Node {
   available: number;
 }
 
-const nodes = dataLines.map((line): Node => {
-  const match =
-    line.match(
-      /node-x(?<x>\d+)-y(?<y>\d+)\s+(?<size>\d+)T\s+(?<used>\d+)T\s+(?<available>\d+)T/,
-    ) ?? unreachable();
+const parseNodes = (input: string) => {
+  const lines = input.trim().split("\n");
+  const dataLines = lines.slice(2);
+  return dataLines.map((line): Node => {
+    const match =
+      line.match(
+        /node-x(?<x>\d+)-y(?<y>\d+)\s+(?<size>\d+)T\s+(?<used>\d+)T\s+(?<available>\d+)T/,
+      ) ?? unreachable();
 
-  return {
-    position: point(
-      Number((match.groups ?? throw_()).x),
-      Number((match.groups ?? throw_()).y),
-    ),
-    size: Number((match.groups ?? throw_()).size),
-    used: Number((match.groups ?? throw_()).used),
-    available: Number((match.groups ?? throw_()).available),
-  };
-});
+    return {
+      position: point(
+        Number((match.groups ?? throw_()).x),
+        Number((match.groups ?? throw_()).y),
+      ),
+      size: Number((match.groups ?? throw_()).size),
+      used: Number((match.groups ?? throw_()).used),
+      available: Number((match.groups ?? throw_()).available),
+    };
+  });
+};
 
-const part1 = () => {
-  return sumOf(pickN(nodes, 2), ([a, b]) => {
+export const part1 = (input: string) => {
+  return sumOf(pickN(parseNodes(input), 2), ([a, b]) => {
     const [from, to] = a.available > b.available ? [b, a] : [a, b];
     if (from.used === 0) return 0;
     return from.used <= to.available ? 1 : 0;
   });
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const nodes = parseNodes(input);
+
   enum NodeType {
     Empty = "_",
     Filled = ".",
@@ -140,4 +125,5 @@ const part2 = () => {
 
   return path.length - 1;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

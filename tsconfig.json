@@ -15,7 +15,8 @@
     "noImplicitOverride": true,
 
     "paths": {
-      "@utilities/*": ["./utilities/*"]
+      "@utilities/*": ["./utilities/*"],
+      "@answers/*": ["./.answers/*"]
     }
   }
 }

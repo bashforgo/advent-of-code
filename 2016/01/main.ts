@@ -1,22 +1,15 @@
 import { unreachable } from "@std/assert";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { Direction } from "@utilities/grid/Direction.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
 import { moveBy } from "@utilities/grid/moveBy.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-R8, R4, R4, R8
-`
-  : await getInput(2016, 1);
 
 enum Turn {
   Left = "L",
@@ -28,13 +21,14 @@ interface Instruction {
   distance: number;
 }
 
-const instructions = input
-  .trim()
-  .split(", ")
-  .map((s): Instruction => {
-    const [, turn, distance] = s.match(/(L|R)(\d+)/) ?? throw_();
-    return { turn: toEnum(Turn, turn), distance: Number(distance) };
-  });
+const parseInstructions = (input: string) =>
+  input
+    .trim()
+    .split(", ")
+    .map((s): Instruction => {
+      const [, turn, distance] = s.match(/(L|R)(\d+)/) ?? throw_();
+      return { turn: toEnum(Turn, turn), distance: Number(distance) };
+    });
 
 const turnToDirection = ObjectMap.from<[Turn, Direction], Direction>([
   [[Turn.Right, Direction.North], Direction.East],
@@ -47,7 +41,8 @@ const turnToDirection = ObjectMap.from<[Turn, Direction], Direction>([
   [[Turn.Left, Direction.East], Direction.North],
 ]);
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const instructions = parseInstructions(input);
   const initialPosition = point(0, 0);
   let position = initialPosition;
   let direction = Direction.North;
@@ -57,9 +52,9 @@ const part1 = () => {
   }
   return getManhattanDistance(initialPosition, position);
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const instructions = parseInstructions(input);
   const initialPosition = point(0, 0);
   const seen = ObjectSet.from([initialPosition]);
   let position = initialPosition;
@@ -78,4 +73,5 @@ const part2 = () => {
   }
   unreachable();
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

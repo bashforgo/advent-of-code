@@ -1,19 +1,9 @@
 import { minBy } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-p=<3,0,0>, v=<2,0,0>, a=<-1,0,0>
-p=<4,0,0>, v=<0,0,0>, a=<-2,0,0>
-`
-  : await getInput(2017, 20);
-
-const lines = input.trim().split("\n");
 
 interface V3 {
   readonly x: number;
@@ -27,18 +17,21 @@ interface Particle {
   readonly a: V3;
 }
 
-const particles: Particle[] = lines.map((line) => {
-  const [, px, py, pz, vx, vy, vz, ax, ay, az] = (
-    line.match(
-      /p=<(-?\d+),(-?\d+),(-?\d+)>, v=<(-?\d+),(-?\d+),(-?\d+)>, a=<(-?\d+),(-?\d+),(-?\d+)>/,
-    ) ?? throw_()
-  ).map(Number);
-  return {
-    p: { x: px, y: py, z: pz },
-    v: { x: vx, y: vy, z: vz },
-    a: { x: ax, y: ay, z: az },
-  };
-});
+const parseParticles = (input: string): Particle[] => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) => {
+    const [, px, py, pz, vx, vy, vz, ax, ay, az] = (
+      line.match(
+        /p=<(-?\d+),(-?\d+),(-?\d+)>, v=<(-?\d+),(-?\d+),(-?\d+)>, a=<(-?\d+),(-?\d+),(-?\d+)>/,
+      ) ?? throw_()
+    ).map(Number);
+    return {
+      p: { x: px, y: py, z: pz },
+      v: { x: vx, y: vy, z: vz },
+      a: { x: ax, y: ay, z: az },
+    };
+  });
+};
 
 const computeParticlePositionAtTime = (
   particle: Particle,
@@ -55,7 +48,8 @@ const computeParticlePositionAtTime = (
 const getDistance = (v: V3): number =>
   Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z);
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const particles = parseParticles(input);
   const futureParticlePositions = particles.map((particle) => {
     return computeParticlePositionAtTime(particle, 999_999);
   });
@@ -65,9 +59,9 @@ const part1 = () => {
     throw_();
   return closestParticleId;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const particles = parseParticles(input);
   const particlesSet = ObjectSet.from(particles);
 
   for (const i of range(1, 999)) {
@@ -85,4 +79,5 @@ const part2 = () => {
 
   return particlesSet.size;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -1,61 +1,52 @@
 import { sumOf } from "@std/collections";
 import { ascend } from "@std/data-structures";
-import { getInput } from "@utilities/getInput.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-3-5
-10-14
-16-20
-12-18
-
-1
-5
-8
-11
-17
-32
-`
-  : await getInput(2025, 5);
+import { run } from "@utilities/solution.ts";
 
 interface Range {
   start: number;
   end: number;
 }
 
-const [inputFreshRanges, inputIngredients] = input.trim().split("\n\n");
+const parseInput = (input: string) => {
+  const [inputFreshRanges, inputIngredients] = input.trim().split("\n\n");
 
-const freshRanges = inputFreshRanges.split("\n").map((line): Range => {
-  const [start, end] = line.split("-").map(Number);
-  return { start, end };
-});
+  const freshRanges = inputFreshRanges.split("\n").map((line): Range => {
+    const [start, end] = line.split("-").map(Number);
+    return { start, end };
+  });
 
-const freshRangesSortedByStart = freshRanges.toSorted(
-  (a, b) => ascend(a.start, b.start) || ascend(a.end, b.end),
-);
+  const freshRangesSortedByStart = freshRanges.toSorted(
+    (a, b) => ascend(a.start, b.start) || ascend(a.end, b.end),
+  );
 
-const ingredients = inputIngredients.split("\n").map(Number);
+  const ingredients = inputIngredients.split("\n").map(Number);
 
-const findFreshRange = (ingredient: number) =>
+  return { freshRangesSortedByStart, ingredients };
+};
+
+const findFreshRange = (
+  freshRangesSortedByStart: Range[],
+  ingredient: number,
+) =>
   freshRangesSortedByStart
     .values()
     .filter(({ start }) => start <= ingredient)
     .find(({ end }) => end >= ingredient);
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const { freshRangesSortedByStart, ingredients } = parseInput(input);
   return sumOf(ingredients, (ingredient) =>
-    findFreshRange(ingredient) != null ? 1 : 0,
+    findFreshRange(freshRangesSortedByStart, ingredient) != null ? 1 : 0,
   );
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { freshRangesSortedByStart } = parseInput(input);
   let ingredient = freshRangesSortedByStart[0].start;
   let numberOfFreshIngredients = 0;
 
   while (true) {
-    const range = findFreshRange(ingredient);
+    const range = findFreshRange(freshRangesSortedByStart, ingredient);
 
     if (range == null) {
       const nextRange = freshRangesSortedByStart.find(
@@ -71,4 +62,5 @@ const part2 = () => {
 
   return numberOfFreshIngredients;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

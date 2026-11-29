@@ -1,4 +1,3 @@
-import { getInput } from "@utilities/getInput.ts";
 import { addPoints } from "@utilities/grid/addPoints.ts";
 import {
   Direction,
@@ -11,41 +10,47 @@ import { gridEntries } from "@utilities/grid/gridEntries.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { range } from "@utilities/range.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-..#
-#..
-...
-`
-  : await getInput(2017, 22);
+import { run } from "@utilities/solution.ts";
 
 enum Tile1 {
   Clean = 0,
   Infected = 1,
 }
 
-const initialGrid: Grid<Tile1> = input
-  .trim()
-  .split("\n")
-  .map((row) =>
-    row.split("").map((cell) => (cell === "." ? Tile1.Clean : Tile1.Infected)),
+const parseInitialGrid = (input: string): Grid<Tile1> =>
+  input
+    .trim()
+    .split("\n")
+    .map((row) =>
+      row
+        .split("")
+        .map((cell) => (cell === "." ? Tile1.Clean : Tile1.Infected)),
+    );
+
+const getInitialGridOffset = (initialGrid: Grid<Tile1>) => {
+  const initialWidth = initialGrid[0].length;
+  const initialHeight = initialGrid.length;
+
+  return point(
+    -1 * Math.floor(initialWidth / 2),
+    -1 * Math.floor(initialHeight / 2),
   );
-
-const initialWidth = initialGrid[0].length;
-const initialHeight = initialGrid.length;
-
-const initialGridOffset = point(
-  -1 * Math.floor(initialWidth / 2),
-  -1 * Math.floor(initialHeight / 2),
-);
+};
 
 const initialPosition = point(0, 0);
 
 const initialDirection = Direction.North;
 
-const part1 = () => {
+interface Options {
+  numberOfBursts?: number;
+}
+
+export const part1 = (
+  input: string,
+  { numberOfBursts = 10000 }: Options = {},
+) => {
+  const initialGrid = parseInitialGrid(input);
+  const initialGridOffset = getInitialGridOffset(initialGrid);
   const grid = ObjectMap.from(
     gridEntries(initialGrid)
       .filter(([, tile]) => tile === Tile1.Infected)
@@ -57,7 +62,6 @@ const part1 = () => {
 
   let numberOfInfections = 0;
 
-  const numberOfBursts = DEBUG ? 70 : 10000;
   for (const _ of range(1, numberOfBursts)) {
     const currentTile = grid.get(position) ?? Tile1.Clean;
 
@@ -80,7 +84,6 @@ const part1 = () => {
 
   return numberOfInfections;
 };
-console.log(part1());
 
 enum Tile2 {
   Clean = 0,
@@ -89,7 +92,9 @@ enum Tile2 {
   Flagged = 3,
 }
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const initialGrid = parseInitialGrid(input);
+  const initialGridOffset = getInitialGridOffset(initialGrid);
   const grid = ObjectMap.from(
     gridEntries(initialGrid)
       .filter(([, tile]) => tile === Tile1.Infected)
@@ -134,4 +139,5 @@ const part2 = () => {
 
   return numberOfInfections;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

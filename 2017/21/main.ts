@@ -1,7 +1,6 @@
 import { unreachable } from "@std/assert";
 import { memoize } from "@std/cache";
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { flipHorizontally, flipVertically } from "@utilities/grid/flip.ts";
 import { getRow } from "@utilities/grid/getRow.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
@@ -15,16 +14,7 @@ import { subGrid } from "@utilities/grid/subGrid.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { range } from "@utilities/range.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-../.# => ##./#../...
-.#./..#/### => #..#/..../..../#..#
-`
-  : await getInput(2017, 21);
-
-const lines = input.trim().split("\n");
+import { run } from "@utilities/solution.ts";
 
 enum Pixel {
   Off = 0,
@@ -43,32 +33,37 @@ const parsePattern = (pattern: string): Pattern => {
 
 const initialPattern = parsePattern(".#./..#/###");
 
-const replacements = ObjectMap.from(
-  lines.flatMap((line) => {
-    const [pattern, replacement] = line
-      .split(" => ")
-      .map((p) => parsePattern(p));
+type Replacements = ObjectMap<Pattern, Pattern>;
 
-    const clockwise = rotateClockwise(pattern);
-    const counterClockwise = rotateCounterClockwise(pattern);
-    const _180 = rotateClockwise(clockwise);
+const parseReplacements = (input: string): Replacements => {
+  const lines = input.trim().split("\n");
+  return ObjectMap.from(
+    lines.flatMap((line) => {
+      const [pattern, replacement] = line
+        .split(" => ")
+        .map((p) => parsePattern(p));
 
-    return [
-      [pattern, replacement],
-      [flipHorizontally(pattern), replacement],
-      [flipVertically(pattern), replacement],
-      [clockwise, replacement],
-      [flipHorizontally(clockwise), replacement],
-      [flipVertically(clockwise), replacement],
-      [counterClockwise, replacement],
-      [flipHorizontally(counterClockwise), replacement],
-      [flipVertically(counterClockwise), replacement],
-      [_180, replacement],
-      [flipHorizontally(_180), replacement],
-      [flipVertically(_180), replacement],
-    ] satisfies [Pattern, Pattern][];
-  }),
-);
+      const clockwise = rotateClockwise(pattern);
+      const counterClockwise = rotateCounterClockwise(pattern);
+      const _180 = rotateClockwise(clockwise);
+
+      return [
+        [pattern, replacement],
+        [flipHorizontally(pattern), replacement],
+        [flipVertically(pattern), replacement],
+        [clockwise, replacement],
+        [flipHorizontally(clockwise), replacement],
+        [flipVertically(clockwise), replacement],
+        [counterClockwise, replacement],
+        [flipHorizontally(counterClockwise), replacement],
+        [flipVertically(counterClockwise), replacement],
+        [_180, replacement],
+        [flipHorizontally(_180), replacement],
+        [flipVertically(_180), replacement],
+      ] satisfies [Pattern, Pattern][];
+    }),
+  );
+};
 
 const stringifyPattern = (pattern: Pattern, joinWith = "\n"): string => {
   return pattern
@@ -108,7 +103,7 @@ const joinGrid = <T>(gridOfGrids: Grid<Grid<T>>): Grid<T> => {
   );
 };
 
-const iterate = (pattern: Pattern): Pattern => {
+const iterate = (replacements: Replacements, pattern: Pattern): Pattern => {
   const size = pattern.length;
   const grids =
     size % 2 === 0 ? splitGrid(2, 2, pattern) : splitGrid(3, 3, pattern);
@@ -118,46 +113,57 @@ const iterate = (pattern: Pattern): Pattern => {
   );
 };
 
-const part1 = () => {
-  const numberOfIterations = DEBUG ? 2 : 5;
+interface Options {
+  numberOfIterations?: number;
+}
+
+export const part1 = (
+  input: string,
+  { numberOfIterations = 5 }: Options = {},
+) => {
+  const replacements = parseReplacements(input);
 
   let currentPattern = initialPattern;
   for (const _ of range(1, numberOfIterations)) {
-    currentPattern = iterate(currentPattern);
+    currentPattern = iterate(replacements, currentPattern);
   }
 
   return sumOf(currentPattern.flat(), identity);
 };
-console.log(part1());
 
-const getNumberOfPixelsOnAfterNIterations = memoize(
-  (pattern: Pattern, n: number): number => {
-    if (n === 0) return sumOf(pattern.flat(), identity);
+export const part2 = (
+  input: string,
+  { numberOfIterations = 18 }: Options = {},
+) => {
+  const replacements = parseReplacements(input);
 
-    console.assert(pattern.length === 3, "Invalid pattern size");
+  const getNumberOfPixelsOnAfterNIterations = memoize(
+    (pattern: Pattern, n: number): number => {
+      if (n === 0) return sumOf(pattern.flat(), identity);
 
-    const size4 = iterate(pattern);
-    if (n === 1) return sumOf(size4.flat(), identity);
+      console.assert(pattern.length === 3, "Invalid pattern size");
 
-    const size6 = iterate(size4);
-    if (n === 2) return sumOf(size6.flat(), identity);
+      const size4 = iterate(replacements, pattern);
+      if (n === 1) return sumOf(size4.flat(), identity);
 
-    const size9 = iterate(size6);
-    if (n === 3) return sumOf(size9.flat(), identity);
+      const size6 = iterate(replacements, size4);
+      if (n === 2) return sumOf(size6.flat(), identity);
 
-    const size3s = splitGrid(3, 3, size9);
-    return sumOf(size3s.flat(), (size3) =>
-      getNumberOfPixelsOnAfterNIterations(size3, n - 3),
-    );
-  },
-  { getKey: (p, n) => `${stringifyPattern(p, "/")}:${String(n)}` },
-);
+      const size9 = iterate(replacements, size6);
+      if (n === 3) return sumOf(size9.flat(), identity);
 
-const part2 = () => {
-  const numberOfIterations = DEBUG ? 2 : 18;
+      const size3s = splitGrid(3, 3, size9);
+      return sumOf(size3s.flat(), (size3) =>
+        getNumberOfPixelsOnAfterNIterations(size3, n - 3),
+      );
+    },
+    { getKey: (p, n) => `${stringifyPattern(p, "/")}:${String(n)}` },
+  );
+
   return getNumberOfPixelsOnAfterNIterations(
     initialPattern,
     numberOfIterations,
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

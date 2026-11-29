@@ -1,17 +1,8 @@
 import { unreachable } from "@std/assert";
 import { sortBy, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { pickN } from "@utilities/pickN.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-Hit Points: 12
-Damage: 7
-Armor: 2
-`
-  : await getInput(2015, 21);
 
 interface CharacterStats {
   hitPoints: number;
@@ -19,17 +10,19 @@ interface CharacterStats {
   armor: number;
 }
 
-const lines = input.trim().split("\n");
-const bossStatsMap = new Map(
-  lines.map((line) => {
-    const [stat, value] = line.split(": ");
-    return [stat, Number(value)] as const;
-  }),
-);
-const bossStats: CharacterStats = {
-  hitPoints: bossStatsMap.get("Hit Points") ?? throw_(),
-  damage: bossStatsMap.get("Damage") ?? throw_(),
-  armor: bossStatsMap.get("Armor") ?? throw_(),
+const parseBossStats = (input: string): CharacterStats => {
+  const lines = input.trim().split("\n");
+  const bossStatsMap = new Map(
+    lines.map((line) => {
+      const [stat, value] = line.split(": ");
+      return [stat, Number(value)] as const;
+    }),
+  );
+  return {
+    hitPoints: bossStatsMap.get("Hit Points") ?? throw_(),
+    damage: bossStatsMap.get("Damage") ?? throw_(),
+    armor: bossStatsMap.get("Armor") ?? throw_(),
+  };
 };
 
 interface ItemStats {
@@ -128,7 +121,8 @@ const fight = (player: CharacterStats, boss: CharacterStats) => {
   unreachable();
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const bossStats = parseBossStats(input);
   const itemCombinationsByCost = sortBy(Array.from(itemCombinations()), (is) =>
     sumOf(is, (i) => i.cost),
   );
@@ -140,9 +134,9 @@ const part1 = () => {
     }
   }
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const bossStats = parseBossStats(input);
   const itemCombinationsByInverseCost = sortBy(
     Array.from(itemCombinations()),
     (is) => -sumOf(is, (i) => i.cost),
@@ -155,4 +149,5 @@ const part2 = () => {
     }
   }
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

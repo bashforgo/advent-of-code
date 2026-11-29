@@ -1,5 +1,4 @@
 import { maxOf, minBy, minOf, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { getAdjacentPoints } from "@utilities/grid/getAdjacentPoints.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
 import { isInBoundsOfRectangle } from "@utilities/grid/isInBounds.ts";
@@ -8,38 +7,31 @@ import { Rectangle } from "@utilities/grid/Rectangle.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-1, 1
-1, 6
-8, 3
-3, 4
-5, 5
-8, 9
-`
-  : await getInput(2018, 6);
+const parsePoints = (input: string) => {
+  const points = ObjectSet.from(
+    input
+      .trim()
+      .split("\n")
+      .map((line): Point => {
+        const [x, y] = line.split(", ").map(Number);
+        return { x, y };
+      }),
+  );
 
-const points = ObjectSet.from(
-  input
-    .trim()
-    .split("\n")
-    .map((line): Point => {
-      const [x, y] = line.split(", ").map(Number);
-      return { x, y };
-    }),
-);
+  const minX = (minOf(points, (p) => p.x) ?? throw_()) - 1;
+  const minY = (minOf(points, (p) => p.y) ?? throw_()) - 1;
+  const maxX = (maxOf(points, (p) => p.x) ?? throw_()) + 1;
+  const maxY = (maxOf(points, (p) => p.y) ?? throw_()) + 1;
+  const width = maxX - minX + 1;
+  const height = maxY - minY + 1;
 
-const minX = (minOf(points, (p) => p.x) ?? throw_()) - 1;
-const minY = (minOf(points, (p) => p.y) ?? throw_()) - 1;
-const maxX = (maxOf(points, (p) => p.x) ?? throw_()) + 1;
-const maxY = (maxOf(points, (p) => p.y) ?? throw_()) + 1;
-const width = maxX - minX + 1;
-const height = maxY - minY + 1;
+  return { points, minX, minY, maxX, maxY, width, height };
+};
 
-const getClosestPoints = (from: Point) => {
+const getClosestPoints = (points: ObjectSet<Point>, from: Point) => {
   const pointsByDistance = Map.groupBy(points, (to) =>
     getManhattanDistance(from, to),
   );
@@ -75,14 +67,19 @@ const floodFill = (
   return filled;
 };
 
-const isPerimeter = (point: Point) =>
-  point.x === minX || point.x === maxX || point.y === minY || point.y === maxY;
+export const part1 = (input: string) => {
+  const { points, minX, minY, maxX, maxY, width, height } = parsePoints(input);
 
-const part1 = () => {
+  const isPerimeter = (point: Point) =>
+    point.x === minX ||
+    point.x === maxX ||
+    point.y === minY ||
+    point.y === maxY;
+
   const bounds = { x: minX, y: minY, width, height };
 
   const floodFillPredicate = (from: Point) => (to: Point) => {
-    const closest = getClosestPoints(to);
+    const closest = getClosestPoints(points, to);
     if (closest.length !== 1) return false;
 
     const [closestPoint] = closest;
@@ -100,10 +97,13 @@ const part1 = () => {
 
   return maxOf(areas.values(), (area) => area.size);
 };
-console.log(part1());
 
-const part2 = () => {
-  const maxDistance = DEBUG ? 32 : 10000;
+interface Options {
+  maxDistance?: number;
+}
+
+export const part2 = (input: string, { maxDistance = 10000 }: Options = {}) => {
+  const { points, minX, minY, maxX, maxY, width, height } = parsePoints(input);
 
   const bounds = { x: minX, y: minY, width, height };
 
@@ -124,4 +124,5 @@ const part2 = () => {
 
   return area.size;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -1,14 +1,5 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-2333133121414131402
-`
-  : await getInput(2024, 9);
-
-const rawDisk = input.trim().split("").map(Number);
+import { run } from "@utilities/solution.ts";
 
 enum BlockType {
   File = "File",
@@ -16,34 +7,40 @@ enum BlockType {
 }
 type Block = { type: BlockType.File; id: number } | { type: BlockType.Empty };
 
-const inputDisk: Block[] = [];
-let id = 0;
-let type = BlockType.File as BlockType;
-for (const value of rawDisk) {
-  const block = ((): Block => {
+const parseDisk = (input: string) => {
+  const rawDisk = input.trim().split("").map(Number);
+
+  const inputDisk: Block[] = [];
+  let id = 0;
+  let type = BlockType.File as BlockType;
+  for (const value of rawDisk) {
+    const block = ((): Block => {
+      switch (type) {
+        case BlockType.File:
+          return { type: BlockType.File, id };
+        case BlockType.Empty:
+          return { type: BlockType.Empty };
+      }
+    })();
+    for (let i = 0; i < value; i++) {
+      inputDisk.push(block);
+    }
+
     switch (type) {
       case BlockType.File:
-        return { type: BlockType.File, id };
+        type = BlockType.Empty;
+        id++;
+        break;
       case BlockType.Empty:
-        return { type: BlockType.Empty };
+        type = BlockType.File;
+        break;
     }
-  })();
-  for (let i = 0; i < value; i++) {
-    inputDisk.push(block);
   }
 
-  switch (type) {
-    case BlockType.File:
-      type = BlockType.Empty;
-      id++;
-      break;
-    case BlockType.Empty:
-      type = BlockType.File;
-      break;
-  }
-}
+  return inputDisk;
+};
 
-const compactFragments = () => {
+const compactFragments = (inputDisk: Block[]) => {
   const disk = structuredClone(inputDisk);
   let headIndex = 0;
   let tailIndex = disk.length - 1;
@@ -66,13 +63,12 @@ const compactFragments = () => {
   return disk;
 };
 
-console.log(
-  sumOf(compactFragments().entries(), ([index, block]) =>
+export const part1 = (input: string) =>
+  sumOf(compactFragments(parseDisk(input)).entries(), ([index, block]) =>
     block.type === BlockType.File ? index * block.id : 0,
-  ),
-);
+  );
 
-const compactFiles = () => {
+const compactFiles = (inputDisk: Block[]) => {
   const disk = structuredClone(inputDisk);
 
   for (let i = disk.length - 1; i >= 0; i--) {
@@ -122,8 +118,9 @@ const compactFiles = () => {
   return disk;
 };
 
-console.log(
-  sumOf(compactFiles().entries(), ([index, block]) =>
+export const part2 = (input: string) =>
+  sumOf(compactFiles(parseDisk(input)).entries(), ([index, block]) =>
     block.type === BlockType.File ? index * block.id : 0,
-  ),
-);
+  );
+
+await run(import.meta, { part1, part2 });

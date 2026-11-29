@@ -1,18 +1,9 @@
-import { assertEquals } from "@std/assert";
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
-import { test } from "@utilities/test.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-150
-`
-  : await getInput(2015, 20);
+const parseTarget = (input: string) => Number(input.trim());
 
-const target = Number(input.trim());
-
-function* divisorsOf(n: number) {
+export function* divisorsOf(n: number) {
   for (let i = 1; i <= Math.sqrt(n); i++) {
     if (n % i !== 0) continue;
     yield i;
@@ -24,22 +15,16 @@ function* divisorsOf(n: number) {
   }
 }
 
-test("divisorsOf", () => {
-  assertEquals([...divisorsOf(1)], [1]);
-  assertEquals([...divisorsOf(2)], [1, 2]);
-  assertEquals([...divisorsOf(3)], [1, 3]);
-  assertEquals([...divisorsOf(4)], [1, 2, 4]);
-});
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const target = parseTarget(input);
   for (let house = 1; ; house++) {
     const presents = sumOf(divisorsOf(house), (x) => x * 10);
     if (presents >= target) return house;
   }
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const target = parseTarget(input);
   for (let house = 1; ; house++) {
     const presents = sumOf(
       divisorsOf(house).filter((x) => house / x <= 50),
@@ -48,4 +33,5 @@ const part2 = () => {
     if (presents >= target) return house;
   }
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

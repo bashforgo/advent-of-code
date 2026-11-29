@@ -1,16 +1,6 @@
-import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-Disc #1 has 5 positions; at time=0, it is at position 4.
-Disc #2 has 2 positions; at time=0, it is at position 1.
-`
-  : await getInput(2016, 15);
-
-const lines = input.trim().split("\n");
 
 interface Disc {
   readonly index: number;
@@ -18,17 +8,20 @@ interface Disc {
   readonly initialPosition: number;
 }
 
-const discs = lines.map((line) => {
-  const [, index, numberOfPositions, initialPosition] =
-    line.match(
-      /Disc #(\d+) has (\d+) positions; at time=0, it is at position (\d+)\./,
-    ) ?? throw_();
-  return {
-    index: Number(index),
-    numberOfPositions: Number(numberOfPositions),
-    initialPosition: Number(initialPosition),
-  } satisfies Disc;
-});
+const parseDiscs = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) => {
+    const [, index, numberOfPositions, initialPosition] =
+      line.match(
+        /Disc #(\d+) has (\d+) positions; at time=0, it is at position (\d+)\./,
+      ) ?? throw_();
+    return {
+      index: Number(index),
+      numberOfPositions: Number(numberOfPositions),
+      initialPosition: Number(initialPosition),
+    } satisfies Disc;
+  });
+};
 
 const getPositionAtTime = (
   { numberOfPositions, initialPosition }: Disc,
@@ -41,8 +34,8 @@ const canPassDiscIfDroppedAtTime = (disc: Disc, time: number) => {
   return getPositionAtTime(disc, time + disc.index) === 0;
 };
 
-const part1 = () => {
-  const [firstDisc, ...restOfDiscs] = discs;
+export const part1 = (input: string) => {
+  const [firstDisc, ...restOfDiscs] = parseDiscs(input);
   const firstTimeFirstDiscCanBePassed =
     firstDisc.numberOfPositions - firstDisc.initialPosition - 1;
   for (const time of range(
@@ -55,9 +48,9 @@ const part1 = () => {
     }
   }
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const discs = parseDiscs(input);
   const secondToLastDisc = discs.at(-1) ?? throw_();
   const [firstDisc, ...restOfDiscs] = discs.concat({
     index: secondToLastDisc.index + 1,
@@ -77,4 +70,5 @@ const part2 = () => {
     }
   }
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

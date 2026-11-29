@@ -1,7 +1,5 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
-
-const input = await getInput(2017, 23);
+import { run } from "@utilities/solution.ts";
 
 enum InstructionType {
   set = "set",
@@ -16,53 +14,56 @@ type Instruction =
   | { type: InstructionType.mul; x: string; y: string | number }
   | { type: InstructionType.jnz; x: string | number; y: string | number };
 
-const instructions: Instruction[] = input
-  .trim()
-  .split("\n")
-  .map((line) => {
-    const match =
-      line.match(/(?<type>set) (?<x>\w+) (?<y>-?\w+)/) ??
-      line.match(/(?<type>sub) (?<x>\w+) (?<y>-?\w+)/) ??
-      line.match(/(?<type>mul) (?<x>\w+) (?<y>-?\w+)/) ??
-      line.match(/(?<type>jnz) (?<x>-?\w+) (?<y>-?\w+)/) ??
-      unreachable();
-
-    switch (match.groups?.type) {
-      case InstructionType.set:
-        return {
-          type: InstructionType.set,
-          x: match.groups.x,
-          y: registerOrValue(match.groups.y),
-        };
-      case InstructionType.sub:
-        return {
-          type: InstructionType.sub,
-          x: match.groups.x,
-          y: registerOrValue(match.groups.y),
-        };
-      case InstructionType.mul:
-        return {
-          type: InstructionType.mul,
-          x: match.groups.x,
-          y: registerOrValue(match.groups.y),
-        };
-      case InstructionType.jnz:
-        return {
-          type: InstructionType.jnz,
-          x: registerOrValue(match.groups.x),
-          y: registerOrValue(match.groups.y),
-        };
-      default:
+const parseInstructions = (input: string): Instruction[] =>
+  input
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const match =
+        line.match(/(?<type>set) (?<x>\w+) (?<y>-?\w+)/) ??
+        line.match(/(?<type>sub) (?<x>\w+) (?<y>-?\w+)/) ??
+        line.match(/(?<type>mul) (?<x>\w+) (?<y>-?\w+)/) ??
+        line.match(/(?<type>jnz) (?<x>-?\w+) (?<y>-?\w+)/) ??
         unreachable();
-    }
 
-    function registerOrValue(s: string): string | number {
-      const n = Number(s);
-      return Number.isNaN(n) ? s : n;
-    }
-  });
+      switch (match.groups?.type) {
+        case InstructionType.set:
+          return {
+            type: InstructionType.set,
+            x: match.groups.x,
+            y: registerOrValue(match.groups.y),
+          };
+        case InstructionType.sub:
+          return {
+            type: InstructionType.sub,
+            x: match.groups.x,
+            y: registerOrValue(match.groups.y),
+          };
+        case InstructionType.mul:
+          return {
+            type: InstructionType.mul,
+            x: match.groups.x,
+            y: registerOrValue(match.groups.y),
+          };
+        case InstructionType.jnz:
+          return {
+            type: InstructionType.jnz,
+            x: registerOrValue(match.groups.x),
+            y: registerOrValue(match.groups.y),
+          };
+        default:
+          unreachable();
+      }
 
-const part1 = () => {
+      function registerOrValue(s: string): string | number {
+        const n = Number(s);
+        return Number.isNaN(n) ? s : n;
+      }
+    });
+
+export const part1 = (input: string) => {
+  const instructions = parseInstructions(input);
+
   function interpret(instructions: Instruction[]) {
     const registers = new Map<string, number>();
 
@@ -127,9 +128,8 @@ const part1 = () => {
 
   return interpret(instructions);
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (_input: string) => {
   let h = 0;
 
   for (let b = 106_700; b <= 123_700; b += 17) {
@@ -147,4 +147,5 @@ const part2 = () => {
 
   return h;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -2,27 +2,26 @@ import { memoize } from "@std/cache";
 import { aStar } from "@utilities/aStar.ts";
 import { countSetBits } from "@utilities/countSetBits.ts";
 import { dijkstras } from "@utilities/dijkstras.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { getAdjacentPoints } from "@utilities/grid/getAdjacentPoints.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-10
-`
-  : await getInput(2016, 13);
+const makeIsWall = (designersFavoriteNumber: number) =>
+  memoize((x: number, y: number) => {
+    const sum = x * x + 3 * x + 2 * x * y + y + y * y + designersFavoriteNumber;
+    return countSetBits(sum) % 2 === 1;
+  });
 
-const designersFavoriteNumber = Number(input.trim());
+interface Options {
+  goal?: Point;
+}
 
-const isWall = memoize((x: number, y: number) => {
-  const sum = x * x + 3 * x + 2 * x * y + y + y * y + designersFavoriteNumber;
-  return countSetBits(sum) % 2 === 1;
-});
-
-const part1 = () => {
-  const goal = DEBUG ? point(7, 4) : point(31, 39);
+export const part1 = (
+  input: string,
+  { goal = point(31, 39) }: Options = {},
+) => {
+  const isWall = makeIsWall(Number(input.trim()));
 
   const path = aStar(
     point(1, 1),
@@ -37,9 +36,9 @@ const part1 = () => {
 
   return path.length - 1;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const isWall = makeIsWall(Number(input.trim()));
   const steps = Symbol("steps");
   interface State {
     position: Point;
@@ -61,4 +60,5 @@ const part2 = () => {
 
   return distances.size;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

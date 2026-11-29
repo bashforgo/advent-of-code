@@ -1,18 +1,18 @@
-import { assertEquals } from "@std/assert";
 import { maxBy } from "@std/collections";
 import { DoublyLinkedList } from "@utilities/DoublyLinkedList.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { range } from "@utilities/range.ts";
-import { test } from "@utilities/test.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const input = await getInput(2018, 9);
-const [, numberOfPlayers, lastMarbleNumber] = (
-  input.match(/(\d+) players; last marble is worth (\d+) points/) ?? throw_()
-).map(Number);
+const parseGame = (input: string) => {
+  const [, numberOfPlayers, lastMarbleNumber] = (
+    input.match(/(\d+) players; last marble is worth (\d+) points/) ?? throw_()
+  ).map(Number);
+  return { numberOfPlayers, lastMarbleNumber };
+};
 
-const play = (numberOfPlayers: number, lastMarbleNumber: number) => {
+export const play = (numberOfPlayers: number, lastMarbleNumber: number) => {
   const scoreBoard = range(1, numberOfPlayers)
     .map(() => 0)
     .toArray();
@@ -61,50 +61,16 @@ const play = (numberOfPlayers: number, lastMarbleNumber: number) => {
   return scoreBoard;
 };
 
-test("play(9, 25)", () => {
-  const scoreBoard = play(9, 25);
-  const maxScore = maxBy(scoreBoard, identity);
-  assertEquals(maxScore, 32);
-});
-
-test("play(10, 1618)", () => {
-  const scoreBoard = play(10, 1618);
-  const maxScore = maxBy(scoreBoard, identity);
-  assertEquals(maxScore, 8317);
-});
-
-test("play(13, 7999)", () => {
-  const scoreBoard = play(13, 7999);
-  const maxScore = maxBy(scoreBoard, identity);
-  assertEquals(maxScore, 146373);
-});
-
-test("play(17, 1104)", () => {
-  const scoreBoard = play(17, 1104);
-  const maxScore = maxBy(scoreBoard, identity);
-  assertEquals(maxScore, 2764);
-});
-
-test("play(21, 6111)", () => {
-  const scoreBoard = play(21, 6111);
-  const maxScore = maxBy(scoreBoard, identity);
-  assertEquals(maxScore, 54718);
-});
-
-test("play(30, 5807)", () => {
-  const scoreBoard = play(30, 5807);
-  const maxScore = maxBy(scoreBoard, identity);
-  assertEquals(maxScore, 37305);
-});
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const { numberOfPlayers, lastMarbleNumber } = parseGame(input);
   const scoreBoard = play(numberOfPlayers, lastMarbleNumber);
   return maxBy(scoreBoard, identity);
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { numberOfPlayers, lastMarbleNumber } = parseGame(input);
   const scoreBoard = play(numberOfPlayers, lastMarbleNumber * 100);
   return maxBy(scoreBoard, identity);
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

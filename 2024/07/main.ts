@@ -1,37 +1,23 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { getNumberOfDigits } from "@utilities/getNumberOfDigits.ts";
+import { run } from "@utilities/solution.ts";
 import { splitNumber } from "@utilities/splitNumber.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-190: 10 19
-3267: 81 40 27
-83: 17 5
-156: 15 6
-7290: 6 8 6 15
-161011: 16 10 13
-192: 17 8 14
-21037: 9 7 18 13
-292: 11 6 16 20
-`
-  : await getInput(2024, 7);
-
-const lines = input.trim().split("\n");
-const equations = lines.map((line) => {
-  const [testValue, operandsString] = line.split(": ");
-  const operands = operandsString.split(" ").map(Number);
-  return { testValue: Number(testValue), operands };
-});
+const parseEquations = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) => {
+    const [testValue, operandsString] = line.split(": ");
+    const operands = operandsString.split(" ").map(Number);
+    return { testValue: Number(testValue), operands };
+  });
+};
 
 enum Operator {
   Add = "+",
   Multiply = "*",
   Concatenate = "||",
 }
-const operators = [Operator.Add, Operator.Multiply, Operator.Concatenate];
 
 const reverseOperator = (operator: Operator, left: number, right: number) => {
   switch (operator) {
@@ -50,7 +36,11 @@ const reverseOperator = (operator: Operator, left: number, right: number) => {
   }
 };
 
-const canMakeTestValue = (testValue: number, operands: number[]) => {
+const canMakeTestValue = (
+  testValue: number,
+  operands: number[],
+  operators: Operator[],
+) => {
   if (operands.length === 1) {
     return operands[0] === testValue;
   }
@@ -61,13 +51,28 @@ const canMakeTestValue = (testValue: number, operands: number[]) => {
     const result = reverseOperator(operator, testValue, operand);
 
     if (Number.isNaN(result)) continue;
-    if (canMakeTestValue(result, rest)) return true;
+    if (canMakeTestValue(result, rest, operators)) return true;
   }
 
   return false;
 };
 
-const validEquations = equations.filter(({ testValue, operands }) =>
-  canMakeTestValue(testValue, operands),
-);
-console.log(sumOf(validEquations, ({ testValue }) => testValue));
+const sumOfValidTestValues = (input: string, operators: Operator[]) => {
+  const equations = parseEquations(input);
+  const validEquations = equations.filter(({ testValue, operands }) =>
+    canMakeTestValue(testValue, operands, operators),
+  );
+  return sumOf(validEquations, ({ testValue }) => testValue);
+};
+
+export const part1 = (input: string) =>
+  sumOfValidTestValues(input, [Operator.Add, Operator.Multiply]);
+
+export const part2 = (input: string) =>
+  sumOfValidTestValues(input, [
+    Operator.Add,
+    Operator.Multiply,
+    Operator.Concatenate,
+  ]);
+
+await run(import.meta, { part1, part2 });

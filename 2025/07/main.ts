@@ -1,36 +1,14 @@
 import { memoize } from "@std/cache";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { Direction } from "@utilities/grid/Direction.ts";
 import { Point } from "@utilities/grid/Point.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
 import { gridEntries } from "@utilities/grid/gridEntries.ts";
 import { isInBounds } from "@utilities/grid/isInBounds.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-.......S.......
-...............
-.......^.......
-...............
-......^.^......
-...............
-.....^.^.^.....
-...............
-....^.^...^....
-...............
-...^.^...^.^...
-...............
-..^...^.....^..
-...............
-.^.^.^.^.^...^.
-...............
-`
-  : await getInput(2025, 7);
 
 enum Tile {
   Empty = ".",
@@ -38,15 +16,20 @@ enum Tile {
   Splitter = "^",
 }
 
-const grid = input
-  .trim()
-  .split("\n")
-  .map((line) => line.split("").map((tile) => toEnum(Tile, tile)));
+const parseGrid = (input: string) => {
+  const grid = input
+    .trim()
+    .split("\n")
+    .map((line) => line.split("").map((tile) => toEnum(Tile, tile)));
 
-const [start] =
-  gridEntries(grid).find(([, tile]) => tile === Tile.Start) ?? throw_();
+  const [start] =
+    gridEntries(grid).find(([, tile]) => tile === Tile.Start) ?? throw_();
 
-const part1 = () => {
+  return { grid, start };
+};
+
+export const part1 = (input: string) => {
+  const { grid, start } = parseGrid(input);
   const usedSplitters = new ObjectSet<Point>();
   const open = new ObjectSet<Point>();
   const closed = new ObjectSet<Point>();
@@ -85,9 +68,9 @@ const part1 = () => {
 
   return usedSplitters.size;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { grid, start } = parseGrid(input);
   type Path = Direction[];
   function* _pathsFrom(point: Point, prefix: Path = []): Generator<Path> {
     const tile = getPoint(grid, point) ?? throw_();
@@ -140,4 +123,5 @@ const part2 = () => {
 
   return numberOfPathsFrom(start);
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

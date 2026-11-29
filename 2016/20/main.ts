@@ -1,48 +1,48 @@
 import { ascend } from "@std/data-structures";
-import { getInput } from "@utilities/getInput.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-5-8
-0-2
-4-7
-`
-  : await getInput(2016, 20);
-
-const lines = input.trim().split("\n");
+import { run } from "@utilities/solution.ts";
 
 interface Range {
   start: number;
   end: number;
 }
 
-const ranges = lines
-  .map((line): Range => {
-    const [start, end] = line.split("-").map(Number);
-    return { start, end };
-  })
-  .toSorted((a, b) => ascend(a.start, b.start));
+const parseRanges = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines
+    .map((line): Range => {
+      const [start, end] = line.split("-").map(Number);
+      return { start, end };
+    })
+    .toSorted((a, b) => ascend(a.start, b.start));
+};
 
-const findBlockingRange = (ip: number): Range | undefined => {
+const findBlockingRange = (ranges: Range[], ip: number): Range | undefined => {
   return ranges.find(({ start, end }) => start <= ip && ip <= end);
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const ranges = parseRanges(input);
   let ip = 0;
   while (true) {
-    const blockingRange = findBlockingRange(ip);
+    const blockingRange = findBlockingRange(ranges, ip);
     if (blockingRange == null) return ip;
     ip = blockingRange.end + 1;
   }
 };
-console.log(part1());
 
-const part2 = () => {
+interface Options {
+  numberOfIps?: number;
+}
+
+export const part2 = (
+  input: string,
+  { numberOfIps = 2 ** 32 }: Options = {},
+) => {
+  const ranges = parseRanges(input);
   let numberOfAllowedIps = 0;
   let ip = 0;
-  while (ip < 2 ** 32) {
-    const blockingRange = findBlockingRange(ip);
+  while (ip < numberOfIps) {
+    const blockingRange = findBlockingRange(ranges, ip);
     if (blockingRange == null) {
       numberOfAllowedIps++;
       ip++;
@@ -52,4 +52,5 @@ const part2 = () => {
   }
   return numberOfAllowedIps;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

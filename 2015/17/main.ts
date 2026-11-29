@@ -1,19 +1,10 @@
 import { minOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-20
-15
-10
-5
-5
-`
-  : await getInput(2015, 17);
-
-const lines = input.trim().split("\n");
-const containers = lines.map(Number).sort((a, b) => b - a);
+const parseContainers = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map(Number).sort((a, b) => b - a);
+};
 
 function* compositions(x: number, ys: number[]): Generator<number[]> {
   const ysThatFit = ys.filter((y) => y <= x);
@@ -34,18 +25,22 @@ function* compositions(x: number, ys: number[]): Generator<number[]> {
   }
 }
 
-const part1 = () => {
-  const target = DEBUG ? 25 : 150;
+interface Options {
+  target?: number;
+}
+
+export const part1 = (input: string, { target = 150 }: Options = {}) => {
+  const containers = parseContainers(input);
   const combinations = Array.from(compositions(target, containers));
   return combinations.length;
 };
-console.log(part1());
 
-const part2 = () => {
-  const target = DEBUG ? 25 : 150;
+export const part2 = (input: string, { target = 150 }: Options = {}) => {
+  const containers = parseContainers(input);
   const combinations = Array.from(compositions(target, containers));
   const minimumNumberOfContainers = minOf(combinations, (c) => c.length);
   return combinations.filter((c) => c.length === minimumNumberOfContainers)
     .length;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

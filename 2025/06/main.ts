@@ -1,20 +1,10 @@
 import { sumOf, takeWhile } from "@std/collections";
 import { parse } from "@std/csv";
-import { getInput } from "@utilities/getInput.ts";
 import { transpose } from "@utilities/grid/transpose.ts";
 import { identity } from "@utilities/identity.ts";
 import { productOf } from "@utilities/productOf.ts";
+import { run } from "@utilities/solution.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-123 328  51 64 \n\
- 45 64  387 23 \n\
-  6 98  215 314\n\
-*   +   *   +  \n\
-`
-  : await getInput(2025, 6);
 
 enum Operation {
   Add = "+",
@@ -35,7 +25,7 @@ const computeProblem = ({ numbers, operation }: Problem): number => {
   }
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
   const table = parse(
     input
       .trim()
@@ -52,9 +42,8 @@ const part1 = () => {
 
   return sumOf(problems, (p) => computeProblem(p));
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
   const table = input
     .replace(/\n$/, "")
     .split("\n")
@@ -78,4 +67,5 @@ const part2 = () => {
 
   return sum;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -1,36 +1,30 @@
 import { BinaryHeap } from "@std/data-structures";
-import { getInput } from "@utilities/getInput.ts";
 import { mapMapValues } from "@utilities/mapMap.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-e => H
-e => O
-H => HO
-H => OH
-O => HH
+const parseInput = (input: string) => {
+  const [replacementsString, molecule] = input.trim().split("\n\n");
+  const replacementsEntries = replacementsString
+    .split("\n")
+    .map((line) => line.split(" => ") as [string, string]);
 
-HOHOHO
-`
-  : await getInput(2015, 19);
+  const replacements = mapMapValues(
+    Map.groupBy(replacementsEntries, ([from]) => from),
+    (tos) => tos.map(([, to]) => to),
+  );
+  const replacementsReverse = mapMapValues(
+    Map.groupBy(replacementsEntries, ([, to]) => to),
+    (froms) => froms.map(([from]) => from),
+  );
 
-const [replacementsString, molecule] = input.trim().split("\n\n");
-const replacementsEntries = replacementsString
-  .split("\n")
-  .map((line) => line.split(" => ") as [string, string]);
+  return { molecule, replacements, replacementsReverse };
+};
 
-const replacements = mapMapValues(
-  Map.groupBy(replacementsEntries, ([from]) => from),
-  (tos) => tos.map(([, to]) => to),
-);
-const replacementsReverse = mapMapValues(
-  Map.groupBy(replacementsEntries, ([, to]) => to),
-  (froms) => froms.map(([from]) => from),
-);
-
-const generatePossibleMolecules = (molecule: string) => {
+const generatePossibleMolecules = (
+  replacements: Map<string, string[]>,
+  molecule: string,
+) => {
   const possibleMolecules = new Set<string>();
   for (const [from, tos] of replacements) {
     const regex = new RegExp(from, "g");
@@ -46,13 +40,16 @@ const generatePossibleMolecules = (molecule: string) => {
   return possibleMolecules;
 };
 
-const part1 = () => {
-  const possibleMolecules = generatePossibleMolecules(molecule);
+export const part1 = (input: string) => {
+  const { molecule, replacements } = parseInput(input);
+  const possibleMolecules = generatePossibleMolecules(replacements, molecule);
   return possibleMolecules.size;
 };
-console.log(part1());
 
-const generatePossibleSourceMolecules = (targetMolecule: string) => {
+const generatePossibleSourceMolecules = (
+  replacementsReverse: Map<string, string[]>,
+  targetMolecule: string,
+) => {
   const possibleMolecules = new Set<string>();
   for (const [to, froms] of replacementsReverse) {
     const regex = new RegExp(to, "g");
@@ -75,7 +72,8 @@ const countTrickyElements = (molecule: string) => {
   return numberOfRns + numberOfArs + numberOfYs;
 };
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { molecule, replacementsReverse } = parseInput(input);
   const ELECTRON = "e";
 
   const open = new BinaryHeap<string>(
@@ -97,7 +95,10 @@ const part2 = () => {
       break;
     }
 
-    for (const next of generatePossibleSourceMolecules(current)) {
+    for (const next of generatePossibleSourceMolecules(
+      replacementsReverse,
+      current,
+    )) {
       if (closed.has(next)) {
         continue;
       }
@@ -119,4 +120,5 @@ const part2 = () => {
 
   return path.length - 1;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

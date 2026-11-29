@@ -1,35 +1,26 @@
 import { memoize } from "@std/cache";
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-r, wr, b, g, bwu, rb, gb, br
+const parseInput = (input: string) => {
+  const [towelPatternsString, desiredDesignsString] = input
+    .trim()
+    .split("\n\n");
+  const towelPatterns = towelPatternsString.split(", ");
+  const desiredDesigns = desiredDesignsString.split("\n");
+  return { towelPatterns, desiredDesigns };
+};
 
-brwrr
-bggr
-gbbr
-rrbgbr
-ubwu
-bwurrg
-brgr
-bbrgwb
-`
-  : await getInput(2024, 19);
+export const part1 = (input: string) => {
+  const { towelPatterns, desiredDesigns } = parseInput(input);
 
-const [towelPatternsString, desiredDesignsString] = input.trim().split("\n\n");
-const towelPatterns = towelPatternsString.split(", ");
-const desiredDesigns = desiredDesignsString.split("\n");
+  const possiblePatternsRegExp = new RegExp(`^(${towelPatterns.join("|")})+$`);
+  const possiblePatterns = desiredDesigns.filter((line) =>
+    possiblePatternsRegExp.test(line),
+  );
 
-const possiblePatternsRegExp = new RegExp(`^(${towelPatterns.join("|")})+$`);
-const possiblePatterns = desiredDesigns.filter((line) =>
-  possiblePatternsRegExp.test(line),
-);
-
-console.log(possiblePatterns.length);
-
-const towelPatternsSet = new Set(towelPatterns);
+  return possiblePatterns.length;
+};
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 function* allSplits(string: string): Generator<string[]> {
@@ -48,7 +39,10 @@ function* allSplits(string: string): Generator<string[]> {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
-function* towelPatternSplits(string: string): Generator<string[]> {
+function* towelPatternSplits(
+  towelPatternsSet: Set<string>,
+  string: string,
+): Generator<string[]> {
   if (string.length === 0) {
     yield [];
   } else {
@@ -58,28 +52,36 @@ function* towelPatternSplits(string: string): Generator<string[]> {
       if (!towelPatternsSet.has(prefix)) continue;
 
       const suffix = string.slice(i);
-      for (const suffixSplits of towelPatternSplits(suffix)) {
+      for (const suffixSplits of towelPatternSplits(towelPatternsSet, suffix)) {
         yield [prefix, ...suffixSplits];
       }
     }
   }
 }
 
-const countTowelPatternSplits = memoize((string: string): number => {
-  if (string.length === 0) return 0;
+export const part2 = (input: string) => {
+  const { towelPatterns, desiredDesigns } = parseInput(input);
 
-  let result = 0;
-  if (towelPatternsSet.has(string)) result++;
+  const towelPatternsSet = new Set(towelPatterns);
 
-  for (let i = 1; i < string.length; i++) {
-    const prefix = string.slice(0, i);
-    if (!towelPatternsSet.has(prefix)) continue;
+  const countTowelPatternSplits = memoize((string: string): number => {
+    if (string.length === 0) return 0;
 
-    const suffix = string.slice(i);
-    result += countTowelPatternSplits(suffix);
-  }
+    let result = 0;
+    if (towelPatternsSet.has(string)) result++;
 
-  return result;
-});
+    for (let i = 1; i < string.length; i++) {
+      const prefix = string.slice(0, i);
+      if (!towelPatternsSet.has(prefix)) continue;
 
-console.log(sumOf(desiredDesigns, (d) => countTowelPatternSplits(d)));
+      const suffix = string.slice(i);
+      result += countTowelPatternSplits(suffix);
+    }
+
+    return result;
+  });
+
+  return sumOf(desiredDesigns, (d) => countTowelPatternSplits(d));
+};
+
+await run(import.meta, { part1, part2 });

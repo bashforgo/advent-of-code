@@ -1,29 +1,22 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-""
-"abc"
-"aaa\\"aaa"
-"\\x27"
-`
-  : await getInput(2015, 8);
+const parseStrings = (input: string) => input.trim().split("\n");
 
-const strings = input.trim().split("\n");
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const strings = parseStrings(input);
   const codeSpace = sumOf(strings, (string) => string.length);
   const memorySpace = sumOf(strings, (string) => {
-    const parsed = JSON.parse(string.replaceAll(/\\x([\da-f]{2})/g, "\\u00$1")) as string;
+    const parsed = JSON.parse(
+      string.replaceAll(/\\x([\da-f]{2})/g, "\\u00$1"),
+    ) as string;
     return parsed.length;
   });
   return codeSpace - memorySpace;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const strings = parseStrings(input);
   const codeSpace = sumOf(strings, (string) => string.length);
   const encodedSpace = sumOf(
     strings,
@@ -31,4 +24,5 @@ const part2 = () => {
   );
   return encodedSpace - codeSpace;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

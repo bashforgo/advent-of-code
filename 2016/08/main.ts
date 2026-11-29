@@ -1,6 +1,5 @@
 import { unreachable } from "@std/assert";
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { getColumn } from "@utilities/grid/getColumn.ts";
 import { getRow } from "@utilities/grid/getRow.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
@@ -9,21 +8,8 @@ import { setColumn } from "@utilities/grid/setColumn.ts";
 import { setPoint } from "@utilities/grid/setPoint.ts";
 import { setRow } from "@utilities/grid/setRow.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-rect 3x2
-rotate column x=1 by 1
-rotate row y=0 by 4
-rotate column x=1 by 1
-`
-  : await getInput(2016, 8);
-
-const [width, height] = DEBUG ? [7, 3] : [50, 6];
-
-const lines = input.trim().split("\n");
 
 enum InstructionType {
   Rect = "rect",
@@ -36,31 +22,34 @@ type Instruction =
   | { type: InstructionType.RotateRow; row: number; amount: number }
   | { type: InstructionType.RotateColumn; column: number; amount: number };
 
-const instructions = lines.map((line): Instruction => {
-  const [, rawType, ...rest] =
-    line.match(/(rect) (\d+)x(\d+)/) ??
-    line.match(/(rotate row) y=(\d+) by (\d+)/) ??
-    line.match(/(rotate column) x=(\d+) by (\d+)/) ??
-    unreachable();
-  const type = toEnum(InstructionType, rawType);
-
-  switch (type) {
-    case InstructionType.Rect: {
-      const [width, height] = rest.map(Number);
-      return { type, width, height };
-    }
-    case InstructionType.RotateRow: {
-      const [row, amount] = rest.map(Number);
-      return { type, row, amount };
-    }
-    case InstructionType.RotateColumn: {
-      const [column, amount] = rest.map(Number);
-      return { type, column, amount };
-    }
-    default:
+const parseInstructions = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line): Instruction => {
+    const [, rawType, ...rest] =
+      line.match(/(rect) (\d+)x(\d+)/) ??
+      line.match(/(rotate row) y=(\d+) by (\d+)/) ??
+      line.match(/(rotate column) x=(\d+) by (\d+)/) ??
       unreachable();
-  }
-});
+    const type = toEnum(InstructionType, rawType);
+
+    switch (type) {
+      case InstructionType.Rect: {
+        const [width, height] = rest.map(Number);
+        return { type, width, height };
+      }
+      case InstructionType.RotateRow: {
+        const [row, amount] = rest.map(Number);
+        return { type, row, amount };
+      }
+      case InstructionType.RotateColumn: {
+        const [column, amount] = rest.map(Number);
+        return { type, column, amount };
+      }
+      default:
+        unreachable();
+    }
+  });
+};
 
 type Screen = Grid<boolean>;
 
@@ -100,7 +89,16 @@ const applyInstruction = (screen: Screen, instruction: Instruction) => {
   }
 };
 
-const part1 = () => {
+interface Options {
+  width?: number;
+  height?: number;
+}
+
+export const part1 = (
+  input: string,
+  { width = 50, height = 6 }: Options = {},
+) => {
+  const instructions = parseInstructions(input);
   const screen: Screen = range(1, height)
     .map(() =>
       range(1, width)
@@ -115,9 +113,12 @@ const part1 = () => {
 
   return sumOf(screen.flat(), (pixel) => (pixel ? 1 : 0));
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (
+  input: string,
+  { width = 50, height = 6 }: Options = {},
+) => {
+  const instructions = parseInstructions(input);
   const screen: Screen = range(1, height)
     .map(() =>
       range(1, width)
@@ -134,4 +135,5 @@ const part2 = () => {
     .map((row) => row.map((pixel) => (pixel ? "#" : ".")).join(""))
     .join("\n");
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

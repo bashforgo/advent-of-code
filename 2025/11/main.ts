@@ -1,51 +1,22 @@
 import { dijkstras, getNumberOfPaths, getPath } from "@utilities/dijkstras.ts";
-import { getInput } from "@utilities/getInput.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? [
-      `\
-aaa: you hhh
-you: bbb ccc
-bbb: ddd eee
-ccc: ddd eee fff
-ddd: ggg
-eee: out
-fff: out
-ggg: out
-hhh: ccc fff iii
-iii: out
-`,
-      `\
-svr: aaa bbb
-aaa: fft
-fft: ccc
-bbb: tty
-tty: ccc
-ccc: ddd eee
-ddd: hub
-hub: fff
-eee: dac
-dac: fff
-fff: ggg hhh
-ggg: out
-hhh: out`,
-    ][1]
-  : await getInput(2025, 11);
+import { run } from "@utilities/solution.ts";
 
 const OUT = "out";
 
-const lines = input.trim().split("\n");
+const parseGraph = (input: string) => {
+  const lines = input.trim().split("\n");
 
-const graph = new Map(
-  lines.map((line) => {
-    const [from, connectionsString] = line.split(": ");
-    const connections = connectionsString.split(" ");
-    return [from, new Set(connections)];
-  }),
-);
+  return new Map(
+    lines.map((line) => {
+      const [from, connectionsString] = line.split(": ");
+      const connections = connectionsString.split(" ");
+      return [from, new Set(connections)];
+    }),
+  );
+};
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const graph = parseGraph(input);
   const YOU = "you";
 
   const result = dijkstras(
@@ -55,9 +26,9 @@ const part1 = () => {
   );
   return getNumberOfPaths(OUT, result.previous);
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const graph = parseGraph(input);
   const SVR = "svr";
   const DAC = "dac";
   const FFT = "fft";
@@ -88,4 +59,5 @@ const part2 = () => {
         getNumberOfPaths(FFT, fromDac.previous) *
         getNumberOfPaths(OUT, fromFft.previous);
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

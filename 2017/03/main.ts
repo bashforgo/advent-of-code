@@ -1,5 +1,4 @@
 import { minBy, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import {
   Direction,
   getNextDirectionCounterClockwise,
@@ -8,16 +7,8 @@ import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { get8DirectionalAdjacentPoints } from "@utilities/grid/getAdjacentPoints.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-1024
-`
-  : await getInput(2017, 3);
-
-const square = Number(input.trim());
 
 const calculateHighValue = (ring: number) => (2 * ring + 1) ** 2;
 
@@ -30,7 +21,8 @@ const getRing = (square: number) => {
   }
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const square = Number(input.trim());
   const ring = getRing(square);
   const highValue = calculateHighValue(ring);
   const lowValue = calculateHighValue(ring - 1) + 1;
@@ -47,9 +39,9 @@ const part1 = () => {
   const distanceToClosestMidpoint = Math.abs(closestMidpoint - square);
   return ring + distanceToClosestMidpoint;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const square = Number(input.trim());
   const start = point(0, 0);
   const grid = ObjectMap.from([[start, 1]]);
   let direction = Direction.North;
@@ -76,4 +68,5 @@ const part2 = () => {
     }
   }
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

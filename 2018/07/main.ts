@@ -1,47 +1,40 @@
 import { unreachable } from "@std/assert";
 import { maxOf } from "@std/collections";
 import { ascend, BinaryHeap } from "@std/data-structures";
-import { getInput } from "@utilities/getInput.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-Step C must be finished before step A can begin.
-Step C must be finished before step F can begin.
-Step A must be finished before step B can begin.
-Step A must be finished before step D can begin.
-Step B must be finished before step E can begin.
-Step D must be finished before step E can begin.
-Step F must be finished before step E can begin.
-`
-  : await getInput(2018, 7);
+const parseDependencies = (input: string) => {
+  const dependencies = input
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [, dependency, step] =
+        line.match(/Step (\w) must be finished before step (\w) can begin./) ??
+        unreachable();
+      return { dependency, step };
+    });
 
-const dependencies = input
-  .trim()
-  .split("\n")
-  .map((line) => {
-    const [, dependency, step] =
-      line.match(/Step (\w) must be finished before step (\w) can begin./) ??
-      unreachable();
-    return { dependency, step };
-  });
+  // incoming edges by node
+  const initialGraph = ObjectMap.groupBy(dependencies, ({ step }) => step).map(
+    (dependencies) =>
+      new Set(
+        dependencies.map(({ dependency }) => dependency),
+      ) as ReadonlySet<string>,
+  );
 
-// incoming edges by node
-const initialGraph = ObjectMap.groupBy(dependencies, ({ step }) => step).map(
-  (dependencies) =>
-    new Set(
-      dependencies.map(({ dependency }) => dependency),
-    ) as ReadonlySet<string>,
-);
+  const steps = new Set(
+    dependencies.flatMap(({ dependency, step }) => [dependency, step]),
+  );
 
-const steps = new Set(
-  dependencies.flatMap(({ dependency, step }) => [dependency, step]),
-);
+  return { initialGraph, steps };
+};
 
-const kahnsAlgorithm = () => {
+type Dependencies = ReturnType<typeof parseDependencies>;
+
+const kahnsAlgorithm = ({ initialGraph, steps }: Dependencies) => {
   const graph = initialGraph.map((edges) => new Set(edges));
   const initialS = steps.difference(new Set(graph.keys()));
 
@@ -67,12 +60,11 @@ const kahnsAlgorithm = () => {
   return L;
 };
 
-const part1 = () => {
-  return kahnsAlgorithm().join("");
+export const part1 = (input: string) => {
+  return kahnsAlgorithm(parseDependencies(input)).join("");
 };
-console.log(part1());
 
-function* modifiedKahnsAlgorithm() {
+function* modifiedKahnsAlgorithm({ initialGraph, steps }: Dependencies) {
   const graph = initialGraph.map((edges) => new Set(edges));
   const initialS = steps.difference(new Set(graph.keys()));
 
@@ -102,14 +94,20 @@ function* modifiedKahnsAlgorithm() {
   }
 }
 
-const getTimeRequiredToCompleteStep = (step: string) => {
-  const baseTime = DEBUG ? 0 : 60;
+const getTimeRequiredToCompleteStep = (step: string, baseTime: number) => {
   const charCodeOfA = "A".charCodeAt(0);
   return baseTime + step.charCodeAt(0) - charCodeOfA + 1;
 };
 
-const part2 = () => {
-  const numberOfWorkers = DEBUG ? 2 : 5;
+interface Options {
+  numberOfWorkers?: number;
+  baseTime?: number;
+}
+
+export const part2 = (
+  input: string,
+  { numberOfWorkers = 5, baseTime = 60 }: Options = {},
+) => {
   type Worker =
     | { busyUntil?: never; whenDone?: never }
     | { busyUntil: number; whenDone: () => void };
@@ -117,7 +115,7 @@ const part2 = () => {
   const workers = range(1, numberOfWorkers)
     .map((): Worker => ({}))
     .toArray();
-  const steps = modifiedKahnsAlgorithm();
+  const steps = modifiedKahnsAlgorithm(parseDependencies(input));
 
   for (const time of range(0, Infinity)) {
     for (const worker of workers) {
@@ -131,7 +129,7 @@ const part2 = () => {
       if (step.value == null) continue;
       const [n, completeTask] = step.value;
       Object.assign(worker, {
-        busyUntil: time + getTimeRequiredToCompleteStep(n),
+        busyUntil: time + getTimeRequiredToCompleteStep(n, baseTime),
         whenDone: () => {
           completeTask();
           delete worker.busyUntil;
@@ -141,4 +139,5 @@ const part2 = () => {
     }
   }
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

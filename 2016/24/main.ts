@@ -1,7 +1,6 @@
 import { memoize } from "@std/cache";
 import { minOf, slidingWindows, sumOf } from "@std/collections";
 import { aStar } from "@utilities/aStar.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { findPosition } from "@utilities/grid/findPosition.ts";
 import { getAdjacentPoints } from "@utilities/grid/getAdjacentPoints.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
@@ -12,65 +11,64 @@ import { isSamePoint } from "@utilities/grid/isSamePoint.ts";
 import { mapGrid } from "@utilities/grid/mapGrid.ts";
 import { Point } from "@utilities/grid/Point.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-###########
-#0.1.....2#
-#.#######.#
-#4.......3#
-###########
-`
-  : await getInput(2016, 24);
-
-const lines = input.trim().split("\n");
-
-const rawGrid: Grid<string> = lines.map((line) => line.split(""));
 
 enum Tile {
   Wall = "#",
   Passage = " ",
 }
 
-const grid: Grid<Tile> = mapGrid(rawGrid, (char) =>
-  char === "#" ? Tile.Wall : Tile.Passage,
-);
+const parseInput = (input: string) => {
+  const lines = input.trim().split("\n");
 
-const startPosition = findPosition(rawGrid, (char) => char === "0") ?? throw_();
-const exposedWirePositions = ObjectSet.from(
-  gridEntries(rawGrid)
-    .filter(([, char]) => /[1-9]/.test(char))
-    .map(([point]) => point),
-);
+  const rawGrid: Grid<string> = lines.map((line) => line.split(""));
 
-const getShortestPath = memoize(
-  (a: Point, b: Point) => {
-    const path = aStar(
-      a,
-      function* (position) {
-        for (const adjacent of getAdjacentPoints(position)) {
-          const tile = getPoint(grid, adjacent);
-          if (tile === Tile.Wall) continue;
+  const grid: Grid<Tile> = mapGrid(rawGrid, (char) =>
+    char === "#" ? Tile.Wall : Tile.Passage,
+  );
 
-          yield adjacent;
-        }
-      },
-      () => 1,
-      (position) => isSamePoint(position, b),
-      (position) => getManhattanDistance(position, b),
-    );
+  const startPosition =
+    findPosition(rawGrid, (char) => char === "0") ?? throw_();
+  const exposedWirePositions = ObjectSet.from(
+    gridEntries(rawGrid)
+      .filter(([, char]) => /[1-9]/.test(char))
+      .map(([point]) => point),
+  );
 
-    return path.length - 1;
-  },
-  {
-    getKey: (a, b) =>
-      `${String(a.x)},${String(a.y)},${String(b.x)},${String(b.y)}`,
-  },
-);
+  return { grid, startPosition, exposedWirePositions };
+};
 
-const part1 = () => {
+const createGetShortestPath = (grid: Grid<Tile>) =>
+  memoize(
+    (a: Point, b: Point) => {
+      const path = aStar(
+        a,
+        function* (position) {
+          for (const adjacent of getAdjacentPoints(position)) {
+            const tile = getPoint(grid, adjacent);
+            if (tile === Tile.Wall) continue;
+
+            yield adjacent;
+          }
+        },
+        () => 1,
+        (position) => isSamePoint(position, b),
+        (position) => getManhattanDistance(position, b),
+      );
+
+      return path.length - 1;
+    },
+    {
+      getKey: (a, b) =>
+        `${String(a.x)},${String(a.y)},${String(b.x)},${String(b.y)}`,
+    },
+  );
+
+export const part1 = (input: string) => {
+  const { grid, startPosition, exposedWirePositions } = parseInput(input);
+  const getShortestPath = createGetShortestPath(grid);
+
   interface State {
     position: Point;
     unvisitedExposedWirePositions: ObjectSet<Point>;
@@ -104,9 +102,11 @@ const part1 = () => {
     getShortestPath(a.position, b.position),
   );
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { grid, startPosition, exposedWirePositions } = parseInput(input);
+  const getShortestPath = createGetShortestPath(grid);
+
   interface State {
     position: Point;
     unvisitedExposedWirePositions: ObjectSet<Point>;
@@ -148,4 +148,5 @@ const part2 = () => {
     getShortestPath(a.position, b.position),
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

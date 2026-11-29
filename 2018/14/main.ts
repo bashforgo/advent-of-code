@@ -1,11 +1,8 @@
-import { assertEquals, unreachable } from "@std/assert";
+import { unreachable } from "@std/assert";
 import { zip } from "@std/collections";
 import { DoublyLinkedList } from "@utilities/DoublyLinkedList.ts";
-import { getInput } from "@utilities/getInput.ts";
-import { test } from "@utilities/test.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const input = await getInput(2018, 14);
 
 function* produceRecipes() {
   const list = new DoublyLinkedList<number>();
@@ -32,7 +29,7 @@ function* produceRecipes() {
   }
 }
 
-const scoresOf10RecipesAfterN = (n: number) => {
+export const scoresOf10RecipesAfterN = (n: number) => {
   const list = produceRecipes().find((list) => list.size >= n + 10) ?? throw_();
   const walkBackBy = list.size - n - 1;
   const [firstScoringNode] = list.nodesReverse().drop(walkBackBy).take(1);
@@ -43,31 +40,12 @@ const scoresOf10RecipesAfterN = (n: number) => {
     .toArray();
 };
 
-{
-  test("scoresOf10RecipesAfterN(9)", () => {
-    assertEquals(scoresOf10RecipesAfterN(9), [5, 1, 5, 8, 9, 1, 6, 7, 7, 9]);
-  });
-
-  test("scoresOf10RecipesAfterN(5)", () => {
-    assertEquals(scoresOf10RecipesAfterN(5), [0, 1, 2, 4, 5, 1, 5, 8, 9, 1]);
-  });
-
-  test("scoresOf10RecipesAfterN(18)", () => {
-    assertEquals(scoresOf10RecipesAfterN(18), [9, 2, 5, 1, 0, 7, 1, 0, 8, 5]);
-  });
-
-  test("scoresOf10RecipesAfterN(2018)", () => {
-    assertEquals(scoresOf10RecipesAfterN(2018), [5, 9, 4, 1, 4, 2, 9, 8, 8, 2]);
-  });
-}
-
-const part1 = () => {
+export const part1 = (input: string) => {
   const numberOfRecipes = Number(input.trim());
   return scoresOf10RecipesAfterN(numberOfRecipes).join("");
 };
-console.log(part1());
 
-const findIndexOfPattern = (pattern: string) => {
+export const findIndexOfPattern = (pattern: string) => {
   const reversePattern = pattern.split("").reverse().map(Number);
 
   for (const list of produceRecipes()) {
@@ -103,34 +81,8 @@ const findIndexOfPattern = (pattern: string) => {
   unreachable();
 };
 
-{
-  test('findIndexOfPattern("51589")', () => {
-    const result = findIndexOfPattern("51589");
-    assertEquals(result.index, 9);
-  });
-
-  test('findIndexOfPattern("01245")', () => {
-    const result = findIndexOfPattern("01245");
-    assertEquals(result.index, 5);
-  });
-
-  test('findIndexOfPattern("92510")', () => {
-    const result = findIndexOfPattern("92510");
-    assertEquals(result.index, 18);
-  });
-
-  test('findIndexOfPattern("59414")', () => {
-    const result = findIndexOfPattern("59414");
-    assertEquals(result.index, 2018);
-  });
-
-  test('findIndexOfPattern("891")', () => {
-    const result = findIndexOfPattern("891");
-    assertEquals(result.index, 12);
-  });
-}
-
-const part2 = () => {
+export const part2 = (input: string) => {
   return findIndexOfPattern(input.trim()).index;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -1,21 +1,8 @@
 import { sumOf } from "@std/collections";
 import { countBy } from "@utilities/countBy.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-qzmt-zixmtkozy-ivhz-343[zimth]
-aaaaa-bbb-z-y-x-123[abxyz]
-a-b-c-d-e-f-g-h-987[abcde]
-not-a-real-room-404[oarel]
-totally-real-room-200[decoy]
-`
-  : await getInput(2016, 4);
-
-const lines = input.trim().split("\n");
 
 interface Room {
   name: string;
@@ -23,11 +10,14 @@ interface Room {
   checksum: string;
 }
 
-const rooms = lines.map((line): Room => {
-  const [, name, sectorId, checksum] =
-    line.match(/([a-z-]+)-(\d+)\[([a-z]+)\]/) ?? throw_();
-  return { name, sectorId: Number(sectorId), checksum };
-});
+const parseRooms = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line): Room => {
+    const [, name, sectorId, checksum] =
+      line.match(/([a-z-]+)-(\d+)\[([a-z]+)\]/) ?? throw_();
+    return { name, sectorId: Number(sectorId), checksum };
+  });
+};
 
 const computeChecksum = (name: string) => {
   const letters = name.replace(/-/g, "");
@@ -46,13 +36,13 @@ const computeChecksum = (name: string) => {
     .join("");
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const rooms = parseRooms(input);
   return sumOf(
     rooms.filter(({ name, checksum }) => checksum === computeChecksum(name)),
     ({ sectorId }) => sectorId,
   );
 };
-console.log(part1());
 
 const shiftLetter = (letter: string, shift: number) => {
   const CHAR_CODE_A = "a".charCodeAt(0);
@@ -63,7 +53,7 @@ const shiftLetter = (letter: string, shift: number) => {
   return String.fromCharCode(CHAR_CODE_A + shiftedIndex);
 };
 
-const decrypt = (name: string, sectorId: number) => {
+export const decrypt = (name: string, sectorId: number) => {
   return name
     .split("-")
     .map((word) =>
@@ -75,10 +65,12 @@ const decrypt = (name: string, sectorId: number) => {
     .join(" ");
 };
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const rooms = parseRooms(input);
   return (rooms
     .filter(({ name, checksum }) => checksum === computeChecksum(name))
     .map(({ name, sectorId }) => [decrypt(name, sectorId), sectorId] as const)
     .find(([decrypted]) => decrypted.includes("north")) ?? throw_())[1];
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

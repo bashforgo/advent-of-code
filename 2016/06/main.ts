@@ -1,35 +1,15 @@
 import { countBy } from "@utilities/countBy.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { transpose } from "@utilities/grid/transpose.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-eedadn
-drvtee
-eandsr
-raavrd
-atevrs
-tsrnev
-sdttsa
-rasrtv
-nssdts
-ntnada
-svetve
-tesnvt
-vntsnd
-vrdear
-dvrsen
-enarar
-`
-  : await getInput(2016, 6);
+const parseCharacterArrays = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) => line.split(""));
+};
 
-const lines = input.trim().split("\n");
-const characterArrays = lines.map((line) => line.split(""));
-
-const part1 = () => {
-  const positions = transpose(characterArrays);
+export const part1 = (input: string) => {
+  const positions = transpose(parseCharacterArrays(input));
   const positionCharacterFrequencies = positions.map((position) =>
     countBy(position, identity),
   );
@@ -43,10 +23,9 @@ const part1 = () => {
     })
     .join("");
 };
-console.log(part1());
 
-const part2 = () => {
-  const positions = transpose(characterArrays);
+export const part2 = (input: string) => {
+  const positions = transpose(parseCharacterArrays(input));
   const positionCharacterFrequencies = positions.map((position) =>
     countBy(position, identity),
   );
@@ -60,4 +39,5 @@ const part2 = () => {
     })
     .join("");
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

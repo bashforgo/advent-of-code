@@ -1,15 +1,6 @@
 import { minOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-dabAcCaCBAcCcaDA
-`
-  : await getInput(2018, 5);
-
-const initialPolymer = input.trim();
+import { run } from "@utilities/solution.ts";
 
 const A_CHAR_CODE = "a".charCodeAt(0);
 const Z_CHAR_CODE = "z".charCodeAt(0);
@@ -34,12 +25,13 @@ const react = (inputPolymer: string) => {
     polymer = newPolymer;
   }
 };
-const part1 = () => {
+export const part1 = (input: string) => {
+  const initialPolymer = input.trim();
   return react(initialPolymer).length;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const initialPolymer = input.trim();
   const units = range(A_CHAR_CODE, Z_CHAR_CODE)
     .map((charCode) => String.fromCharCode(charCode))
     .toArray();
@@ -49,4 +41,5 @@ const part2 = () => {
   });
   return minOf(reactionResultsByRemovingUnit, (polymer) => polymer.length);
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

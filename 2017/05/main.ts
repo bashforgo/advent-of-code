@@ -1,21 +1,12 @@
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-0
-3
-0
-1
--3
-`
-  : await getInput(2017, 5);
+const parseInstructions = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map(Number);
+};
 
-const lines = input.trim().split("\n");
-const initialInstructions = lines.map(Number);
-
-const part1 = () => {
-  const instructions = [...initialInstructions];
+export const part1 = (input: string) => {
+  const instructions = parseInstructions(input);
   let steps = 0;
   let pointer = 0;
 
@@ -30,10 +21,9 @@ const part1 = () => {
 
   return steps;
 };
-console.log(part1());
 
-const part2 = () => {
-  const instructions = [...initialInstructions];
+export const part2 = (input: string) => {
+  const instructions = parseInstructions(input);
   let steps = 0;
   let pointer = 0;
 
@@ -48,4 +38,5 @@ const part2 = () => {
 
   return steps;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -1,28 +1,27 @@
 import { minBy, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const input = await getInput(2015, 2);
-const boxes = input
-  .trim()
-  .split("\n")
-  .map((line) => {
-    const [length, width, height] = line.split("x").map(Number);
-    return { length, width, height };
-  });
+const parseBoxes = (input: string) =>
+  input
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [length, width, height] = line.split("x").map(Number);
+      return { length, width, height };
+    });
 
-const part1 = () => {
-  return sumOf(boxes, ({ length, width, height }) => {
+export const part1 = (input: string) => {
+  return sumOf(parseBoxes(input), ({ length, width, height }) => {
     const sides = [length * width, width * height, height * length];
     const smallestSide = minBy(sides, identity) ?? throw_();
     return sumOf(sides, (x) => 2 * x) + smallestSide;
   });
 };
-console.log(part1());
 
-const part2 = () => {
-  return sumOf(boxes, ({ length, width, height }) => {
+export const part2 = (input: string) => {
+  return sumOf(parseBoxes(input), ({ length, width, height }) => {
     const [shortestPerimeter] = [
       2 * (length + width),
       2 * (width + height),
@@ -32,4 +31,5 @@ const part2 = () => {
     return shortestPerimeter + volume;
   });
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

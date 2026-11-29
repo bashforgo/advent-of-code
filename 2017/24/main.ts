@@ -1,48 +1,39 @@
 import { maxOf, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-0/2
-2/2
-2/3
-3/4
-3/5
-0/1
-10/1
-9/10
-`
-  : await getInput(2017, 24);
+import { run } from "@utilities/solution.ts";
 
 interface Component {
   a: number;
   b: number;
 }
 
-const components = input
-  .trim()
-  .split("\n")
-  .map((line) => {
-    const [a, b] = line.split("/").map(Number);
-    return { a, b };
-  });
+const parseComponents = (input: string): Component[] =>
+  input
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [a, b] = line.split("/").map(Number);
+      return { a, b };
+    });
 
-const componentsByPort = new Map<number, Component[]>();
-for (const component of components) {
-  const aGroup = componentsByPort.get(component.a) ?? [];
-  aGroup.push(component);
-  componentsByPort.set(component.a, aGroup);
+const groupComponentsByPort = (components: Component[]) => {
+  const componentsByPort = new Map<number, Component[]>();
+  for (const component of components) {
+    const aGroup = componentsByPort.get(component.a) ?? [];
+    aGroup.push(component);
+    componentsByPort.set(component.a, aGroup);
 
-  const bGroup = componentsByPort.get(component.b) ?? [];
-  bGroup.push(component);
-  componentsByPort.set(component.b, bGroup);
-}
+    const bGroup = componentsByPort.get(component.b) ?? [];
+    bGroup.push(component);
+    componentsByPort.set(component.b, bGroup);
+  }
+  return componentsByPort;
+};
 
 function* bridges(
-  currentPort: number = 0,
-  availableComponents = ObjectSet.from(components),
+  componentsByPort: Map<number, Component[]>,
+  currentPort: number,
+  availableComponents: ObjectSet<Component>,
 ): Generator<Component[]> {
   const availableComponentsForPort =
     componentsByPort
@@ -53,7 +44,11 @@ function* bridges(
     const nextAvailableComponents = availableComponents.without(component);
 
     let hasMore = false;
-    for (const bridge of bridges(nextPort, nextAvailableComponents)) {
+    for (const bridge of bridges(
+      componentsByPort,
+      nextPort,
+      nextAvailableComponents,
+    )) {
       hasMore = true;
       yield [component, ...bridge];
     }
@@ -61,18 +56,25 @@ function* bridges(
     if (!hasMore) yield [component];
   }
 }
-const bridgesArray = [...bridges()];
 
-const part1 = () => {
+const getBridges = (input: string) => {
+  const components = parseComponents(input);
+  const componentsByPort = groupComponentsByPort(components);
+  return [...bridges(componentsByPort, 0, ObjectSet.from(components))];
+};
+
+export const part1 = (input: string) => {
+  const bridgesArray = getBridges(input);
   return maxOf(bridgesArray, (bridge) => sumOf(bridge, ({ a, b }) => a + b));
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const bridgesArray = getBridges(input);
   const maxLength = maxOf(bridgesArray, (bridge) => bridge.length);
   return maxOf(
     bridgesArray.filter((bridge) => bridge.length === maxLength),
     (bridge) => sumOf(bridge, ({ a, b }) => a + b),
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

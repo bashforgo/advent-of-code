@@ -1,32 +1,9 @@
 import { unreachable } from "@std/assert";
 import { maxBy, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-[1518-11-01 00:00] Guard #10 begins shift
-[1518-11-01 00:05] falls asleep
-[1518-11-01 00:25] wakes up
-[1518-11-01 00:30] falls asleep
-[1518-11-01 00:55] wakes up
-[1518-11-01 23:58] Guard #99 begins shift
-[1518-11-02 00:40] falls asleep
-[1518-11-02 00:50] wakes up
-[1518-11-03 00:05] Guard #10 begins shift
-[1518-11-03 00:24] falls asleep
-[1518-11-03 00:29] wakes up
-[1518-11-04 00:02] Guard #99 begins shift
-[1518-11-04 00:36] falls asleep
-[1518-11-04 00:46] wakes up
-[1518-11-05 00:03] Guard #99 begins shift
-[1518-11-05 00:45] falls asleep
-[1518-11-05 00:55] wakes up
-`
-  : await getInput(2018, 4);
 
 const MIDNIGHT_HOUR = {
   START: Temporal.PlainTime.from("00:00:00"),
@@ -67,89 +44,96 @@ interface WakeUpRecord extends BaseRecord {
 
 type Record = BeginShiftRecord | FallAsleepRecord | WakeUpRecord;
 
-const records = input
-  .trim()
-  .split("\n")
-  .map((line): Record => {
-    const match =
-      line.match(
-        /^\[(?<timestamp>.+?)\] Guard #(?<guardId>\d+) (?<type>begins shift)/,
-      ) ??
-      line.match(/^\[(?<timestamp>.+?)\] (?<type>falls asleep|wakes up)/) ??
-      unreachable();
-    const timestamp = Temporal.PlainDateTime.from(
-      (match.groups ?? throw_()).timestamp,
-    );
-    switch ((match.groups ?? throw_()).type) {
-      case "begins shift":
-        return {
-          type: RecordType.BeginShift,
-          timestamp,
-          guardId: Number((match.groups ?? throw_()).guardId),
-        };
-      case "falls asleep":
-        return {
-          type: RecordType.FallAsleep,
-          timestamp,
-        };
-      case "wakes up":
-        return {
-          type: RecordType.WakeUp,
-          timestamp,
-        };
-      default:
-        return unreachable();
-    }
-  })
-  .sort((a, b) => Temporal.PlainDateTime.compare(a.timestamp, b.timestamp));
+const parseSleepingHistogramByGuardId = (input: string) => {
+  const records = input
+    .trim()
+    .split("\n")
+    .map((line): Record => {
+      const match =
+        line.match(
+          /^\[(?<timestamp>.+?)\] Guard #(?<guardId>\d+) (?<type>begins shift)/,
+        ) ??
+        line.match(/^\[(?<timestamp>.+?)\] (?<type>falls asleep|wakes up)/) ??
+        unreachable();
+      const timestamp = Temporal.PlainDateTime.from(
+        (match.groups ?? throw_()).timestamp,
+      );
+      switch ((match.groups ?? throw_()).type) {
+        case "begins shift":
+          return {
+            type: RecordType.BeginShift,
+            timestamp,
+            guardId: Number((match.groups ?? throw_()).guardId),
+          };
+        case "falls asleep":
+          return {
+            type: RecordType.FallAsleep,
+            timestamp,
+          };
+        case "wakes up":
+          return {
+            type: RecordType.WakeUp,
+            timestamp,
+          };
+        default:
+          return unreachable();
+      }
+    })
+    .sort((a, b) => Temporal.PlainDateTime.compare(a.timestamp, b.timestamp));
 
-const recordsByDate = ObjectMap.groupBy(records, (r) =>
-  r.timestamp.toPlainDate(),
-);
-
-const beginShiftRecords = records.filter(
-  (r) => r.type === RecordType.BeginShift,
-);
-
-const guardIdByDate = ObjectMap.from(
-  recordsByDate.keys().flatMap((date) => {
-    const shiftEndDateTime = date.toPlainDateTime(MIDNIGHT_HOUR.END);
-    const record = beginShiftRecords.findLast(
-      (r) => Temporal.PlainDateTime.compare(r.timestamp, shiftEndDateTime) <= 0,
-    );
-    return record == null ? [] : [[date, record.guardId]];
-  }),
-);
-
-function* minutelyRecords(date: Temporal.PlainDate) {
-  const records = recordsByDate.get(date) ?? throw_();
-
-  for (const minute of MIDNIGHT_HOUR_MINUTES()) {
-    const record = records.findLast(
-      (r) => Temporal.PlainTime.compare(r.timestamp.toPlainTime(), minute) <= 0,
-    );
-    const isAsleep = record?.type === RecordType.FallAsleep;
-    yield { minute, isAsleep };
-  }
-}
-
-const allMinutelyRecords = ObjectMap.from(
-  guardIdByDate.keys().map((date) => [date, [...minutelyRecords(date)]]),
-);
-
-const minutelyRecordsByGuardId = ObjectMap.groupBy(
-  allMinutelyRecords.entries(),
-  ([date]) => guardIdByDate.get(date) ?? throw_(),
-);
-
-const sleepingHistogramByGuardId = minutelyRecordsByGuardId.map((records) => {
-  return ObjectMap.countBy(
-    records.flatMap(([, records]) => records).filter((r) => r.isAsleep),
-    (r) => r.minute,
+  const recordsByDate = ObjectMap.groupBy(records, (r) =>
+    r.timestamp.toPlainDate(),
   );
-});
 
-const part1 = () => {
+  const beginShiftRecords = records.filter(
+    (r) => r.type === RecordType.BeginShift,
+  );
+
+  const guardIdByDate = ObjectMap.from(
+    recordsByDate.keys().flatMap((date) => {
+      const shiftEndDateTime = date.toPlainDateTime(MIDNIGHT_HOUR.END);
+      const record = beginShiftRecords.findLast(
+        (r) =>
+          Temporal.PlainDateTime.compare(r.timestamp, shiftEndDateTime) <= 0,
+      );
+      return record == null ? [] : [[date, record.guardId]];
+    }),
+  );
+
+  function* minutelyRecords(date: Temporal.PlainDate) {
+    const records = recordsByDate.get(date) ?? throw_();
+
+    for (const minute of MIDNIGHT_HOUR_MINUTES()) {
+      const record = records.findLast(
+        (r) =>
+          Temporal.PlainTime.compare(r.timestamp.toPlainTime(), minute) <= 0,
+      );
+      const isAsleep = record?.type === RecordType.FallAsleep;
+      yield { minute, isAsleep };
+    }
+  }
+
+  const allMinutelyRecords = ObjectMap.from(
+    guardIdByDate.keys().map((date) => [date, [...minutelyRecords(date)]]),
+  );
+
+  const minutelyRecordsByGuardId = ObjectMap.groupBy(
+    allMinutelyRecords.entries(),
+    ([date]) => guardIdByDate.get(date) ?? throw_(),
+  );
+
+  const sleepingHistogramByGuardId = minutelyRecordsByGuardId.map((records) => {
+    return ObjectMap.countBy(
+      records.flatMap(([, records]) => records).filter((r) => r.isAsleep),
+      (r) => r.minute,
+    );
+  });
+
+  return sleepingHistogramByGuardId;
+};
+
+export const part1 = (input: string) => {
+  const sleepingHistogramByGuardId = parseSleepingHistogramByGuardId(input);
   const asleepMinutesByGuardId = sleepingHistogramByGuardId.map((histogram) =>
     sumOf(histogram.values(), identity),
   );
@@ -162,9 +146,9 @@ const part1 = () => {
     maxBy(sleepingHistogram.entries(), ([, count]) => count) ?? throw_();
   return mostSleepyGuardId * mostFrequentSleepingMinute.minute;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const sleepingHistogramByGuardId = parseSleepingHistogramByGuardId(input);
   const mostFrequentSleepingMinuteByGuardId = sleepingHistogramByGuardId.map(
     (histogram) =>
       maxBy(histogram.entries(), ([, count]) => count) ??
@@ -177,4 +161,5 @@ const part2 = () => {
     ) ?? throw_();
   return mostFrequentSleepingGuardId * mostFrequentSleepingMinute.minute;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

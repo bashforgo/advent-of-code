@@ -1,28 +1,13 @@
 import { slidingWindows } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-MMMSXXMASM
-MSAMXMSMSA
-AMXSXMAAMM
-MSAMASMSMX
-XMASAMXAMM
-XXAMMXXAMA
-SMSMSASXSS
-SAXAMASAAA
-MAMMMXMMMM
-MXMXAXMASX
-`
-  : await getInput(2024, 4);
+const parseMatrix = (input: string) =>
+  input
+    .trim()
+    .split("\n")
+    .map((line) => line.split(""));
 
-const matrix = input
-  .trim()
-  .split("\n")
-  .map((line) => line.split(""));
-
-function* iterate() {
+function* iterate(matrix: string[][]) {
   yield* rows();
   yield* columns();
   yield* diagonals();
@@ -76,13 +61,16 @@ function* iterate() {
   }
 }
 
-const part1 = iterate()
-  .flatMap((line) => slidingWindows(line, 4))
-  .map((window) => window.join(""))
-  .filter((word) => word === "XMAS" || word === "SAMX");
-console.log(Array.from(part1).length);
+export const part1 = (input: string) => {
+  const matrix = parseMatrix(input);
+  const words = iterate(matrix)
+    .flatMap((line) => slidingWindows(line, 4))
+    .map((window) => window.join(""))
+    .filter((word) => word === "XMAS" || word === "SAMX");
+  return Array.from(words).length;
+};
 
-function* iterate3x3() {
+function* iterate3x3(matrix: string[][]) {
   for (let i = 0; i < matrix.length - 2; i++) {
     for (let j = 0; j < matrix.length - 2; j++) {
       const subMatrix = [
@@ -94,11 +82,17 @@ function* iterate3x3() {
     }
   }
 }
-const part2 = iterate3x3()
-  .map((subMatrix) => subMatrix.flat().join(""))
-  .filter(
-    (word) =>
-      /^(M...A...S|S...A...M)$/.test(word) &&
-      /^(..M.A.S..|..S.A.M..)$/.test(word),
-  );
-console.log(Array.from(part2).length);
+
+export const part2 = (input: string) => {
+  const matrix = parseMatrix(input);
+  const words = iterate3x3(matrix)
+    .map((subMatrix) => subMatrix.flat().join(""))
+    .filter(
+      (word) =>
+        /^(M...A...S|S...A...M)$/.test(word) &&
+        /^(..M.A.S..|..S.A.M..)$/.test(word),
+    );
+  return Array.from(words).length;
+};
+
+await run(import.meta, { part1, part2 });

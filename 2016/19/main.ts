@@ -1,17 +1,8 @@
 import { unreachable } from "@std/assert";
 import { DoublyLinkedList } from "@utilities/DoublyLinkedList.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-5
-`
-  : await getInput(2016, 19);
-
-const numberOfElves = Number(input.trim());
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const generalCaseJosephusSolver = (n: number, k: number): number => {
@@ -29,7 +20,8 @@ const generalCaseJosephusSolver = (n: number, k: number): number => {
   unreachable();
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const numberOfElves = Number(input.trim());
   let i = 1;
   const elves = new Set(range(1, numberOfElves));
   while (elves.size > 1) {
@@ -44,9 +36,9 @@ const part1 = () => {
   const [winningElf] = elves;
   return winningElf;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const numberOfElves = Number(input.trim());
   const left = new DoublyLinkedList<number>();
   const right = new DoublyLinkedList<number>();
 
@@ -76,4 +68,5 @@ const part2 = () => {
   const [winningElf] = [...left, ...right];
   return winningElf;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

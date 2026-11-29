@@ -1,44 +1,31 @@
 import { unreachable } from "@std/assert";
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-initial state: #..#.#..##......###...###
+const parseInput = (input: string) => {
+  const [, initialState] = input.match(/initial state: (.*)/) ?? unreachable();
 
-...## => #
-..#.. => #
-.#... => #
-.#.#. => #
-.#.## => #
-.##.. => #
-.#### => #
-#.#.# => #
-#.### => #
-##.#. => #
-##.## => #
-###.. => #
-###.# => #
-####. => #
-`
-  : await getInput(2018, 12);
+  const rules = new Map(
+    input
+      .matchAll(/([.#]{5}) => ([.#])/g)
+      .map(([, pattern, result]) => [pattern, result]),
+  );
 
-const [, initialState] = input.match(/initial state: (.*)/) ?? unreachable();
+  return { initialState, rules };
+};
 
-const rules = new Map(
-  input
-    .matchAll(/([.#]{5}) => ([.#])/g)
-    .map(([, pattern, result]) => [pattern, result]),
-);
+type Rules = Map<string, string>;
 
 interface Generation {
   offset: number;
   state: string;
 }
 
-const computeNextGeneration = (previous: Generation): Generation => {
+const computeNextGeneration = (
+  rules: Rules,
+  previous: Generation,
+): Generation => {
   let prefix = "";
   for (const index of range(-3, -1)) {
     const startIndex = index - 2;
@@ -79,21 +66,21 @@ const computeNextGeneration = (previous: Generation): Generation => {
   }
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const { initialState, rules } = parseInput(input);
   let generation: Generation = {
     offset: 0,
     state: initialState,
   };
   for (const _ of range(1, 20)) {
-    generation = computeNextGeneration(generation);
+    generation = computeNextGeneration(rules, generation);
   }
   return sumOf(generation.state.split("").entries(), ([i, char]) =>
     char === "#" ? i + generation.offset : 0,
   );
 };
-console.log(part1());
 
-const computeLoopSize = (previous: Generation) => {
+const computeLoopSize = (rules: Rules, previous: Generation) => {
   interface Seen {
     i: number;
     generation: Generation;
@@ -102,7 +89,7 @@ const computeLoopSize = (previous: Generation) => {
   let generation = previous;
 
   for (const i of range(1, Infinity)) {
-    generation = computeNextGeneration(generation);
+    generation = computeNextGeneration(rules, generation);
 
     const maybeSeen = seen.get(generation.state);
     if (maybeSeen == null) {
@@ -123,11 +110,12 @@ const computeLoopSize = (previous: Generation) => {
   unreachable();
 };
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { initialState, rules } = parseInput(input);
   const TARGET_GENERATION = 50_000_000_000;
 
   const { loopStartsAt, loopSize, loopOffsetChange, generationAfterOneLoop } =
-    computeLoopSize({
+    computeLoopSize(rules, {
       offset: 0,
       state: initialState,
     });
@@ -140,11 +128,12 @@ const part2 = () => {
 
   const remainder = remainingGenerations % loopSize;
   for (const _ of range(1, remainder)) {
-    generation = computeNextGeneration(generation);
+    generation = computeNextGeneration(rules, generation);
   }
 
   return sumOf(generation.state.split("").entries(), ([i, char]) =>
     char === "#" ? i + generation.offset : 0,
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

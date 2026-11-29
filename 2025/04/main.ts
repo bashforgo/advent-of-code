@@ -1,5 +1,4 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { get8DirectionalAdjacentPointsInBounds } from "@utilities/grid/getAdjacentPoints.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
@@ -7,34 +6,20 @@ import { gridEntries } from "@utilities/grid/gridEntries.ts";
 import { mapGrid } from "@utilities/grid/mapGrid.ts";
 import { setPoint } from "@utilities/grid/setPoint.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-..@@.@@@@.
-@@@.@.@.@@
-@@@@@.@.@@
-@.@@@@..@.
-@@.@@@@.@@
-.@@@@@@@.@
-.@.@.@.@@@
-@.@@@.@@@@
-.@@@@@@@@.
-@.@.@@@.@.
-`
-  : await getInput(2025, 4);
 
 enum Cell {
   Empty = ".",
   RollOfPaper = "@",
 }
 
-const inputMap: Grid<Cell> = input
-  .trim()
-  .split("\n")
-  .map((line) => line.split("").map((cell) => toEnum(Cell, cell)));
+const parseMap = (input: string): Grid<Cell> =>
+  input
+    .trim()
+    .split("\n")
+    .map((line) => line.split("").map((cell) => toEnum(Cell, cell)));
 
 const iterateAccessibleRollsOfPaper = (map: Grid<Cell>) => {
   return gridEntries(map)
@@ -49,12 +34,13 @@ const iterateAccessibleRollsOfPaper = (map: Grid<Cell>) => {
     });
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const inputMap = parseMap(input);
   return sumOf(iterateAccessibleRollsOfPaper(inputMap), () => 1);
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const inputMap = parseMap(input);
   const map = mapGrid(inputMap, identity);
 
   let numberOfRemovedRollsOfPaper = 0;
@@ -72,4 +58,5 @@ const part2 = () => {
 
   return numberOfRemovedRollsOfPaper;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

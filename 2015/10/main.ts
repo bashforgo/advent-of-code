@@ -1,11 +1,4 @@
-import { getInput } from "@utilities/getInput.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-1
-`
-  : await getInput(2015, 10);
+import { run } from "@utilities/solution.ts";
 
 const lookAndSay = (input: string) => {
   let result = "";
@@ -25,7 +18,7 @@ const lookAndSay = (input: string) => {
   return result;
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
   let current = input.trim();
   for (let i = 0; i < 40; i++) {
     current = lookAndSay(current);
@@ -33,9 +26,8 @@ const part1 = () => {
 
   return current.length;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
   let current = input.trim();
   for (let i = 0; i < 50; i++) {
     current = lookAndSay(current);
@@ -43,4 +35,5 @@ const part2 = () => {
 
   return current.length;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

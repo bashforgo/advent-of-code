@@ -1,6 +1,5 @@
 import { sumOf } from "@std/collections";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
-import { getInput } from "@utilities/getInput.ts";
 import {
   Direction,
   directions,
@@ -15,49 +14,38 @@ import {
   getAdjacentPointsInBounds,
 } from "@utilities/grid/getAdjacentPoints.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-RRRRIICCFF
-RRRRIICCCF
-VVRRRCCFFF
-VVRCCCJFFF
-VVVVCJJCFE
-VVIVCCJJEE
-VVIIICJJEE
-MIIIIIJJEE
-MIIISIJEEE
-MMMISSJEEE
-`
-  : await getInput(2024, 12);
+const parseAreas = (input: string) => {
+  const lines = input.trim().split("\n");
+  const map: Grid<string> = lines.map((line) => line.split(""));
+  const points = map.flatMap((row, y) => row.map((_, x) => point(x, y)));
 
-const lines = input.trim().split("\n");
-const map: Grid<string> = lines.map((line) => line.split(""));
-const points = map.flatMap((row, y) => row.map((_, x) => point(x, y)));
+  const areas = [] as ObjectSet<Point>[];
+  const visited = new ObjectSet<Point>();
+  for (const point of points) {
+    if (visited.has(point)) continue;
+    const area = new ObjectSet<Point>();
 
-const areas = [] as ObjectSet<Point>[];
-const visited = new ObjectSet<Point>();
-for (const point of points) {
-  if (visited.has(point)) continue;
-  const area = new ObjectSet<Point>();
+    const visit = (point: Point) => {
+      if (visited.has(point)) return;
+      visited.add(point);
+      area.add(point);
 
-  const visit = (point: Point) => {
-    if (visited.has(point)) return;
-    visited.add(point);
-    area.add(point);
+      const plant = getPoint(map, point);
+      for (const adjacent of getAdjacentPointsInBounds(map, point)) {
+        const adjacentPlant = getPoint(map, adjacent);
+        if (plant === adjacentPlant) visit(adjacent);
+      }
+    };
+    visit(point);
 
-    const plant = getPoint(map, point);
-    for (const adjacent of getAdjacentPointsInBounds(map, point)) {
-      const adjacentPlant = getPoint(map, adjacent);
-      if (plant === adjacentPlant) visit(adjacent);
-    }
-  };
-  visit(point);
+    areas.push(area);
+  }
 
-  areas.push(area);
-}
+  return { map, areas };
+};
 
 const calculateArea = (area: ObjectSet<Point>) => area.size;
 const calculatePerimeter = (area: ObjectSet<Point>) => {
@@ -68,9 +56,10 @@ const calculatePerimeter = (area: ObjectSet<Point>) => {
   });
 };
 
-console.log(
-  sumOf(areas, (area) => calculateArea(area) * calculatePerimeter(area)),
-);
+export const part1 = (input: string) => {
+  const { areas } = parseAreas(input);
+  return sumOf(areas, (area) => calculateArea(area) * calculatePerimeter(area));
+};
 
 function* walkDirection(
   start: Point,
@@ -86,7 +75,11 @@ function* walkDirection(
   }
 }
 
-const isPerimeterPoint = (point: Point, direction: Direction) => {
+const isPerimeterPoint = (
+  map: Grid<string>,
+  point: Point,
+  direction: Direction,
+) => {
   const plant = getPoint(map, point);
   const adjacent = getAdjacentPoint(point, direction);
   const adjacentPlant = getPoint(map, adjacent);
@@ -94,6 +87,7 @@ const isPerimeterPoint = (point: Point, direction: Direction) => {
 };
 
 function* walkSide(
+  map: Grid<string>,
   start: Point,
   area: ObjectSet<Point>,
   perimeterCheckDirection: Direction,
@@ -105,16 +99,16 @@ function* walkSide(
     perimeterCheckDirection,
   );
   for (const point of walkDirection(start, area, clockwiseDirection)) {
-    if (!isPerimeterPoint(point, perimeterCheckDirection)) break;
+    if (!isPerimeterPoint(map, point, perimeterCheckDirection)) break;
     yield point;
   }
   for (const point of walkDirection(start, area, counterClockwiseDirection)) {
-    if (!isPerimeterPoint(point, perimeterCheckDirection)) break;
+    if (!isPerimeterPoint(map, point, perimeterCheckDirection)) break;
     yield point;
   }
 }
 
-const calculateNumberOfSides = (area: ObjectSet<Point>) => {
+const calculateNumberOfSides = (map: Grid<string>, area: ObjectSet<Point>) => {
   let numberOfSides = 0;
   const seenByDirection = new Map(
     directions.map((direction) => [direction, new ObjectSet<Point>()]),
@@ -124,9 +118,9 @@ const calculateNumberOfSides = (area: ObjectSet<Point>) => {
     for (const direction of directions) {
       const seen = seenByDirection.get(direction) ?? throw_();
       if (seen.has(point)) continue;
-      if (isPerimeterPoint(point, direction)) {
+      if (isPerimeterPoint(map, point, direction)) {
         numberOfSides++;
-        for (const sidePoint of walkSide(point, area, direction)) {
+        for (const sidePoint of walkSide(map, point, area, direction)) {
           seen.add(sidePoint);
         }
       }
@@ -136,6 +130,12 @@ const calculateNumberOfSides = (area: ObjectSet<Point>) => {
   return numberOfSides;
 };
 
-console.log(
-  sumOf(areas, (area) => calculateArea(area) * calculateNumberOfSides(area)),
-);
+export const part2 = (input: string) => {
+  const { map, areas } = parseAreas(input);
+  return sumOf(
+    areas,
+    (area) => calculateArea(area) * calculateNumberOfSides(map, area),
+  );
+};
+
+await run(import.meta, { part1, part2 });

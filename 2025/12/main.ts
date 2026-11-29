@@ -1,49 +1,10 @@
 import { sumOf, zip } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { rotateClockwise } from "@utilities/grid/rotate.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-0:
-###
-##.
-##.
-
-1:
-###
-##.
-.##
-
-2:
-.##
-###
-##.
-
-3:
-##.
-###
-##.
-
-4:
-###
-#..
-###
-
-5:
-###
-.#.
-###
-
-4x4: 0 0 0 0 2 0
-12x5: 1 0 1 0 2 2
-12x5: 1 0 1 0 3 2
-`
-  : await getInput(2025, 12);
 
 enum Tile {
   Empty = ".",
@@ -62,7 +23,7 @@ interface Region {
   presentRequirements: number[];
 }
 
-const { presents, regions } = (() => {
+const parseInput = (input: string) => {
   const sections = input.trim().split("\n\n");
   const regionsString = sections.pop() ?? throw_();
   const shapesStrings = sections;
@@ -102,9 +63,10 @@ const { presents, regions } = (() => {
   });
 
   return { presents, regions };
-})();
+};
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const { presents, regions } = parseInput(input);
   return regions.filter((region) => {
     const totalRequiredTiles = sumOf(
       zip(region.presentRequirements, presents),
@@ -114,4 +76,5 @@ const part1 = () => {
     return totalRequiredTiles <= area;
   }).length;
 };
-console.log(part1());
+
+await run(import.meta, { part1 });

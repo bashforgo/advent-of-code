@@ -1,27 +1,20 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-12131415
-`
-  : await getInput(2017, 1);
-
-const captcha = input.trim();
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const captcha = input.trim();
   const circularCaptcha = `${captcha}${captcha[0]}`;
   return sumOf(circularCaptcha.matchAll(/(\d)(?=\1)/g), ([, digit]) =>
     Number(digit),
   );
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const captcha = input.trim();
   const halfLength = captcha.length / 2;
   const oneHalfCaptcha = `${captcha}${captcha.slice(0, halfLength)}`;
   const regExp = new RegExp(`(\\d)(?=.{${String(halfLength - 1)}}\\1)`, "g");
   return sumOf(oneHalfCaptcha.matchAll(regExp), ([, digit]) => Number(digit));
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

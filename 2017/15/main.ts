@@ -1,17 +1,12 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-Generator A starts with 65
-Generator B starts with 8921
-`
-  : await getInput(2017, 15);
-
-const [configForA, configForB] = input.trim().split("\n");
-const initialValueForA = Number(configForA.slice(24));
-const initialValueForB = Number(configForB.slice(24));
+const parseInitialValues = (input: string) => {
+  const [configForA, configForB] = input.trim().split("\n");
+  const initialValueForA = Number(configForA.slice(24));
+  const initialValueForB = Number(configForB.slice(24));
+  return { initialValueForA, initialValueForB };
+};
 
 const getLeastSignificant16Bits = (value: number) => value & 0xffff;
 
@@ -28,7 +23,9 @@ function* zip<T, U>(a: Iterable<T>, b: Iterable<U>) {
   }
 }
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const { initialValueForA, initialValueForB } = parseInitialValues(input);
+
   function* getGenerator(magicValue: number, initialValue: number) {
     let value = initialValue;
     while (true) {
@@ -44,9 +41,10 @@ const part1 = () => {
     getLeastSignificant16Bits(a) === getLeastSignificant16Bits(b) ? 1 : 0,
   );
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { initialValueForA, initialValueForB } = parseInitialValues(input);
+
   function* getGenerator(
     magicValue: number,
     filter: number,
@@ -66,4 +64,5 @@ const part2 = () => {
     getLeastSignificant16Bits(a) === getLeastSignificant16Bits(b) ? 1 : 0,
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

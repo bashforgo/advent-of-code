@@ -1,17 +1,9 @@
-import { getInput } from "@utilities/getInput.ts";
 import { md5 } from "@utilities/md5.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-abc
-`
-  : await getInput(2016, 5);
-
-const doorId = input.trim();
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const doorId = input.trim();
   let password = "";
   for (const i of range(0, Infinity)) {
     const hash = md5(`${doorId}${String(i)}`);
@@ -23,9 +15,9 @@ const part1 = () => {
   }
   return password;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const doorId = input.trim();
   const PLACEHOLDER = "_";
 
   let password = PLACEHOLDER.repeat(8);
@@ -46,4 +38,5 @@ const part2 = () => {
   }
   return password;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

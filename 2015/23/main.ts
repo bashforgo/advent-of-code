@@ -1,18 +1,6 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-inc a
-jio a, +2
-tpl a
-inc a
-`
-  : await getInput(2015, 23);
-
-const lines = input.trim().split("\n");
 
 enum InstructionType {
   hlf = "hlf",
@@ -31,36 +19,39 @@ type Instruction =
   | { type: InstructionType.jie; register: string; offset: number }
   | { type: InstructionType.jio; register: string; offset: number };
 
-const program = lines.map((line): Instruction => {
-  const [, rawType, ...rest] =
-    line.match(/^(hlf|tpl|inc) (a|b)$/) ??
-    line.match(/^(jmp) ([+-]\d+)$/) ??
-    line.match(/^(jie|jio) (a|b), ([+-]\d+)$/) ??
-    unreachable();
-  const type = toEnum(InstructionType, rawType);
-
-  switch (type) {
-    case InstructionType.hlf:
-    case InstructionType.tpl:
-    case InstructionType.inc: {
-      const [register] = rest;
-      return { type, register };
-    }
-    case InstructionType.jmp: {
-      const [offset] = rest;
-      return { type, offset: Number(offset) };
-    }
-    case InstructionType.jie:
-    case InstructionType.jio: {
-      const [register, offset] = rest;
-      return { type, register, offset: Number(offset) };
-    }
-    default:
+export const parseProgram = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line): Instruction => {
+    const [, rawType, ...rest] =
+      line.match(/^(hlf|tpl|inc) (a|b)$/) ??
+      line.match(/^(jmp) ([+-]\d+)$/) ??
+      line.match(/^(jie|jio) (a|b), ([+-]\d+)$/) ??
       unreachable();
-  }
-});
+    const type = toEnum(InstructionType, rawType);
 
-const interpret = (
+    switch (type) {
+      case InstructionType.hlf:
+      case InstructionType.tpl:
+      case InstructionType.inc: {
+        const [register] = rest;
+        return { type, register };
+      }
+      case InstructionType.jmp: {
+        const [offset] = rest;
+        return { type, offset: Number(offset) };
+      }
+      case InstructionType.jie:
+      case InstructionType.jio: {
+        const [register, offset] = rest;
+        return { type, register, offset: Number(offset) };
+      }
+      default:
+        unreachable();
+    }
+  });
+};
+
+export const interpret = (
   program: Instruction[],
   initialRegisters = { a: 0n, b: 0n } as Record<string, bigint>,
 ) => {
@@ -106,12 +97,12 @@ const interpret = (
   return register;
 };
 
-const part1 = () => {
-  return interpret(program).b;
+export const part1 = (input: string) => {
+  return interpret(parseProgram(input)).b;
 };
-console.log(part1());
 
-const part2 = () => {
-  return interpret(program, { a: 1n, b: 0n }).b;
+export const part2 = (input: string) => {
+  return interpret(parseProgram(input), { a: 1n, b: 0n }).b;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

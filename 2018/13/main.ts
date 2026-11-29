@@ -1,5 +1,4 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
 import { comparePoints } from "@utilities/grid/comparePoints.ts";
 import {
   Direction,
@@ -9,41 +8,14 @@ import {
 } from "@utilities/grid/Direction.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
+import { Grid } from "@utilities/grid/Grid.ts";
 import { gridEntries } from "@utilities/grid/gridEntries.ts";
 import { mapGrid } from "@utilities/grid/mapGrid.ts";
 import { Point } from "@utilities/grid/Point.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { isEnum } from "@utilities/isEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? [
-      "┌->-┐        ",
-      "|   |  ┌----┐",
-      "| ┌-+--+-┐  |",
-      "| | |  | v  |",
-      "└-+-┘  └-+--┘",
-      "  └------┘   ",
-      "",
-    ]
-      .join("\n")
-      .replaceAll("└", "\\")
-      .replaceAll("┌", "/")
-      .replaceAll("┐", "\\")
-      .replaceAll("┘", "/")
-  : await getInput(2018, 13);
-
-const normalizedInput = input
-  .replaceAll(/(?<=[-+<>])\\/g, "┐")
-  .replaceAll(/(?<=[-+<>])\//g, "┘")
-  .replaceAll(/\\(?=[-+<>])/g, "└")
-  .replaceAll(/\/(?=[-+<>])/g, "┌");
-
-const rawMap = normalizedInput
-  .split("\n")
-  .filter(Boolean)
-  .map((line) => line.split(""));
+import { run } from "@utilities/solution.ts";
 
 enum Track {
   Vertical = "|",
@@ -55,20 +27,6 @@ enum Track {
   CurveNorthWest = "┘",
   Nothing = " ",
 }
-
-const map = mapGrid(rawMap, (cell) => {
-  if (isEnum(Track, cell)) return cell;
-  switch (cell) {
-    case "^":
-    case "v":
-      return Track.Vertical;
-    case "<":
-    case ">":
-      return Track.Horizontal;
-    default:
-      unreachable();
-  }
-});
 
 enum Turn {
   Left = "Left",
@@ -95,48 +53,77 @@ interface Cart {
   nextTurn: Turn;
 }
 
-const initialCarts: Cart[] = gridEntries(rawMap)
-  .flatMap(([position, cell]) => {
+const parseInput = (input: string) => {
+  const normalizedInput = input
+    .replaceAll(/(?<=[-+<>])\\/g, "┐")
+    .replaceAll(/(?<=[-+<>])\//g, "┘")
+    .replaceAll(/\\(?=[-+<>])/g, "└")
+    .replaceAll(/\/(?=[-+<>])/g, "┌");
+
+  const rawMap = normalizedInput
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.split(""));
+
+  const map = mapGrid(rawMap, (cell) => {
+    if (isEnum(Track, cell)) return cell;
     switch (cell) {
       case "^":
-        return [
-          {
-            position,
-            direction: Direction.North,
-            nextTurn: DEFAULT_TURN,
-          },
-        ];
       case "v":
-        return [
-          {
-            position,
-            direction: Direction.South,
-            nextTurn: DEFAULT_TURN,
-          },
-        ];
+        return Track.Vertical;
       case "<":
-        return [
-          {
-            position,
-            direction: Direction.West,
-            nextTurn: DEFAULT_TURN,
-          },
-        ];
       case ">":
-        return [
-          {
-            position,
-            direction: Direction.East,
-            nextTurn: DEFAULT_TURN,
-          },
-        ];
+        return Track.Horizontal;
       default:
-        return [];
+        unreachable();
     }
-  })
-  .toArray();
+  });
 
-const tickCart = (cart: Cart): Cart => {
+  const initialCarts: Cart[] = gridEntries(rawMap)
+    .flatMap(([position, cell]) => {
+      switch (cell) {
+        case "^":
+          return [
+            {
+              position,
+              direction: Direction.North,
+              nextTurn: DEFAULT_TURN,
+            },
+          ];
+        case "v":
+          return [
+            {
+              position,
+              direction: Direction.South,
+              nextTurn: DEFAULT_TURN,
+            },
+          ];
+        case "<":
+          return [
+            {
+              position,
+              direction: Direction.West,
+              nextTurn: DEFAULT_TURN,
+            },
+          ];
+        case ">":
+          return [
+            {
+              position,
+              direction: Direction.East,
+              nextTurn: DEFAULT_TURN,
+            },
+          ];
+        default:
+          return [];
+      }
+    })
+    .toArray();
+
+  return { map, initialCarts };
+};
+
+const tickCart = (map: Grid<Track>, cart: Cart): Cart => {
   const nextPosition = getAdjacentPoint(cart.position, cart.direction);
   const nextTrack = getPoint(map, nextPosition);
   switch (nextTrack) {
@@ -200,7 +187,10 @@ const changeDirection = (
   );
 };
 
-const tick = (carts: Cart[]): [ok: Cart[], collided: Cart[]] => {
+const tick = (
+  map: Grid<Track>,
+  carts: Cart[],
+): [ok: Cart[], collided: Cart[]] => {
   const sortedCarts = carts.toSorted((a, b) =>
     comparePoints(a.position, b.position),
   );
@@ -216,7 +206,7 @@ const tick = (carts: Cart[]): [ok: Cart[], collided: Cart[]] => {
   for (const cart of sortedCarts) {
     if (collided.has(cart)) continue;
 
-    const nextCart = tickCart(cart);
+    const nextCart = tickCart(map, cart);
     const occupiedBy = occupiedPositions.get(nextCart.position);
     if (occupiedBy == null) {
       ok.add(nextCart);
@@ -236,7 +226,7 @@ const tick = (carts: Cart[]): [ok: Cart[], collided: Cart[]] => {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
-const stringifyState = (carts: Cart[]): string => {
+const stringifyState = (map: Grid<Track>, carts: Cart[]): string => {
   const cartMap = ObjectMap.groupBy(carts, (cart) => cart.position);
   return mapGrid(map, (cell, position) => {
     const [cart, ...rest] = cartMap.get(position) ?? [];
@@ -258,10 +248,11 @@ const stringifyState = (carts: Cart[]): string => {
     .join("\n");
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const { map, initialCarts } = parseInput(input);
   let carts = initialCarts;
   while (true) {
-    const [nextCarts, collided] = tick(carts);
+    const [nextCarts, collided] = tick(map, carts);
     if (collided.length > 0) {
       const [{ position }] = collided;
       return `${String(position.x)},${String(position.y)}`;
@@ -269,12 +260,12 @@ const part1 = () => {
     carts = nextCarts;
   }
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { map, initialCarts } = parseInput(input);
   let carts = initialCarts;
   while (true) {
-    const [nextCarts] = tick(carts);
+    const [nextCarts] = tick(map, carts);
     if (nextCarts.length === 1) {
       const [{ position }] = nextCarts;
       return `${String(position.x)},${String(position.y)}`;
@@ -282,4 +273,5 @@ const part2 = () => {
     carts = nextCarts;
   }
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

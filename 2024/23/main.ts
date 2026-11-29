@@ -1,67 +1,33 @@
 import { maxBy } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-kh-tc
-qp-kh
-de-cg
-ka-co
-yn-aq
-qp-ub
-cg-tb
-vc-aq
-tb-ka
-wh-tc
-yn-cg
-kh-ub
-ta-co
-de-co
-tc-td
-tb-wq
-wh-td
-ta-ka
-td-qp
-aq-cg
-wq-ub
-ub-vc
-de-ta
-wq-aq
-wq-vc
-wh-yn
-ka-de
-kh-ta
-co-tc
-wh-qp
-tb-vc
-td-yn
-`
-  : await getInput(2024, 23);
+const parseNetwork = (input: string) => {
+  const connections = input
+    .trim()
+    .split("\n")
+    .map((line) => line.split("-") as [string, string]);
 
-const connections = input
-  .trim()
-  .split("\n")
-  .map((line) => line.split("-") as [string, string]);
+  const computersSet = new Set(connections.flatMap(identity));
+  const connectionsSet = ObjectSet.from(
+    connections.map((c) => c.toSorted() as [string, string]),
+  );
+  const neighborhood = new Map(
+    computersSet.values().map((c) => [c, new Set<string>()]),
+  );
+  for (const [a, b] of connectionsSet) {
+    (neighborhood.get(a) ?? throw_()).add(b);
+    (neighborhood.get(b) ?? throw_()).add(a);
+  }
 
-if (DEBUG) connections.sort();
+  return { computersSet, connectionsSet, neighborhood };
+};
 
-const computersSet = new Set(connections.flatMap(identity));
-const connectionsSet = ObjectSet.from(
-  connections.map((c) => c.toSorted() as [string, string]),
-);
-const neighborhood = new Map(
-  computersSet.values().map((c) => [c, new Set<string>()]),
-);
-for (const [a, b] of connectionsSet) {
-  (neighborhood.get(a) ?? throw_()).add(b);
-  (neighborhood.get(b) ?? throw_()).add(a);
-}
+export const part1 = (input: string) => {
+  const { computersSet, connectionsSet, neighborhood } = parseNetwork(input);
 
-const part1 = () => {
   const computersThatStartWithT = ObjectSet.from(
     computersSet.values().filter((c) => c.startsWith("t")),
   );
@@ -83,9 +49,10 @@ const part1 = () => {
 
   return triConnections.size;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const { computersSet, neighborhood } = parseNetwork(input);
+
   function* BronKerbosch(
     R: ReadonlySet<string>,
     P: ReadonlySet<string>,
@@ -120,4 +87,5 @@ const part2 = () => {
   const maximumClique = maxBy(cliques, (clique) => clique.size) ?? throw_();
   return Array.from(maximumClique).sort().join(",");
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

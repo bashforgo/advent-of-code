@@ -1,12 +1,5 @@
 import { slidingWindows } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-ghijklmn
-`
-  : await getInput(2015, 11);
+import { run } from "@utilities/solution.ts";
 
 const PASSWORD_LENGTH = 8;
 
@@ -48,21 +41,21 @@ const incrementPassword = (password: string) => {
   return passwordChars.join("");
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
   let password = input.trim();
   while (!isValidPassword(password)) {
     password = incrementPassword(password);
   }
   return password;
 };
-console.log(part1());
 
-const part2 = () => {
-  let password = part1();
+export const part2 = (input: string) => {
+  let password = part1(input);
   password = incrementPassword(password);
   while (!isValidPassword(password)) {
     password = incrementPassword(password);
   }
   return password;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

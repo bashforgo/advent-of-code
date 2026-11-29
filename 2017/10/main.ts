@@ -1,22 +1,19 @@
 import { knotHash } from "@utilities/2017/knotHash/knotHash.ts";
 import { knotHashRound } from "@utilities/2017/knotHash/knotHashRound.ts";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-3,4,1,5
-`
-  : await getInput(2017, 10);
+interface Options {
+  listSize?: number;
+}
 
-const part1 = () => {
+export const part1 = (input: string, { listSize = 256 }: Options = {}) => {
   const lengths = input.split(",").map(Number);
-  const [a, b] = knotHashRound(lengths);
+  const [a, b] = knotHashRound(lengths, listSize);
   return a * b;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
   return knotHash(input.trim());
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

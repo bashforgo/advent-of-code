@@ -1,23 +1,9 @@
 import { unreachable } from "@std/assert";
 import { associateBy } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { productOf } from "@utilities/productOf.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-value 5 goes to bot 2
-bot 2 gives low to bot 1 and high to bot 0
-value 3 goes to bot 1
-bot 1 gives low to output 1 and high to bot 0
-bot 0 gives low to output 2 and high to output 0
-value 2 goes to bot 2
-`
-  : await getInput(2016, 10);
-
-const lines = input.trim().split("\n");
 
 enum InstructionType {
   Input = "Input",
@@ -48,41 +34,46 @@ interface GiveInstruction {
 
 type Instruction = InputInstruction | GiveInstruction;
 
-const instructions = lines.map((line): Instruction => {
-  const inputMatch = line.match(/value (?<value>\d+) goes to bot (?<bot>\d+)/);
-  if (inputMatch != null) {
-    const { value, bot } = inputMatch.groups ?? throw_();
-    return {
-      type: InstructionType.Input,
-      value: Number(value),
-      bot: Number(bot),
-    };
-  }
+const parseInstructions = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line): Instruction => {
+    const inputMatch = line.match(
+      /value (?<value>\d+) goes to bot (?<bot>\d+)/,
+    );
+    if (inputMatch != null) {
+      const { value, bot } = inputMatch.groups ?? throw_();
+      return {
+        type: InstructionType.Input,
+        value: Number(value),
+        bot: Number(bot),
+      };
+    }
 
-  const giveMatch = line.match(
-    /bot (?<bot>\d+) gives low to (?<lowType>bot|output) (?<lowValue>\d+) and high to (?<highType>bot|output) (?<highValue>\d+)/,
-  );
-  if (giveMatch != null) {
-    const { bot, lowType, lowValue, highType, highValue } =
-      giveMatch.groups ?? throw_();
-    return {
-      type: InstructionType.Give,
-      bot: Number(bot),
-      low:
-        lowType === "bot"
-          ? { type: GiveTargetType.Bot, bot: Number(lowValue) }
-          : { type: GiveTargetType.Output, output: Number(lowValue) },
-      high:
-        highType === "bot"
-          ? { type: GiveTargetType.Bot, bot: Number(highValue) }
-          : { type: GiveTargetType.Output, output: Number(highValue) },
-    };
-  }
+    const giveMatch = line.match(
+      /bot (?<bot>\d+) gives low to (?<lowType>bot|output) (?<lowValue>\d+) and high to (?<highType>bot|output) (?<highValue>\d+)/,
+    );
+    if (giveMatch != null) {
+      const { bot, lowType, lowValue, highType, highValue } =
+        giveMatch.groups ?? throw_();
+      return {
+        type: InstructionType.Give,
+        bot: Number(bot),
+        low:
+          lowType === "bot"
+            ? { type: GiveTargetType.Bot, bot: Number(lowValue) }
+            : { type: GiveTargetType.Output, output: Number(lowValue) },
+        high:
+          highType === "bot"
+            ? { type: GiveTargetType.Bot, bot: Number(highValue) }
+            : { type: GiveTargetType.Output, output: Number(highValue) },
+      };
+    }
 
-  unreachable();
-});
+    unreachable();
+  });
+};
 
-const run = () => {
+const runBots = (instructions: Instruction[]) => {
   const bots = new Map<number, number>();
   const botLog = new Map<
     number,
@@ -154,11 +145,18 @@ const run = () => {
   }
 };
 
-const part1 = () => {
-  const { botLog } = run();
-  const predicate = DEBUG
-    ? (low: number, high: number) => low === 2 && high === 3
-    : (low: number, high: number) => low === 17 && high === 61;
+interface Options {
+  lowValue?: number;
+  highValue?: number;
+}
+
+export const part1 = (
+  input: string,
+  { lowValue = 17, highValue = 61 }: Options = {},
+) => {
+  const { botLog } = runBots(parseInstructions(input));
+  const predicate = (low: number, high: number) =>
+    low === lowValue && high === highValue;
   const [targetBot] =
     botLog
       .entries()
@@ -166,10 +164,9 @@ const part1 = () => {
     throw_();
   return targetBot;
 };
-console.log(part1());
 
-const part2 = () => {
-  const { outputs } = run();
+export const part2 = (input: string) => {
+  const { outputs } = runBots(parseInstructions(input));
   return productOf(
     [
       ...(outputs.get(0) ?? throw_()),
@@ -179,4 +176,5 @@ const part2 = () => {
     identity,
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

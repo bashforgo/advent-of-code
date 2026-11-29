@@ -1,39 +1,23 @@
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? [
-      `\
-Register A: 729
-Register B: 0
-Register C: 0
-
-Program: 0,1,5,4,3,0
-`,
-      `\
-Register A: 2024
-Register B: 0
-Register C: 0
-
-Program: 0,3,5,4,3,0
-`,
-    ][1]
-  : await getInput(2024, 17);
-
-const [registerString, programString] = input.split("\n\n");
-const registerLines = registerString.split("\n");
-const initialRegisters = new Map(
-  registerLines.map((line) => {
-    const [, register, value] = line.match(/Register (\w+): (\d+)/) ?? throw_();
-    return [register, Number(value)];
-  }),
-) as ReadonlyMap<string, number>;
-const rawProgram = programString
-  .replace(/Program: /, "")
-  .split(",")
-  .map(Number) as readonly number[];
+const parseInput = (input: string) => {
+  const [registerString, programString] = input.split("\n\n");
+  const registerLines = registerString.split("\n");
+  const initialRegisters = new Map(
+    registerLines.map((line) => {
+      const [, register, value] =
+        line.match(/Register (\w+): (\d+)/) ?? throw_();
+      return [register, Number(value)];
+    }),
+  ) as ReadonlyMap<string, number>;
+  const rawProgram = programString
+    .replace(/Program: /, "")
+    .split(",")
+    .map(Number) as readonly number[];
+  return { initialRegisters, rawProgram };
+};
 
 enum Instruction {
   /**
@@ -213,7 +197,8 @@ const formatComboOperand = (operand: number) => {
   }
 };
 
-const printAssembly = () => {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
+const printAssembly = (rawProgram: readonly number[]) => {
   let assembly = "";
 
   for (let i = 0; i < rawProgram.length; i += 2) {
@@ -237,8 +222,8 @@ const printAssembly = () => {
 
   console.log(assembly);
 };
-printAssembly();
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for debugging
 const debugMachine = (machine: Machine) => {
   let debugString = "";
   for (const register of ["A", "B", "C"]) {
@@ -298,12 +283,11 @@ const debugMachine = (machine: Machine) => {
   console.log(debugString);
 };
 
-{
+export const part1 = (input: string) => {
+  const { initialRegisters, rawProgram } = parseInput(input);
   const machine = newMachine(initialRegisters, rawProgram);
 
   while (machine.instructionPointer < machine.program.length) {
-    debugMachine(machine);
-
     const instruction = toEnum(
       Instruction,
       machine.program[machine.instructionPointer],
@@ -314,5 +298,62 @@ const debugMachine = (machine: Machine) => {
     if (!didJump) machine.instructionPointer += 2;
   }
 
-  console.log(machine.output.join(","));
+  return machine.output.join(",");
+};
+
+/**
+ * Hand-disassembled version of the program in my puzzle input (see
+ * `disassembled.ts`), so part 2 only works for that input.
+ */
+const disassembledMachine = function* (input: number) {
+  let A = BigInt(input);
+  let B: bigint;
+  let C: bigint;
+
+  do {
+    B = A % 8n;
+    B = B ^ 7n;
+    C = A >> B;
+    A = A >> 3n;
+    B = B ^ 7n;
+    B = B ^ C;
+    yield B % 8n;
+  } while (A !== 0n);
+};
+
+const octalDigits = [0, 1, 2, 3, 4, 5, 6, 7];
+
+const possibleNextDigit = function* (
+  prefixBits: number,
+  expectedOutput: bigint[],
+) {
+  for (const digit of octalDigits) {
+    const input = prefixBits * 8 + digit;
+    const outputs = disassembledMachine(input);
+    const matchesExpectedOutput = outputs.every(
+      (output, i) => output === expectedOutput[i],
+    );
+    if (matchesExpectedOutput) yield digit;
+  }
+};
+
+function* possiblePrefixes(expectedOutput: bigint[]): Generator<number> {
+  if (expectedOutput.length === 1) {
+    yield* possibleNextDigit(0, expectedOutput);
+  } else {
+    for (const prefix of possiblePrefixes(expectedOutput.slice(1))) {
+      for (const suffix of possibleNextDigit(prefix, expectedOutput)) {
+        yield prefix * 8 + suffix;
+      }
+    }
+  }
 }
+
+export const part2 = (input: string) => {
+  const { rawProgram } = parseInput(input);
+  const expectedOutput = rawProgram.map(BigInt);
+
+  return Math.min(...possiblePrefixes(expectedOutput));
+};
+
+await run(import.meta, { part1, part2 });

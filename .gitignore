@@ -85,3 +85,6 @@ Temporary Items
 
 .cache/
 task.md
+
+# Answers for the real inputs (a separate private repo); Advent of Code asks not to publish them.
+/.answers/

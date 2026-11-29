@@ -1,21 +1,6 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-snd 1
-snd 2
-snd p
-rcv a
-rcv b
-rcv c
-rcv d
-`
-  : await getInput(2017, 18);
-
-const lines = input.trim().split("\n");
 
 enum InstructionType {
   snd = "snd",
@@ -36,61 +21,67 @@ type Instruction =
   | { type: InstructionType.rcv; x: string }
   | { type: InstructionType.jgz; x: string | number; y: string | number };
 
-const instructions: Instruction[] = lines.map((line) => {
-  const match =
-    line.match(/(?<type>snd) (?<x>-?\w+)/) ??
-    line.match(/(?<type>set) (?<x>\w+) (?<y>-?\w+)/) ??
-    line.match(/(?<type>add) (?<x>\w+) (?<y>-?\w+)/) ??
-    line.match(/(?<type>mul) (?<x>\w+) (?<y>-?\w+)/) ??
-    line.match(/(?<type>mod) (?<x>\w+) (?<y>-?\w+)/) ??
-    line.match(/(?<type>rcv) (?<x>\w+)/) ??
-    line.match(/(?<type>jgz) (?<x>-?\w+) (?<y>-?\w+)/) ??
-    unreachable();
-
-  switch (match.groups?.type) {
-    case InstructionType.snd:
-      return { type: InstructionType.snd, x: registerOrValue(match.groups.x) };
-    case InstructionType.set:
-      return {
-        type: InstructionType.set,
-        x: match.groups.x,
-        y: registerOrValue(match.groups.y),
-      };
-    case InstructionType.add:
-      return {
-        type: InstructionType.add,
-        x: match.groups.x,
-        y: registerOrValue(match.groups.y),
-      };
-    case InstructionType.mul:
-      return {
-        type: InstructionType.mul,
-        x: match.groups.x,
-        y: registerOrValue(match.groups.y),
-      };
-    case InstructionType.mod:
-      return {
-        type: InstructionType.mod,
-        x: match.groups.x,
-        y: registerOrValue(match.groups.y),
-      };
-    case InstructionType.rcv:
-      return { type: InstructionType.rcv, x: match.groups.x };
-    case InstructionType.jgz:
-      return {
-        type: InstructionType.jgz,
-        x: registerOrValue(match.groups.x),
-        y: registerOrValue(match.groups.y),
-      };
-    default:
+const parseInstructions = (input: string): Instruction[] => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) => {
+    const match =
+      line.match(/(?<type>snd) (?<x>-?\w+)/) ??
+      line.match(/(?<type>set) (?<x>\w+) (?<y>-?\w+)/) ??
+      line.match(/(?<type>add) (?<x>\w+) (?<y>-?\w+)/) ??
+      line.match(/(?<type>mul) (?<x>\w+) (?<y>-?\w+)/) ??
+      line.match(/(?<type>mod) (?<x>\w+) (?<y>-?\w+)/) ??
+      line.match(/(?<type>rcv) (?<x>\w+)/) ??
+      line.match(/(?<type>jgz) (?<x>-?\w+) (?<y>-?\w+)/) ??
       unreachable();
-  }
 
-  function registerOrValue(s: string): string | number {
-    const n = Number(s);
-    return Number.isNaN(n) ? s : n;
-  }
-});
+    switch (match.groups?.type) {
+      case InstructionType.snd:
+        return {
+          type: InstructionType.snd,
+          x: registerOrValue(match.groups.x),
+        };
+      case InstructionType.set:
+        return {
+          type: InstructionType.set,
+          x: match.groups.x,
+          y: registerOrValue(match.groups.y),
+        };
+      case InstructionType.add:
+        return {
+          type: InstructionType.add,
+          x: match.groups.x,
+          y: registerOrValue(match.groups.y),
+        };
+      case InstructionType.mul:
+        return {
+          type: InstructionType.mul,
+          x: match.groups.x,
+          y: registerOrValue(match.groups.y),
+        };
+      case InstructionType.mod:
+        return {
+          type: InstructionType.mod,
+          x: match.groups.x,
+          y: registerOrValue(match.groups.y),
+        };
+      case InstructionType.rcv:
+        return { type: InstructionType.rcv, x: match.groups.x };
+      case InstructionType.jgz:
+        return {
+          type: InstructionType.jgz,
+          x: registerOrValue(match.groups.x),
+          y: registerOrValue(match.groups.y),
+        };
+      default:
+        unreachable();
+    }
+
+    function registerOrValue(s: string): string | number {
+      const n = Number(s);
+      return Number.isNaN(n) ? s : n;
+    }
+  });
+};
 
 function* interpret(instructions: Instruction[]) {
   const registers = new Map<string, number>();
@@ -168,10 +159,10 @@ function* interpret(instructions: Instruction[]) {
   }
 }
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const instructions = parseInstructions(input);
   return interpret(instructions).next().value;
 };
-console.log(part1());
 
 function* interpret2(
   instructions: Instruction[],
@@ -253,7 +244,8 @@ function* interpret2(
   }
 }
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const instructions = parseInstructions(input);
   const program1SentValues: number[] = [];
   let numberOfProgram1SentValues = 0;
 
@@ -278,4 +270,5 @@ const part2 = () => {
 
   return numberOfProgram1SentValues;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

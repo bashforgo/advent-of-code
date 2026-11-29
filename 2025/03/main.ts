@@ -1,21 +1,12 @@
 import { maxBy, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-987654321111111
-811111111111119
-234234234234278
-818181911112111
-`
-  : await getInput(2025, 3);
+const parseBanks = (input: string) => input.trim().split("\n");
 
-const banks = input.trim().split("\n");
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const banks = parseBanks(input);
   function* regExpsGenerator() {
     for (let i = 99; i >= 11; i--) {
       const digits = String(i).split("").join(".*");
@@ -29,9 +20,9 @@ const part1 = () => {
     (bank) => regExps.find(([_, re]) => re.test(bank))?.[0] ?? throw_(),
   );
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const banks = parseBanks(input);
   const NUMBER_OF_PICKS = 12;
   const length = banks[0].length;
 
@@ -56,4 +47,5 @@ const part2 = () => {
     return Number(pickedDigits.join(""));
   });
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

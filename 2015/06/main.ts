@@ -1,20 +1,11 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { setPoint } from "@utilities/grid/setPoint.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-turn on 0,0 through 999,999
-toggle 0,0 through 999,0
-turn off 499,499 through 500,500
-`
-  : await getInput(2015, 6);
 
 enum InstructionType {
   TurnOn = "TurnOn",
@@ -28,41 +19,43 @@ interface Instruction {
   end: Point;
 }
 
-const instructions = input
-  .trim()
-  .split("\n")
-  .map((line): Instruction => {
-    let match = line.match(/turn on (\d+),(\d+) through (\d+),(\d+)/);
-    if (match != null) {
-      const [, x1, y1, x2, y2] = match.map(Number);
-      return {
-        type: InstructionType.TurnOn,
-        start: point(x1, y1),
-        end: point(x2, y2),
-      };
-    }
-    match = line.match(/toggle (\d+),(\d+) through (\d+),(\d+)/);
-    if (match != null) {
-      const [, x1, y1, x2, y2] = match.map(Number);
-      return {
-        type: InstructionType.Toggle,
-        start: point(x1, y1),
-        end: point(x2, y2),
-      };
-    }
-    match = line.match(/turn off (\d+),(\d+) through (\d+),(\d+)/);
-    if (match != null) {
-      const [, x1, y1, x2, y2] = match.map(Number);
-      return {
-        type: InstructionType.TurnOff,
-        start: point(x1, y1),
-        end: point(x2, y2),
-      };
-    }
-    throw new Error();
-  });
+const parseInstructions = (input: string) =>
+  input
+    .trim()
+    .split("\n")
+    .map((line): Instruction => {
+      let match = line.match(/turn on (\d+),(\d+) through (\d+),(\d+)/);
+      if (match != null) {
+        const [, x1, y1, x2, y2] = match.map(Number);
+        return {
+          type: InstructionType.TurnOn,
+          start: point(x1, y1),
+          end: point(x2, y2),
+        };
+      }
+      match = line.match(/toggle (\d+),(\d+) through (\d+),(\d+)/);
+      if (match != null) {
+        const [, x1, y1, x2, y2] = match.map(Number);
+        return {
+          type: InstructionType.Toggle,
+          start: point(x1, y1),
+          end: point(x2, y2),
+        };
+      }
+      match = line.match(/turn off (\d+),(\d+) through (\d+),(\d+)/);
+      if (match != null) {
+        const [, x1, y1, x2, y2] = match.map(Number);
+        return {
+          type: InstructionType.TurnOff,
+          start: point(x1, y1),
+          end: point(x2, y2),
+        };
+      }
+      throw new Error();
+    });
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const instructions = parseInstructions(input);
   const lights: Grid<boolean> = Array.from({ length: 1000 }, () =>
     Array.from({ length: 1000 }, () => false),
   );
@@ -91,9 +84,9 @@ const part1 = () => {
     (light) => (light ? 1 : 0),
   );
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const instructions = parseInstructions(input);
   const lights: Grid<number> = Array.from({ length: 1000 }, () =>
     Array.from({ length: 1000 }, () => 0),
   );
@@ -123,4 +116,5 @@ const part2 = () => {
     identity,
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

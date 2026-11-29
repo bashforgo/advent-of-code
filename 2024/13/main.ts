@@ -1,45 +1,26 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { addPoints } from "@utilities/grid/addPoints.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-Button A: X+94, Y+34
-Button B: X+22, Y+67
-Prize: X=8400, Y=5400
+const parseClawMachineConfigs = (input: string) => {
+  const clawMachineConfigStrings = input.trim().split("\n\n");
+  return clawMachineConfigStrings.map((configString) => {
+    const [buttonA, buttonB, prize] = configString.split("\n");
 
-Button A: X+26, Y+66
-Button B: X+67, Y+21
-Prize: X=12748, Y=12176
+    const [, ax, ay] = buttonA.match(/X\+(\d+), Y\+(\d+)/) ?? throw_();
+    const [, bx, by] = buttonB.match(/X\+(\d+), Y\+(\d+)/) ?? throw_();
+    const [, px, py] = prize.match(/X=(\d+), Y=(\d+)/) ?? throw_();
 
-Button A: X+17, Y+86
-Button B: X+84, Y+37
-Prize: X=7870, Y=6450
-
-Button A: X+69, Y+23
-Button B: X+27, Y+71
-Prize: X=18641, Y=10279
-`
-  : await getInput(2024, 13);
-
-const clawMachineConfigStrings = input.trim().split("\n\n");
-const clawMachineConfigs = clawMachineConfigStrings.map((configString) => {
-  const [buttonA, buttonB, prize] = configString.split("\n");
-
-  const [, ax, ay] = buttonA.match(/X\+(\d+), Y\+(\d+)/) ?? throw_();
-  const [, bx, by] = buttonB.match(/X\+(\d+), Y\+(\d+)/) ?? throw_();
-  const [, px, py] = prize.match(/X=(\d+), Y=(\d+)/) ?? throw_();
-
-  return {
-    buttonA: point(Number(ax), Number(ay)),
-    buttonB: point(Number(bx), Number(by)),
-    prize: point(Number(px), Number(py)),
-  };
-});
+    return {
+      buttonA: point(Number(ax), Number(ay)),
+      buttonB: point(Number(bx), Number(by)),
+      prize: point(Number(px), Number(py)),
+    };
+  });
+};
 
 /** Cramer's rule */
 const solve = (A: Point, B: Point, P: Point) => {
@@ -49,22 +30,26 @@ const solve = (A: Point, B: Point, P: Point) => {
   return Number.isInteger(p) && Number.isInteger(q) ? 3 * p + q : NaN;
 };
 
-const part1Result = clawMachineConfigs.map(({ buttonA, buttonB, prize }) =>
-  solve(buttonA, buttonB, prize),
-);
-console.log(
-  sumOf(
+export const part1 = (input: string) => {
+  const part1Result = parseClawMachineConfigs(input).map(
+    ({ buttonA, buttonB, prize }) => solve(buttonA, buttonB, prize),
+  );
+  return sumOf(
     part1Result.filter((x) => !Number.isNaN(x)),
     identity,
-  ),
-);
+  );
+};
 
-const part2Result = clawMachineConfigs
-  .map(({ buttonA, buttonB, prize }) => ({
-    buttonA,
-    buttonB,
-    prize: addPoints(point(10000000000000, 10000000000000), prize),
-  }))
-  .map(({ buttonA, buttonB, prize }) => solve(buttonA, buttonB, prize))
-  .filter((x) => !Number.isNaN(x));
-console.log(sumOf(part2Result, identity));
+export const part2 = (input: string) => {
+  const part2Result = parseClawMachineConfigs(input)
+    .map(({ buttonA, buttonB, prize }) => ({
+      buttonA,
+      buttonB,
+      prize: addPoints(point(10000000000000, 10000000000000), prize),
+    }))
+    .map(({ buttonA, buttonB, prize }) => solve(buttonA, buttonB, prize))
+    .filter((x) => !Number.isNaN(x));
+  return sumOf(part2Result, identity);
+};
+
+await run(import.meta, { part1, part2 });

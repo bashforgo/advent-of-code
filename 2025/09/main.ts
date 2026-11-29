@@ -1,23 +1,9 @@
 import { unreachable } from "@std/assert";
 import { maxOf, slidingWindows } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { pickN } from "@utilities/pickN.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-7,1
-11,1
-11,7
-9,7
-9,5
-2,5
-2,3
-7,3
-`
-  : await getInput(2025, 9);
 
 interface Rectangle {
   readonly a: Point;
@@ -27,23 +13,25 @@ interface Rectangle {
 
 type Edge = [Point, Point];
 
-const lines = input.trim().split("\n");
+const parseRedTilePoints = (input: string) => {
+  const lines = input.trim().split("\n");
 
-const redTilePoints = lines.map((line) => {
-  const [x, y] = line.split(",").map(Number);
-  return point(x, y);
-});
+  return lines.map((line) => {
+    const [x, y] = line.split(",").map(Number);
+    return point(x, y);
+  });
+};
 
-const rectangles = () =>
+const rectangles = (redTilePoints: Point[]) =>
   pickN(redTilePoints, 2).map(([a, b]): Rectangle => {
     const area = (Math.abs(b.x - a.x) + 1) * (Math.abs(b.y - a.y) + 1);
     return { a, b, area };
   });
 
-const part1 = () => {
-  return maxOf(rectangles(), (area) => area.area) ?? throw_();
+export const part1 = (input: string) => {
+  const redTilePoints = parseRedTilePoints(input);
+  return maxOf(rectangles(redTilePoints), (area) => area.area) ?? throw_();
 };
-console.log(part1());
 
 const doesEdgeIntersectRectangle = ([p, q]: Edge, a: Point, b: Point) => {
   const minX = Math.min(a.x, b.x);
@@ -70,7 +58,8 @@ const doesEdgeIntersectRectangle = ([p, q]: Edge, a: Point, b: Point) => {
   unreachable();
 };
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const redTilePoints = parseRedTilePoints(input);
   const edges = slidingWindows(
     (function* () {
       yield* redTilePoints;
@@ -81,11 +70,12 @@ const part2 = () => {
 
   return (
     maxOf(
-      rectangles().filter(({ a, b }) =>
+      rectangles(redTilePoints).filter(({ a, b }) =>
         edges.every((edge) => !doesEdgeIntersectRectangle(edge, a, b)),
       ),
       (area) => area.area,
     ) ?? throw_()
   );
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

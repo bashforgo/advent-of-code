@@ -1,12 +1,8 @@
-import { assertEquals } from "@std/assert";
 import { maxOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
-import { test } from "@utilities/test.ts";
+import { run } from "@utilities/solution.ts";
 import { toEnum } from "@utilities/toEnum.ts";
 
-const input = await getInput(2017, 11);
-
-enum Direction {
+export enum Direction {
   North = "n",
   NorthEast = "ne",
   SouthEast = "se",
@@ -15,10 +11,11 @@ enum Direction {
   NorthWest = "nw",
 }
 
-const path = input
-  .trim()
-  .split(",")
-  .map((direction) => toEnum(Direction, direction));
+const parsePath = (input: string) =>
+  input
+    .trim()
+    .split(",")
+    .map((direction) => toEnum(Direction, direction));
 
 // https://www.redblobgames.com/grids/hexagons/
 
@@ -64,69 +61,21 @@ function* positions(path: Direction[]) {
   }
 }
 
-const computeDistance = (path: Direction[]) => {
+export const computeDistance = (path: Direction[]) => {
   const position = positions(path).reduce((_, p) => p);
   return distance(START_POSITION, position);
 };
 
-{
-  test('computeDistance("ne,ne,ne") === 3', () => {
-    assertEquals(
-      computeDistance([
-        Direction.NorthEast,
-        Direction.NorthEast,
-        Direction.NorthEast,
-      ]),
-      3,
-    );
-  });
-
-  test('computeDistance("ne,ne,sw,sw") === 0', () => {
-    assertEquals(
-      computeDistance([
-        Direction.NorthEast,
-        Direction.NorthEast,
-        Direction.SouthWest,
-        Direction.SouthWest,
-      ]),
-      0,
-    );
-  });
-
-  test('computeDistance("ne,ne,s,s") === 2', () => {
-    assertEquals(
-      computeDistance([
-        Direction.NorthEast,
-        Direction.NorthEast,
-        Direction.South,
-        Direction.South,
-      ]),
-      2,
-    );
-  });
-
-  test('computeDistance("se,sw,se,sw,sw") === 3', () => {
-    assertEquals(
-      computeDistance([
-        Direction.SouthEast,
-        Direction.SouthWest,
-        Direction.SouthEast,
-        Direction.SouthWest,
-        Direction.SouthWest,
-      ]),
-      3,
-    );
-  });
-}
-
 const START_POSITION = cube(0, 0, 0);
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const path = parsePath(input);
   return computeDistance(path);
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const path = parsePath(input);
   return maxOf(positions(path), (p) => distance(START_POSITION, p));
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

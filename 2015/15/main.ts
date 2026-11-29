@@ -1,37 +1,35 @@
 import { maxOf, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-Butterscotch: capacity -1, durability -2, flavor 6, texture 3, calories 8
-Cinnamon: capacity 2, durability 3, flavor -2, texture -1, calories 3
-`
-  : await getInput(2015, 15);
-
-const lines = input.trim().split("\n");
-const ingredients = new Map(
-  lines.map((line) => {
-    const [, name, capacity, durability, flavor, texture, calories] =
-      line.match(
-        /(\w+): capacity (-?\d+), durability (-?\d+), flavor (-?\d+), texture (-?\d+), calories (-?\d+)/,
-      ) ?? throw_();
-    return [
-      name,
-      {
+const parseIngredients = (input: string) => {
+  const lines = input.trim().split("\n");
+  return new Map(
+    lines.map((line) => {
+      const [, name, capacity, durability, flavor, texture, calories] =
+        line.match(
+          /(\w+): capacity (-?\d+), durability (-?\d+), flavor (-?\d+), texture (-?\d+), calories (-?\d+)/,
+        ) ?? throw_();
+      return [
         name,
-        capacity: Number(capacity),
-        durability: Number(durability),
-        flavor: Number(flavor),
-        texture: Number(texture),
-        calories: Number(calories),
-      },
-    ];
-  }),
-);
+        {
+          name,
+          capacity: Number(capacity),
+          durability: Number(durability),
+          flavor: Number(flavor),
+          texture: Number(texture),
+          calories: Number(calories),
+        },
+      ];
+    }),
+  );
+};
+type Ingredients = ReturnType<typeof parseIngredients>;
 
-const calculateScore = (recipe: Map<string, number>) => {
+const calculateScore = (
+  ingredients: Ingredients,
+  recipe: Map<string, number>,
+) => {
   const capacityScore = sumOf(
     recipe,
     ([name, amount]) => amount * (ingredients.get(name) ?? throw_()).capacity,
@@ -56,7 +54,10 @@ const calculateScore = (recipe: Map<string, number>) => {
   );
 };
 
-const calculateCalories = (recipe: Map<string, number>) => {
+const calculateCalories = (
+  ingredients: Ingredients,
+  recipe: Map<string, number>,
+) => {
   return sumOf(
     recipe,
     ([name, amount]) => amount * (ingredients.get(name) ?? throw_()).calories,
@@ -80,22 +81,24 @@ function* weakCompositionsOfLength(
   }
 }
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const ingredients = parseIngredients(input);
   const allRecipes = weakCompositionsOfLength(100, ingredients.size).map(
     (amounts) =>
       new Map(ingredients.keys().map((name, i) => [name, amounts[i]])),
   );
-  return maxOf(allRecipes, (r) => calculateScore(r));
+  return maxOf(allRecipes, (r) => calculateScore(ingredients, r));
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const ingredients = parseIngredients(input);
   const allRecipes = weakCompositionsOfLength(100, ingredients.size)
     .map(
       (amounts) =>
         new Map(ingredients.keys().map((name, i) => [name, amounts[i]])),
     )
-    .filter((r) => calculateCalories(r) === 500);
-  return maxOf(allRecipes, (r) => calculateScore(r));
+    .filter((r) => calculateCalories(ingredients, r) === 500);
+  return maxOf(allRecipes, (r) => calculateScore(ingredients, r));
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

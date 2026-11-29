@@ -1,16 +1,7 @@
-import { getInput } from "@utilities/getInput.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-.^^.^.^^^^
-`
-  : await getInput(2016, 18);
-
-const initialRow = input.trim();
 
 enum Tile {
   Safe = ".",
@@ -26,7 +17,7 @@ const isTrap = (left: Tile, center: Tile, right: Tile) => {
   return false;
 };
 
-const computeGrid = (desiredNumberOfRows: number) => {
+const computeGrid = (initialRow: string, desiredNumberOfRows: number) => {
   const grid: Grid<Tile> = [
     initialRow.split("").map((tile) => toEnum(Tile, tile)),
   ];
@@ -48,14 +39,21 @@ const computeGrid = (desiredNumberOfRows: number) => {
   return grid;
 };
 
-const part1 = () => {
-  const grid = computeGrid(DEBUG ? 10 : 40);
-  return grid.flat().filter((tile) => tile === Tile.Safe).length;
-};
-console.log(part1());
+interface Options {
+  numberOfRows?: number;
+}
 
-const part2 = () => {
-  const grid = computeGrid(DEBUG ? 10 : 400_000);
+export const part1 = (input: string, { numberOfRows = 40 }: Options = {}) => {
+  const grid = computeGrid(input.trim(), numberOfRows);
   return grid.flat().filter((tile) => tile === Tile.Safe).length;
 };
-console.log(part2());
+
+export const part2 = (
+  input: string,
+  { numberOfRows = 400_000 }: Options = {},
+) => {
+  const grid = computeGrid(input.trim(), numberOfRows);
+  return grid.flat().filter((tile) => tile === Tile.Safe).length;
+};
+
+await run(import.meta, { part1, part2 });

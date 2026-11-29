@@ -1,20 +1,12 @@
 import { partition } from "@std/collections";
 import { aStar } from "@utilities/aStar.ts";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-Hit Points: 14
-Damage: 8
-`
-  : await getInput(2015, 22);
-
-const bossStats = {
+const parseBossStats = (input: string) => ({
   hitPoints: Number((input.match(/Hit Points: (\d+)/) ?? throw_())[1]),
   damage: Number((input.match(/Damage: (\d+)/) ?? throw_())[1]),
-};
+});
 
 interface GameState {
   turn: number;
@@ -139,7 +131,7 @@ const bossAttack: ApplyEffect = (gameState) => {
 
   gameState.player.hitPoints -= Math.max(
     1,
-    bossStats.damage - gameState.player.armor,
+    gameState.boss.damage - gameState.player.armor,
   );
 };
 
@@ -271,7 +263,8 @@ const solve = (initialState: State) => {
   );
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const bossStats = parseBossStats(input);
   const initialState: State = {
     gameState: {
       turn: -1,
@@ -286,9 +279,9 @@ const part1 = () => {
   const path = solve(initialState);
   return (path.at(-1) ?? throw_()).manaSpent;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const bossStats = parseBossStats(input);
   const initialState: State = {
     gameState: {
       turn: -1,
@@ -311,4 +304,5 @@ const part2 = () => {
   const path = solve(initialState);
   return (path.at(-1) ?? throw_()).manaSpent;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

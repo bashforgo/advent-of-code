@@ -2,8 +2,8 @@ import { circularSlice } from "@utilities/2017/knotHash/circularSlice.ts";
 import { circularSplice } from "@utilities/2017/knotHash/circularSplice.ts";
 import { range } from "@utilities/range.ts";
 
-export const knotHashRound = (lengths: Iterable<number>) => {
-  const list = range(0, 255).toArray();
+export const knotHashRound = (lengths: Iterable<number>, listSize = 256) => {
+  const list = range(0, listSize - 1).toArray();
 
   let position = 0;
   let skipSize = 0;

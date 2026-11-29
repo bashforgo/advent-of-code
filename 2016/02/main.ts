@@ -1,40 +1,33 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
 import { Direction } from "@utilities/grid/Direction.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-ULL
-RRDDD
-LURDL
-UUUUD
-`
-  : await getInput(2016, 2);
+const parseInstructions = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) =>
+    line.split("").map((char) => {
+      switch (char) {
+        case "U":
+          return Direction.North;
+        case "R":
+          return Direction.East;
+        case "D":
+          return Direction.South;
+        case "L":
+          return Direction.West;
+        default:
+          unreachable();
+      }
+    }),
+  );
+};
 
-const lines = input.trim().split("\n");
-const instructions = lines.map((line) =>
-  line.split("").map((char) => {
-    switch (char) {
-      case "U":
-        return Direction.North;
-      case "R":
-        return Direction.East;
-      case "D":
-        return Direction.South;
-      case "L":
-        return Direction.West;
-      default:
-        unreachable();
-    }
-  }),
-);
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const instructions = parseInstructions(input);
   /*
   1 2 3
   4 5 6
@@ -64,9 +57,9 @@ const part1 = () => {
   }
   return code.join("");
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const instructions = parseInstructions(input);
   /*
       1
     2 3 4
@@ -102,4 +95,5 @@ const part2 = () => {
   }
   return code.join("");
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -3,7 +3,6 @@ import { sumOf } from "@std/collections";
 import { decodeHex } from "@std/encoding";
 import { knotHash } from "@utilities/2017/knotHash/knotHash.ts";
 import { countSetBits } from "@utilities/countSetBits.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { getAdjacentPointsInBounds } from "@utilities/grid/getAdjacentPoints.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
@@ -11,17 +10,10 @@ import { gridEntries } from "@utilities/grid/gridEntries.ts";
 import { Point } from "@utilities/grid/Point.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-flqrgnkx
-`
-  : await getInput(2017, 14);
-
-const keyString = input.trim();
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const keyString = input.trim();
   return sumOf(range(0, 127), (i) => {
     const key = `${keyString}-${String(i)}`;
     const hash = knotHash(key);
@@ -29,7 +21,6 @@ const part1 = () => {
     return sumOf(bytes, (byte) => countSetBits(byte));
   });
 };
-console.log(part1());
 
 const floodFill = (
   grid: Grid<unknown>,
@@ -59,7 +50,8 @@ const floodFill = (
 const stringifyGrid = (grid: Grid<boolean>): string =>
   grid.map((row) => row.map((cell) => (cell ? "#" : ".")).join("")).join("\n");
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const keyString = input.trim();
   const grid: Grid<boolean> = range(0, 127)
     .map((i) => {
       const key = `${keyString}-${String(i)}`;
@@ -88,4 +80,5 @@ const part2 = () => {
 
   return numberOfRegions;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

@@ -1,16 +1,13 @@
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 
-const input = await getInput(2015, 1);
-
-const part1 = () => {
+export const part1 = (input: string) => {
   const ups = sumOf(input.trim(), (char) => (char === "(" ? 1 : 0));
   const downs = sumOf(input.trim(), (char) => (char === ")" ? 1 : 0));
   return ups - downs;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
   let floor = 0;
   for (let i = 0; i < input.length; i++) {
     const char = input[i];
@@ -25,4 +22,5 @@ const part2 = () => {
     }
   }
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

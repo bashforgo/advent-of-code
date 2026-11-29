@@ -1,11 +1,4 @@
-import { getInput } from "@utilities/getInput.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-[1,"red",5]
-`
-  : await getInput(2015, 12);
+import { run } from "@utilities/solution.ts";
 
 const walk = (obj: unknown, cb: (value: unknown) => boolean) => {
   if (!cb(obj)) return;
@@ -23,7 +16,7 @@ const walk = (obj: unknown, cb: (value: unknown) => boolean) => {
   }
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
   const obj: unknown = JSON.parse(input);
   let sum = 0;
   walk(obj, (value) => {
@@ -34,9 +27,8 @@ const part1 = () => {
   });
   return sum;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
   const obj: unknown = JSON.parse(input);
   let sum = 0;
   walk(obj, (value) => {
@@ -54,4 +46,5 @@ const part2 = () => {
   });
   return sum;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

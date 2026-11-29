@@ -1,4 +1,3 @@
-import { getInput } from "@utilities/getInput.ts";
 import {
   Direction,
   getNextDirectionClockwise,
@@ -10,30 +9,15 @@ import { isInBounds } from "@utilities/grid/isInBounds.ts";
 import { isSamePoint } from "@utilities/grid/isSamePoint.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-....#.....
-.........#
-..........
-..#.......
-.......#..
-..........
-.#..^.....
-........#.
-#.........
-......#...
-`
-  : await getInput(2024, 6);
 
 enum Tile {
   Empty = ".",
   Obstacle = "#",
 }
 
-const parseMap = () => {
+const parseMap = (input: string) => {
   const lines = input.trim().split("\n");
   const map: Grid<Tile> = lines.map((row) =>
     row.split("").map((c) => {
@@ -49,8 +33,6 @@ const parseMap = () => {
   const robotX = lines[robotY].indexOf("^");
   return { map, robot: point(robotX, robotY) };
 };
-
-const { map, robot } = parseMap();
 
 const walk = (map: Grid<Tile>, robot: Point) => {
   const getNextTurn = (
@@ -117,18 +99,27 @@ const printMap = (map: Grid<Tile>, robot: Point) => {
   console.log(lines.map((line) => line.join("")).join("\n"));
 };
 
-const [steps] = walk(map, robot);
-const uniquePoints = ObjectSet.from(steps());
-console.log(uniquePoints.size);
+export const part1 = (input: string) => {
+  const { map, robot } = parseMap(input);
+  const [steps] = walk(map, robot);
+  const uniquePoints = ObjectSet.from(steps());
+  return uniquePoints.size;
+};
 
-const loopOpportunities = new ObjectSet<Point>();
-for (const step of steps()) {
-  if (isSamePoint(step, robot)) continue;
-  if (loopOpportunities.has(step)) continue;
+export const part2 = (input: string) => {
+  const { map, robot } = parseMap(input);
+  const [steps] = walk(map, robot);
+  const loopOpportunities = new ObjectSet<Point>();
+  for (const step of steps()) {
+    if (isSamePoint(step, robot)) continue;
+    if (loopOpportunities.has(step)) continue;
 
-  map[step.y][step.x] = Tile.Obstacle;
-  const [, isLoop] = walk(map, robot);
-  if (isLoop) loopOpportunities.add(step);
-  map[step.y][step.x] = Tile.Empty;
-}
-console.log(loopOpportunities.size);
+    map[step.y][step.x] = Tile.Obstacle;
+    const [, isLoop] = walk(map, robot);
+    if (isLoop) loopOpportunities.add(step);
+    map[step.y][step.x] = Tile.Empty;
+  }
+  return loopOpportunities.size;
+};
+
+await run(import.meta, { part1, part2 });

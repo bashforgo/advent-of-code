@@ -1,27 +1,18 @@
 import { unreachable } from "@std/assert";
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
 import { repeat } from "@utilities/repeat.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-+1
--2
-+3
-+1
-`
-  : await getInput(2018, 1);
+const parseDeltas = (input: string) => input.trim().split("\n").map(Number);
 
-const deltas = input.trim().split("\n").map(Number);
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const deltas = parseDeltas(input);
   return sumOf(deltas, identity);
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const deltas = parseDeltas(input);
   const repeatingDeltas = repeat(deltas, Infinity).flatMap(identity);
   const seen = new Set<number>();
   let sum = 0;
@@ -32,4 +23,5 @@ const part2 = () => {
   }
   unreachable();
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

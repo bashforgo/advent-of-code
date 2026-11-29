@@ -1,6 +1,5 @@
 import { minBy, slidingWindows, sumOf } from "@std/collections";
 import { dijkstras, getPaths } from "@utilities/dijkstras.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { Direction } from "@utilities/grid/Direction.ts";
 import { directionFromAdjacent } from "@utilities/grid/directionFromAdjacent.ts";
 import { getAdjacentPointsInBounds } from "@utilities/grid/getAdjacentPoints.ts";
@@ -9,21 +8,9 @@ import { Grid } from "@utilities/grid/Grid.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-029A
-980A
-179A
-456A
-379A
-`
-  : await getInput(2024, 21);
-
-const codes = input.trim().split("\n");
 
 enum NumberPadKey {
   _0 = "0",
@@ -207,7 +194,8 @@ const getControlSequenceLength = <T>(
   return length;
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const codes = input.trim().split("\n");
   return sumOf(codes, (code) => {
     const length = getControlSequenceLength(
       NumberPadKey._A,
@@ -218,9 +206,9 @@ const part1 = () => {
     return Number(code.slice(0, -1)) * length;
   });
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const codes = input.trim().split("\n");
   return sumOf(codes, (code) => {
     const length = getControlSequenceLength(
       NumberPadKey._A,
@@ -231,4 +219,5 @@ const part2 = () => {
     return Number(code.slice(0, -1)) * length;
   });
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

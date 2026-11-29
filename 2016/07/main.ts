@@ -1,21 +1,5 @@
 import { partition, sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-abba[mnop]qrst
-abcd[bddb]xyyx
-aaaa[qwer]tyui
-ioxxoj[asdfgh]zxcvbn
-aba[bab]xyz
-xyx[xyx]xyx
-aaa[kek]eke
-zazbz[bzb]cdb
-`
-  : await getInput(2016, 7);
-
-const ips = input.trim().split("\n");
+import { run } from "@utilities/solution.ts";
 
 const hasAbba = (s: string) => {
   const abbaRegExp = /(.)(?!\1)(.)\2\1/g;
@@ -31,7 +15,8 @@ const parseIp = (ip: string) => {
     );
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const ips = input.trim().split("\n");
   return sumOf(ips, (ip) => {
     const [hypernetParts, supernetParts] = partition(
       parseIp(ip),
@@ -41,7 +26,6 @@ const part1 = () => {
     return hasTls ? 1 : 0;
   });
 };
-console.log(part1());
 
 const getAbas = (s: string) => {
   const abaRegExp = /(.)(?=(?!\1)(.)\1)/g;
@@ -53,7 +37,8 @@ const abaToBab = (aba: string) => {
   return `${b}${a}${b}`;
 };
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const ips = input.trim().split("\n");
   return sumOf(ips, (ip) => {
     const [hypernetParts, supernetParts] = partition(
       parseIp(ip),
@@ -73,4 +58,5 @@ const part2 = () => {
     return hasSsl ? 1 : 0;
   });
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

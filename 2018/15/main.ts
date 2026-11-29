@@ -1,23 +1,20 @@
-import { assertEquals, unreachable } from "@std/assert";
+import { unreachable } from "@std/assert";
 import { sumOf } from "@std/collections";
 import { ascend } from "@std/data-structures";
 import { dijkstras } from "@utilities/dijkstras.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { comparePoints } from "@utilities/grid/comparePoints.ts";
 import { getAdjacentPoints } from "@utilities/grid/getAdjacentPoints.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { gridEntries } from "@utilities/grid/gridEntries.ts";
 import { mapGrid } from "@utilities/grid/mapGrid.ts";
-import { Point, point } from "@utilities/grid/Point.ts";
+import { Point } from "@utilities/grid/Point.ts";
 import { isEnum } from "@utilities/isEnum.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { range } from "@utilities/range.ts";
-import { test } from "@utilities/test.ts";
-import { throw_ } from "@utilities/throw.ts";
+import { run } from "@utilities/solution.ts";
 
-const input = await getInput(2018, 15);
 const INITIAL_HIT_POINTS = 200;
 const DEFAULT_ATTACK_POWER = 3;
 
@@ -42,7 +39,7 @@ interface Unit {
 
 type Units = ObjectMap<Point, Unit>;
 
-const parseInput = (input: string) => {
+export const parseInput = (input: string) => {
   const rawMap = input
     .trim()
     .split("\n")
@@ -69,10 +66,10 @@ const parseInput = (input: string) => {
   return { map, units };
 };
 
-const NoTargets = Symbol("NoTargets");
-const NoReachableTargets = Symbol("NoReachableTargets");
+export const NoTargets = Symbol("NoTargets");
+export const NoReachableTargets = Symbol("NoReachableTargets");
 
-const move = (
+export const move = (
   map: Map,
   units: Units,
   unit: Unit,
@@ -130,126 +127,7 @@ const move = (
   return nextPosition;
 };
 
-{
-  const example1 = parseInput(`\
-#######
-#E..G.#
-#...#.#
-#.G.#G#
-#######
-`);
-  test("move(example 1, elf)", () => {
-    const result = move(
-      example1.map,
-      example1.units,
-      example1.units.get(point(1, 1)) ?? throw_(),
-    );
-    assertEquals(result, point(2, 1));
-  });
-
-  test("move(example 1, corner goblin)", () => {
-    const result = move(
-      example1.map,
-      example1.units,
-      example1.units.get(point(5, 3)) ?? throw_(),
-    );
-    assertEquals(result, NoReachableTargets);
-  });
-
-  const example2 = parseInput(`\
-#######
-#.E...#
-#...?.#
-#..?G?#
-#######
-`);
-  test("move(example 2)", () => {
-    const result = move(
-      example2.map,
-      example2.units,
-      example2.units.get(point(2, 1)) ?? throw_(),
-    );
-    assertEquals(result, point(3, 1));
-  });
-
-  const example3 = parseInput(`\
-#########
-#G..G..G#
-#.......#
-#.......#
-#G..E..G#
-#.......#
-#.......#
-#G..G..G#
-#########
-`);
-  test("move(example 3)", () => {
-    const { map } = example3;
-    let { units } = example3;
-
-    const moveAll = () => {
-      for (const unit of getUnitsInTurnOrder(units)) {
-        const nextPosition = move(map, units, unit);
-        if (nextPosition === NoTargets || nextPosition === NoReachableTargets) {
-          continue;
-        }
-
-        const nextUnits = ObjectMap.from(units);
-        nextUnits.delete(unit.position);
-        nextUnits.set(nextPosition, { ...unit, position: nextPosition });
-
-        units = nextUnits;
-      }
-    };
-
-    moveAll();
-    assertEquals(
-      stringifyState(map, units),
-      `\
-#########
-#.G...G.#
-#...G...#
-#...E..G#
-#.G.....#
-#.......#
-#G..G..G#
-#.......#
-#########`,
-    );
-
-    moveAll();
-    assertEquals(
-      stringifyState(map, units),
-      `\
-#########
-#..G.G..#
-#...G...#
-#.G.E.G.#
-#.......#
-#G..G..G#
-#.......#
-#.......#
-#########`,
-    );
-
-    moveAll();
-    assertEquals(
-      stringifyState(map, units),
-      `\
-#########
-#.......#
-#..GGG..#
-#..GEG..#
-#G..G...#
-#......G#
-#.......#
-#.......#
-#########`,
-    );
-  });
-}
-
-const getUnitsInTurnOrder = (units: Units) => {
+export const getUnitsInTurnOrder = (units: Units) => {
   return Array.from(units.values()).sort((a, b) =>
     comparePoints(a.position, b.position),
   );
@@ -310,7 +188,7 @@ function* play(map: Map, units: Units) {
   }
 }
 
-const playUntilEnd = (map: Map, units: Units) => {
+export const playUntilEnd = (map: Map, units: Units) => {
   units = ObjectMap.from(units);
   const gameEntries = play(map, units).map((result, i) => [result, i] as const);
   for (const [result, i] of gameEntries) {
@@ -319,145 +197,26 @@ const playUntilEnd = (map: Map, units: Units) => {
   unreachable();
 };
 
-{
-  const example1 = parseInput(`\
-#######
-#.G...#
-#...EG#
-#.#.#G#
-#..G#E#
-#.....#
-#######
-`);
-  test("playUntilEnd(example 1)", () => {
-    const result = playUntilEnd(example1.map, example1.units);
-    assertEquals(result, 47);
-  });
-
-  test("playUntilEnd(example 1) - 15 power", () => {
-    const units = changeElfAttackPower(example1.units, 15);
-    const result = playUntilEnd(example1.map, units);
-    assertEquals(result, 29);
-  });
-
-  const example2 = parseInput(`\
-#######
-#G..#E#
-#E#E.E#
-#G.##.#
-#...#E#
-#...E.#
-#######
-`);
-  test("playUntilEnd(example 2)", () => {
-    const result = playUntilEnd(example2.map, example2.units);
-    assertEquals(result, 37);
-  });
-
-  const example3 = parseInput(`\
-#######
-#E..EG#
-#.#G.E#
-#E.##E#
-#G..#.#
-#..E#.#
-#######
-`);
-  test("playUntilEnd(example 3)", () => {
-    const result = playUntilEnd(example3.map, example3.units);
-    assertEquals(result, 46);
-  });
-
-  test("playUntilEnd(example 3) - 4 power", () => {
-    const units = changeElfAttackPower(example3.units, 4);
-    const result = playUntilEnd(example3.map, units);
-    assertEquals(result, 33);
-  });
-
-  const example4 = parseInput(`\
-#######
-#E.G#.#
-#.#G..#
-#G.#.G#
-#G..#.#
-#...E.#
-#######
-`);
-  test("playUntilEnd(example 4)", () => {
-    const result = playUntilEnd(example4.map, example4.units);
-    assertEquals(result, 35);
-  });
-
-  test("playUntilEnd(example 4) - 15 power", () => {
-    const units = changeElfAttackPower(example4.units, 15);
-    const result = playUntilEnd(example4.map, units);
-    assertEquals(result, 37);
-  });
-
-  const example5 = parseInput(`\
-#######
-#.E...#
-#.#..G#
-#.###.#
-#E#G#G#
-#...#G#
-#######
-`);
-  test("playUntilEnd(example 5)", () => {
-    const result = playUntilEnd(example5.map, example5.units);
-    assertEquals(result, 54);
-  });
-
-  test("playUntilEnd(example 5) - 12 power", () => {
-    const units = changeElfAttackPower(example5.units, 12);
-    const result = playUntilEnd(example5.map, units);
-    assertEquals(result, 39);
-  });
-
-  const example6 = parseInput(`\
-#########
-#G......#
-#.E.#...#
-#..##..G#
-#...##..#
-#...#...#
-#.G...G.#
-#.....G.#
-#########
-`);
-  test("playUntilEnd(example 6)", () => {
-    const result = playUntilEnd(example6.map, example6.units);
-    assertEquals(result, 20);
-  });
-
-  test("playUntilEnd(example 6) - 34 power", () => {
-    const units = changeElfAttackPower(example6.units, 34);
-    const result = playUntilEnd(example6.map, units);
-    assertEquals(result, 30);
-  });
-}
-
-const part1 = () => {
+export const part1 = (input: string) => {
   const { map, units } = parseInput(input);
   const numberOfRounds = playUntilEnd(map, units);
   const outcome =
     numberOfRounds * sumOf(units.values(), (unit) => unit.hitPoints);
   return outcome;
 };
-console.log(part1());
 
 const computeNumberOfElves = (units: Units) => {
   return sumOf(units.values(), (unit) => (unit.type === UnitType.Elf ? 1 : 0));
 };
 
-const changeElfAttackPower = (units: Units, attackPower: number) => {
+export const changeElfAttackPower = (units: Units, attackPower: number) => {
   return units.map((unit) => ({
     ...unit,
     attackPower: unit.type === UnitType.Elf ? attackPower : unit.attackPower,
   }));
 };
 
-const part2 = () => {
+export const part2 = (input: string) => {
   const { map, units: initialUnits } = parseInput(input);
   const initialNumberOfElves = computeNumberOfElves(initialUnits);
 
@@ -478,9 +237,8 @@ const part2 = () => {
     }
   }
 };
-console.log(part2());
 
-const stringifyState = (
+export const stringifyState = (
   map: Map,
   units: Units,
   annotateRow?: (units: Unit[]) => string,
@@ -513,3 +271,5 @@ const annotateRowWithHitPoints = (units: Unit[]) => {
     .map((unit) => `${unit.type}(${String(unit.hitPoints)})`)
     .join(", ");
 };
+
+await run(import.meta, { part1, part2 });

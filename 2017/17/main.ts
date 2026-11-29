@@ -1,16 +1,8 @@
-import { getInput } from "@utilities/getInput.ts";
 import { range } from "@utilities/range.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-3
-`
-  : await getInput(2017, 17);
-
-const stepAheadBy = Number(input.trim());
-
-const part1 = () => {
+export const part1 = (input: string) => {
+  const stepAheadBy = Number(input.trim());
   const buffer = [0];
   let currentPosition = 0;
   for (const i of range(1, 2017)) {
@@ -19,9 +11,9 @@ const part1 = () => {
   }
   return buffer[(currentPosition + 1) % buffer.length];
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const stepAheadBy = Number(input.trim());
   let currentPosition = 0;
   let valueAfterZero = 0;
   for (const i of range(1, 50_000_000)) {
@@ -32,4 +24,5 @@ const part2 = () => {
   }
   return valueAfterZero;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

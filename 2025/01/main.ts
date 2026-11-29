@@ -1,21 +1,5 @@
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-L68
-L30
-R48
-L5
-R60
-L55
-L1
-L99
-R14
-L82
-`
-  : await getInput(2025, 1);
 
 const STARTING_POSITION = 50;
 const PASSWORD_POSITION = 0;
@@ -32,16 +16,18 @@ interface Rotation {
   amount: number;
 }
 
-const rotations = input
-  .trim()
-  .split("\n")
-  .map((line): Rotation => {
-    const direction = toEnum(Direction, line.charAt(0));
-    const amount = Number(line.slice(1));
-    return { direction, amount };
-  });
+const parseRotations = (input: string) =>
+  input
+    .trim()
+    .split("\n")
+    .map((line): Rotation => {
+      const direction = toEnum(Direction, line.charAt(0));
+      const amount = Number(line.slice(1));
+      return { direction, amount };
+    });
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const rotations = parseRotations(input);
   let currentPosition = STARTING_POSITION;
   let numberOfClicksAtPasswordPosition = 0;
 
@@ -65,9 +51,9 @@ const part1 = () => {
 
   return numberOfClicksAtPasswordPosition;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const rotations = parseRotations(input);
   let currentPosition = STARTING_POSITION;
   let numberOfClicksAtPasswordPosition = 0;
 
@@ -91,4 +77,5 @@ const part2 = () => {
 
   return numberOfClicksAtPasswordPosition;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

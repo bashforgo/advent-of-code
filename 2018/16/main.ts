@@ -1,12 +1,8 @@
-import { assertEquals } from "@std/assert";
 import { sumOf } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { mapMapValues } from "@utilities/mapMap.ts";
-import { test } from "@utilities/test.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const input = await getInput(2018, 16);
 
 type Registers = [number, number, number, number];
 type Instruction = [opcode: number, A: number, B: number, C: number];
@@ -17,7 +13,7 @@ interface Sample {
   after: Registers;
 }
 
-const parseInput = (input: string): [Sample[], Instruction[]] => {
+export const parseInput = (input: string): [Sample[], Instruction[]] => {
   const [samplesString, programString = ""] = input.split("\n\n\n\n");
 
   const samples = samplesString
@@ -53,26 +49,7 @@ const parseInput = (input: string): [Sample[], Instruction[]] => {
   return [samples, program];
 };
 
-{
-  const example = `\
-Before: [3, 2, 1, 1]
-9 2 1 2
-After:  [3, 2, 2, 1]
-`;
-  test("parseInput(example)", () => {
-    const [samples, program] = parseInput(example);
-    assertEquals(samples, [
-      {
-        before: [3, 2, 1, 1],
-        instruction: [9, 2, 1, 2],
-        after: [3, 2, 2, 1],
-      },
-    ]);
-    assertEquals(program, []);
-  });
-}
-
-enum Opcode {
+export enum Opcode {
   addr = "addr",
   addi = "addi",
   mulr = "mulr",
@@ -164,35 +141,20 @@ const doesOperationMatchSample = (
   return output.every((value, index) => value === after[index]);
 };
 
-function* possibleOpcodesForSample(sample: Sample) {
+export function* possibleOpcodesForSample(sample: Sample) {
   yield* opcodes
     .values()
     .filter((opcode) => doesOperationMatchSample(operations[opcode], sample))
     .map((opcode) => opcode);
 }
 
-{
-  const [[example]] = parseInput(`\
-Before: [3, 2, 1, 1]
-9 2 1 2
-After:  [3, 2, 2, 1]
-`);
-  test("possibleOpcodesForSample(example)", () => {
-    assertEquals(
-      [...possibleOpcodesForSample(example)],
-      [Opcode.addi, Opcode.mulr, Opcode.seti],
-    );
-  });
-}
-
-const part1 = () => {
+export const part1 = (input: string) => {
   const [samples] = parseInput(input);
 
   return samples.filter(
     (sample) => sumOf(possibleOpcodesForSample(sample).take(3), () => 1) >= 3,
   ).length;
 };
-console.log(part1());
 
 const computePossibleOpcodes = (
   samples: Sample[],
@@ -226,7 +188,7 @@ const interpret = (
   return registers;
 };
 
-const part2 = () => {
+export const part2 = (input: string) => {
   const [samples, program] = parseInput(input);
   const opcodeNumberToPossibleOpcodes = computePossibleOpcodes(samples);
   const opcodeNumberToOpcode = new Map<number, Opcode>();
@@ -252,4 +214,5 @@ const part2 = () => {
   const [_0] = interpret(opcodeNumberToOperation, program);
   return _0;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

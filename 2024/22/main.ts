@@ -1,20 +1,10 @@
 import { maxBy, slidingWindows, sumOf, unzip } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-1
-2
-3
-2024
-`
-  : await getInput(2024, 22);
-
-const buyers = input.trim().split("\n").map(BigInt);
+const parseBuyers = (input: string) => input.trim().split("\n").map(BigInt);
 
 function* secretGenerator(initialSecret: bigint): Generator<bigint> {
   let secret = initialSecret;
@@ -43,9 +33,12 @@ function* secretGenerator(initialSecret: bigint): Generator<bigint> {
   }
 }
 
-console.log(
-  sumOf(buyers, (b) => Number(secretGenerator(b).drop(2000).next().value)),
-);
+export const part1 = (input: string) => {
+  const buyers = parseBuyers(input);
+  return sumOf(buyers, (b) =>
+    Number(secretGenerator(b).drop(2000).next().value),
+  );
+};
 
 function* getPrices(
   initialSecret: bigint,
@@ -62,30 +55,33 @@ function* getPrices(
   }
 }
 
-const buyersPatternToPriceMap = buyers.map((b) => {
-  const patternToPriceMap = new ObjectMap<number[], number>();
-  const prices = Array.from(getPrices(b).take(2000));
-  for (const pattern of slidingWindows(prices, 4)) {
-    const [pricePattern, changePattern] = unzip(pattern);
-    if (patternToPriceMap.has(changePattern)) continue;
-    patternToPriceMap.set(changePattern, pricePattern.at(-1) ?? throw_());
-  }
-  return patternToPriceMap;
-});
+export const part2 = (input: string) => {
+  const buyers = parseBuyers(input);
 
-const allPriceChangePatterns = ObjectSet.from(
-  Iterator.from(buyersPatternToPriceMap).flatMap((m) => m.keys()),
-);
+  const buyersPatternToPriceMap = buyers.map((b) => {
+    const patternToPriceMap = new ObjectMap<number[], number>();
+    const prices = Array.from(getPrices(b).take(2000));
+    for (const pattern of slidingWindows(prices, 4)) {
+      const [pricePattern, changePattern] = unzip(pattern);
+      if (patternToPriceMap.has(changePattern)) continue;
+      patternToPriceMap.set(changePattern, pricePattern.at(-1) ?? throw_());
+    }
+    return patternToPriceMap;
+  });
 
-const sellsByPattern = new ObjectMap<number[], number>();
-for (const pattern of allPriceChangePatterns) {
-  sellsByPattern.set(
-    pattern,
-    sumOf(buyersPatternToPriceMap, (m) => m.get(pattern) ?? 0),
+  const allPriceChangePatterns = ObjectSet.from(
+    Iterator.from(buyersPatternToPriceMap).flatMap((m) => m.keys()),
   );
-}
-console.log(sellsByPattern);
 
-const [bestPattern, sells] =
-  maxBy(sellsByPattern, ([, sells]) => sells) ?? throw_();
-console.log(bestPattern, sells);
+  const sellsByPattern = new ObjectMap<number[], number>();
+  for (const pattern of allPriceChangePatterns) {
+    sellsByPattern.set(
+      pattern,
+      sumOf(buyersPatternToPriceMap, (m) => m.get(pattern) ?? 0),
+    );
+  }
+  const [, sells] = maxBy(sellsByPattern, ([, sells]) => sells) ?? throw_();
+  return sells;
+};
+
+await run(import.meta, { part1, part2 });

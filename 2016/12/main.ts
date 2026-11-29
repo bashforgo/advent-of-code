@@ -1,21 +1,7 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-cpy 41 a
-inc a
-inc a
-dec a
-jnz a 2
-dec a
-`
-  : await getInput(2016, 12);
-
-const lines = input.trim().split("\n");
 
 enum InstructionType {
   cpy = "cpy",
@@ -30,32 +16,35 @@ type Instruction =
   | { type: InstructionType.dec; x: string }
   | { type: InstructionType.jnz; x: string | number; y: number };
 
-const instructions = lines.map((line): Instruction => {
-  const match =
-    line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
-    line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
-    line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>-?\d+)/) ??
+const parseInstructions = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line): Instruction => {
+    const match =
+      line.match(/(?<type>cpy) (?<x>[a-d]|-?\d+) (?<y>[a-d])/) ??
+      line.match(/(?<type>inc|dec) (?<x>[a-d])/) ??
+      line.match(/(?<type>jnz) (?<x>[a-d]|-?\d+) (?<y>-?\d+)/) ??
+      unreachable();
+
+    const { type, x, y } = match.groups ?? throw_();
+
+    switch (toEnum(InstructionType, type)) {
+      case InstructionType.cpy:
+        return {
+          type: InstructionType.cpy,
+          x: ((nx) => (Number.isNaN(nx) ? x : nx))(Number(x)),
+          y,
+        };
+      case InstructionType.inc:
+        return { type: InstructionType.inc, x };
+      case InstructionType.dec:
+        return { type: InstructionType.dec, x };
+      case InstructionType.jnz:
+        return { type: InstructionType.jnz, x, y: Number(y) };
+    }
+
     unreachable();
-
-  const { type, x, y } = match.groups ?? throw_();
-
-  switch (toEnum(InstructionType, type)) {
-    case InstructionType.cpy:
-      return {
-        type: InstructionType.cpy,
-        x: ((nx) => (Number.isNaN(nx) ? x : nx))(Number(x)),
-        y,
-      };
-    case InstructionType.inc:
-      return { type: InstructionType.inc, x };
-    case InstructionType.dec:
-      return { type: InstructionType.dec, x };
-    case InstructionType.jnz:
-      return { type: InstructionType.jnz, x, y: Number(y) };
-  }
-
-  unreachable();
-});
+  });
+};
 
 const interpret = (
   instructions: Instruction[],
@@ -97,12 +86,12 @@ const interpret = (
 
   return registers;
 };
-const part1 = () => {
-  return interpret(instructions).a;
+export const part1 = (input: string) => {
+  return interpret(parseInstructions(input)).a;
 };
-console.log(part1());
 
-const part2 = () => {
-  return interpret(instructions, { c: 1 }).a;
+export const part2 = (input: string) => {
+  return interpret(parseInstructions(input), { c: 1 }).a;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

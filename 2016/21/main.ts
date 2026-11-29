@@ -1,22 +1,6 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-swap position 4 with position 0
-swap letter d with letter b
-reverse positions 0 through 4
-rotate left 1 step
-move position 1 to position 4
-move position 3 to position 0
-rotate based on position of letter b
-rotate based on position of letter d
-`
-  : await getInput(2016, 21);
-
-const lines = input.trim().split("\n");
 
 enum OperationType {
   SwapPosition = "SwapPosition",
@@ -37,71 +21,74 @@ type Operation =
   | { type: OperationType.Reverse; x: number; y: number }
   | { type: OperationType.Move; x: number; y: number };
 
-const operations = lines.map((line): Operation => {
-  let match: RegExpMatchArray | null;
+const parseOperations = (input: string) => {
+  const lines = input.trim().split("\n");
+  return lines.map((line): Operation => {
+    let match: RegExpMatchArray | null;
 
-  match = line.match(/^swap position (?<x>\d+) with position (?<y>\d+)$/);
-  if (match != null) {
-    return {
-      type: OperationType.SwapPosition,
-      x: Number((match.groups ?? throw_()).x),
-      y: Number((match.groups ?? throw_()).y),
-    };
-  }
+    match = line.match(/^swap position (?<x>\d+) with position (?<y>\d+)$/);
+    if (match != null) {
+      return {
+        type: OperationType.SwapPosition,
+        x: Number((match.groups ?? throw_()).x),
+        y: Number((match.groups ?? throw_()).y),
+      };
+    }
 
-  match = line.match(/^swap letter (?<x>\w) with letter (?<y>\w)$/);
-  if (match != null) {
-    return {
-      type: OperationType.SwapLetter,
-      x: (match.groups ?? throw_()).x,
-      y: (match.groups ?? throw_()).y,
-    };
-  }
+    match = line.match(/^swap letter (?<x>\w) with letter (?<y>\w)$/);
+    if (match != null) {
+      return {
+        type: OperationType.SwapLetter,
+        x: (match.groups ?? throw_()).x,
+        y: (match.groups ?? throw_()).y,
+      };
+    }
 
-  match = line.match(/^rotate left (?<x>\d+) steps?$/);
-  if (match != null) {
-    return {
-      type: OperationType.RotateLeft,
-      x: Number((match.groups ?? throw_()).x),
-    };
-  }
+    match = line.match(/^rotate left (?<x>\d+) steps?$/);
+    if (match != null) {
+      return {
+        type: OperationType.RotateLeft,
+        x: Number((match.groups ?? throw_()).x),
+      };
+    }
 
-  match = line.match(/^rotate right (?<x>\d+) steps?$/);
-  if (match != null) {
-    return {
-      type: OperationType.RotateRight,
-      x: Number((match.groups ?? throw_()).x),
-    };
-  }
+    match = line.match(/^rotate right (?<x>\d+) steps?$/);
+    if (match != null) {
+      return {
+        type: OperationType.RotateRight,
+        x: Number((match.groups ?? throw_()).x),
+      };
+    }
 
-  match = line.match(/^rotate based on position of letter (?<x>\w)$/);
-  if (match != null) {
-    return {
-      type: OperationType.RotateBasedOnPosition,
-      x: (match.groups ?? throw_()).x,
-    };
-  }
+    match = line.match(/^rotate based on position of letter (?<x>\w)$/);
+    if (match != null) {
+      return {
+        type: OperationType.RotateBasedOnPosition,
+        x: (match.groups ?? throw_()).x,
+      };
+    }
 
-  match = line.match(/^reverse positions (?<x>\d+) through (?<y>\d+)$/);
-  if (match != null) {
-    return {
-      type: OperationType.Reverse,
-      x: Number((match.groups ?? throw_()).x),
-      y: Number((match.groups ?? throw_()).y),
-    };
-  }
+    match = line.match(/^reverse positions (?<x>\d+) through (?<y>\d+)$/);
+    if (match != null) {
+      return {
+        type: OperationType.Reverse,
+        x: Number((match.groups ?? throw_()).x),
+        y: Number((match.groups ?? throw_()).y),
+      };
+    }
 
-  match = line.match(/^move position (?<x>\d+) to position (?<y>\d+)$/);
-  if (match != null) {
-    return {
-      type: OperationType.Move,
-      x: Number((match.groups ?? throw_()).x),
-      y: Number((match.groups ?? throw_()).y),
-    };
-  }
+    match = line.match(/^move position (?<x>\d+) to position (?<y>\d+)$/);
+    if (match != null) {
+      return {
+        type: OperationType.Move,
+        x: Number((match.groups ?? throw_()).x),
+        y: Number((match.groups ?? throw_()).y),
+      };
+    }
 
-  unreachable();
-});
+    unreachable();
+  });
+};
 
 const applySwapPosition = (s: string, x: number, y: number) => {
   const [start, end] = x < y ? [x, y] : [y, x];
@@ -171,16 +158,20 @@ const applyOperation = (s: string, operation: Operation) => {
   }
 };
 
-const part1 = () => {
-  const plaintext = DEBUG ? "abcde" : "abcdefgh";
+interface Part1Options {
+  plaintext?: string;
+}
 
+export const part1 = (
+  input: string,
+  { plaintext = "abcdefgh" }: Part1Options = {},
+) => {
   let result = plaintext;
-  for (const operation of operations) {
+  for (const operation of parseOperations(input)) {
     result = applyOperation(result, operation);
   }
   return result;
 };
-console.log(part1());
 
 const reverseSwapPosition = (s: string, x: number, y: number) => {
   return applySwapPosition(s, x, y);
@@ -235,13 +226,19 @@ const reverseOperation = (s: string, operation: Operation) => {
   }
 };
 
-const part2 = () => {
-  const scrambled = DEBUG ? "decab" : "fbgdceah";
+interface Part2Options {
+  scrambled?: string;
+}
 
+export const part2 = (
+  input: string,
+  { scrambled = "fbgdceah" }: Part2Options = {},
+) => {
   let result = scrambled;
-  for (const operation of operations.toReversed()) {
+  for (const operation of parseOperations(input).toReversed()) {
     result = reverseOperation(result, operation);
   }
   return result;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

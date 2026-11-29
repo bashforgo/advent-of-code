@@ -1,18 +1,7 @@
 import { unreachable } from "@std/assert";
-import { getInput } from "@utilities/getInput.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { range } from "@utilities/range.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-s1,x3/4,pe/b
-`
-  : await getInput(2017, 16);
-
-const initialPrograms = DEBUG
-  ? "abcde".split("")
-  : "abcdefghijklmnop".split("");
+import { run } from "@utilities/solution.ts";
 
 enum MoveType {
   Spin = "s",
@@ -25,27 +14,28 @@ type Move =
   | { type: MoveType.Exchange; a: number; b: number }
   | { type: MoveType.Partner; a: string; b: string };
 
-const moves: Move[] = input.split(",").map((move) => {
-  const match =
-    move.match(/(?<type>s)(?<x>\d+)/) ??
-    move.match(/(?<type>x)(?<a>\d+)\/(?<b>\d+)/) ??
-    move.match(/(?<type>p)(?<a>\w+)\/(?<b>\w+)/) ??
-    unreachable();
+const parseMoves = (input: string): Move[] =>
+  input.split(",").map((move) => {
+    const match =
+      move.match(/(?<type>s)(?<x>\d+)/) ??
+      move.match(/(?<type>x)(?<a>\d+)\/(?<b>\d+)/) ??
+      move.match(/(?<type>p)(?<a>\w+)\/(?<b>\w+)/) ??
+      unreachable();
 
-  switch (match.groups?.type) {
-    case MoveType.Spin:
-      return { type: MoveType.Spin, x: Number(match.groups.x) };
-    case MoveType.Exchange:
-      return {
-        type: MoveType.Exchange,
-        a: Number(match.groups.a),
-        b: Number(match.groups.b),
-      };
-    case MoveType.Partner:
-      return { type: MoveType.Partner, a: match.groups.a, b: match.groups.b };
-  }
-  unreachable();
-});
+    switch (match.groups?.type) {
+      case MoveType.Spin:
+        return { type: MoveType.Spin, x: Number(match.groups.x) };
+      case MoveType.Exchange:
+        return {
+          type: MoveType.Exchange,
+          a: Number(match.groups.a),
+          b: Number(match.groups.b),
+        };
+      case MoveType.Partner:
+        return { type: MoveType.Partner, a: match.groups.a, b: match.groups.b };
+    }
+    unreachable();
+  });
 
 const applyMove = (programs: string[], move: Move): void => {
   switch (move.type) {
@@ -69,16 +59,23 @@ const applyMove = (programs: string[], move: Move): void => {
   }
 };
 
-const part1 = () => {
-  const programs = [...initialPrograms];
+interface Options {
+  initialPrograms?: string;
+}
+
+export const part1 = (
+  input: string,
+  { initialPrograms = "abcdefghijklmnop" }: Options = {},
+) => {
+  const moves = parseMoves(input);
+  const programs = initialPrograms.split("");
   for (const move of moves) {
     applyMove(programs, move);
   }
   return programs.join("");
 };
-console.log(part1());
 
-const computeCycleSize = (programs: string[]): number => {
+const computeCycleSize = (programs: string[], moves: Move[]): number => {
   const seen = ObjectSet.from([programs]);
   while (true) {
     for (const move of moves) {
@@ -89,9 +86,13 @@ const computeCycleSize = (programs: string[]): number => {
   }
 };
 
-const part2 = () => {
-  const programs = [...initialPrograms];
-  const cycleSize = computeCycleSize(programs);
+export const part2 = (
+  input: string,
+  { initialPrograms = "abcdefghijklmnop" }: Options = {},
+) => {
+  const moves = parseMoves(input);
+  const programs = initialPrograms.split("");
+  const cycleSize = computeCycleSize(programs, moves);
   const remaining = 1_000_000_000 % cycleSize;
   for (const _ of range(1, remaining)) {
     for (const move of moves) {
@@ -100,4 +101,5 @@ const part2 = () => {
   }
   return programs.join("");
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

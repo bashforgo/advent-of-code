@@ -1,20 +1,8 @@
 import { unreachable } from "@std/assert";
 import { maxBy } from "@std/collections";
-import { getInput } from "@utilities/getInput.ts";
 import { identity } from "@utilities/identity.ts";
+import { run } from "@utilities/solution.ts";
 import { toEnum } from "@utilities/toEnum.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-b inc 5 if a > 1
-a inc 1 if b < 5
-c dec -10 if a >= 1
-c inc -20 if c == 10
-`
-  : await getInput(2017, 8);
-
-const lines = input.trim().split("\n");
 
 enum OperationType {
   inc = "inc",
@@ -43,31 +31,34 @@ interface Operation {
   condition: Condition;
 }
 
-const operations: Operation[] = lines.map((line) => {
-  const match =
-    line.match(
-      /(?<register>\w+) (?<type>inc|dec) (?<value>-?\d+) if (?<conditionRegister>\w+) (?<comparison>[><=!]+) (?<conditionValue>-?\d+)/,
-    ) ?? unreachable();
+const parseOperations = (input: string): Operation[] => {
+  const lines = input.trim().split("\n");
+  return lines.map((line) => {
+    const match =
+      line.match(
+        /(?<register>\w+) (?<type>inc|dec) (?<value>-?\d+) if (?<conditionRegister>\w+) (?<comparison>[><=!]+) (?<conditionValue>-?\d+)/,
+      ) ?? unreachable();
 
-  const {
-    register,
-    type,
-    value,
-    conditionRegister,
-    comparison,
-    conditionValue,
-  } = match.groups ?? unreachable();
-  return {
-    register,
-    type: toEnum(OperationType, type),
-    value: Number(value),
-    condition: {
-      register: conditionRegister,
-      comparison: toEnum(ComparisonType, comparison),
-      value: Number(conditionValue),
-    },
-  };
-});
+    const {
+      register,
+      type,
+      value,
+      conditionRegister,
+      comparison,
+      conditionValue,
+    } = match.groups ?? unreachable();
+    return {
+      register,
+      type: toEnum(OperationType, type),
+      value: Number(value),
+      condition: {
+        register: conditionRegister,
+        comparison: toEnum(ComparisonType, comparison),
+        value: Number(conditionValue),
+      },
+    };
+  });
+};
 
 function* interpret(operations: Operation[]) {
   const registers: Record<string, number> = {};
@@ -117,14 +108,16 @@ function* interpret(operations: Operation[]) {
   }
 }
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const operations = parseOperations(input);
   const registers = interpret(operations).reduce((_, x) => x, {});
   return maxBy(Object.values(registers), identity);
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const operations = parseOperations(input);
   const allValues = interpret(operations).flatMap((r) => Object.values(r));
   return maxBy(allValues, identity);
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

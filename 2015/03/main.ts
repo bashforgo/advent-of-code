@@ -1,33 +1,29 @@
 import { ObjectSet } from "@utilities/ObjectSet.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { Direction } from "@utilities/grid/Direction.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
+import { run } from "@utilities/solution.ts";
 
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-^v^v^v^v^v
-`
-  : await getInput(2015, 3);
-const directions = input
-  .trim()
-  .split("")
-  .map((char) => {
-    switch (char) {
-      case "^":
-        return Direction.North;
-      case ">":
-        return Direction.East;
-      case "v":
-        return Direction.South;
-      case "<":
-        return Direction.West;
-    }
-    throw new Error();
-  });
+const parseDirections = (input: string) =>
+  input
+    .trim()
+    .split("")
+    .map((char) => {
+      switch (char) {
+        case "^":
+          return Direction.North;
+        case ">":
+          return Direction.East;
+        case "v":
+          return Direction.South;
+        case "<":
+          return Direction.West;
+      }
+      throw new Error();
+    });
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const directions = parseDirections(input);
   let current = point(0, 0);
   const visited = ObjectSet.from([current]);
 
@@ -38,9 +34,9 @@ const part1 = () => {
 
   return visited.size;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const directions = parseDirections(input);
   const current = [point(0, 0), point(0, 0)];
   const visited = ObjectSet.from(current);
 
@@ -51,4 +47,5 @@ const part2 = () => {
 
   return visited.size;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });

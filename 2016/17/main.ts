@@ -1,6 +1,5 @@
 import { memoize } from "@std/cache";
 import { aStar } from "@utilities/aStar.ts";
-import { getInput } from "@utilities/getInput.ts";
 import { Direction, directions } from "@utilities/grid/Direction.ts";
 import { getAdjacentPoint } from "@utilities/grid/getAdjacentPoint.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
@@ -8,20 +7,12 @@ import { isInBoundsRaw } from "@utilities/grid/isInBounds.ts";
 import { isSamePoint } from "@utilities/grid/isSamePoint.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { md5 } from "@utilities/md5.ts";
+import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
-
-const DEBUG = false;
-const input = DEBUG
-  ? `\
-ulqzkmiv
-`
-  : await getInput(2016, 17);
 
 const [width, height] = [4, 4];
 const start = point(0, 0);
 const goal = point(3, 3);
-
-const passcode = input.trim();
 
 const memoizedMd5 = memoize(md5);
 
@@ -64,7 +55,9 @@ const isAbleToMoveInDirection = (
   return openDoorCharacters.has(hashCharacter);
 };
 
-const part1 = () => {
+export const part1 = (input: string) => {
+  const passcode = input.trim();
+
   interface State {
     position: Point;
     steps: string;
@@ -90,9 +83,10 @@ const part1 = () => {
 
   return (path.at(-1) ?? throw_()).steps;
 };
-console.log(part1());
 
-const part2 = () => {
+export const part2 = (input: string) => {
+  const passcode = input.trim();
+
   interface State {
     position: Point;
     steps: string;
@@ -118,4 +112,5 @@ const part2 = () => {
 
   return (path.at(-1) ?? throw_()).steps.length;
 };
-console.log(part2());
+
+await run(import.meta, { part1, part2 });
