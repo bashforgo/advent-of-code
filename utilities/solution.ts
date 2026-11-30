@@ -1,10 +1,5 @@
 import { getInput } from "@utilities/getInput.ts";
 
-/**
- * A part takes the raw puzzle input and an optional options object. Options
- * hold the parameters that differ between the examples and the real puzzle
- * (grid sizes, step counts, …); their defaults are the real puzzle's values.
- */
 export type Part<Options extends object = never> = (
   input: string,
   options?: Options,
@@ -18,14 +13,12 @@ export interface Solution {
 export const parts = ["part1", "part2"] as const;
 export type PartName = (typeof parts)[number];
 
-/** Year and day of the solution in `<year>/<day>/`. */
 export const getYearDay = (dir: string): [year: number, day: number] => {
   const match = /(\d{4})\/(\d{2})\/?$/.exec(dir);
   if (match == null) throw new Error(`Not a solution directory: ${dir}`);
   return [Number(match[1]), Number(match[2])];
 };
 
-/** The puzzle input for the solution in `meta.dir`. */
 export const getInputFor = (meta: ImportMeta): Promise<string> =>
   getInput(...getYearDay(meta.dir));
 
@@ -34,17 +27,6 @@ export type Answers<S extends Solution> = {
     ReturnType<NonNullable<S[K]>>
   >;
 };
-
-/**
- * The answers for the solution in `meta.dir`, from `@answers/<year>/<day>.ts`
- * (`.answers/` is a separate private repo; Advent of Code asks not to publish
- * answers). `S` (the solution module's type) types the answers.
- *
- * ```ts
- * const { part1Answer, part2Answer } =
- *   await getAnswersFor<typeof import("./main.ts")>(import.meta);
- * ```
- */
 export const getAnswersFor = async <S extends Solution>(
   meta: ImportMeta,
 ): Promise<Answers<S>> => {
@@ -53,19 +35,6 @@ export const getAnswersFor = async <S extends Solution>(
   return (await import(path)) as Answers<S>;
 };
 
-/**
- * When the calling module is the entry point, solves the puzzle input and
- * prints the answers; otherwise does nothing.
- *
- * ```ts
- * export const part1 = (input: string) => …;
- * export const part2 = (input: string) => …;
- *
- * await run(import.meta, { part1, part2 });
- * ```
- *
- * `bun ./<year>/<day>/main.ts [1|2]` runs both parts or only the given one.
- */
 export const run = async (
   meta: ImportMeta,
   solution: Solution,

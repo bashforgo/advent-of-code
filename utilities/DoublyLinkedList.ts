@@ -24,7 +24,6 @@ export class DoublyLinkedList<T> {
   size = 0;
 
   constructor() {
-    // `next` is set right after `tail` exists.
     const head = { value: Head, prev: null } as HeadNode<T>;
     const tail: TailNode<T> = { value: Tail, prev: head, next: null };
     head.next = tail;

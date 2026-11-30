@@ -59,6 +59,14 @@ bun fmt        # format (Prettier-style, respects .editorconfig)
 
 ## Scripts
 
+### `startDay`
+
+Scaffold `<year>/<day>/main.ts`, `main.test.ts` and `.answers/<year>/<day>.ts` (existing files are kept) and fetch the input. Outputs the paths of `main.ts` and `main.test.ts`, so it composes with `getTask`:
+
+```sh
+code -r $(bun run --silent getTask <year> <day>) $(bun run --silent startDay <year> <day>)
+```
+
 ### `getTask`
 
 Download and save the task as markdown for the given year and day. Outputs the path to the saved file.
@@ -69,7 +77,7 @@ bun run getTask <year> <day>
 
 ### `submit`
 
-Submit the answer for the given year, day and level (part). Without an answer, it is computed by the solution.
+Submit the answer for the given year, day and level (part). Without an answer, it is computed by the solution, and when it is accepted, it is recorded in `.answers/<year>/<day>.ts`.
 
 ```sh
 bun run submit <year> <day> <level> [answer]

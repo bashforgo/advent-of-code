@@ -20,7 +20,6 @@ const taskResponse = await fetchAdventOfCode(`/${year}/day/${day}`);
 const taskHtml = await taskResponse.text();
 
 const taskDocument = new DOMParser().parseFromString(taskHtml, "text/html");
-// linkedom's typings return `unknown` elements.
 const articles = taskDocument.querySelectorAll("article") as Iterable<{
   outerHTML: string;
 }>;

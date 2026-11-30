@@ -42,6 +42,5 @@ const readCache = async (year: number, day: number) => {
 };
 
 const writeCache = async (year: number, day: number, input: string) => {
-  // Bun.write creates missing parent directories.
   await Bun.write(getCachePath(year, day), input);
 };

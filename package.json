@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "getTask": "bun ./scripts/getTask/main.ts",
+    "startDay": "bun ./scripts/startDay/main.ts",
     "submit": "bun ./scripts/submit/main.ts",
     "lint": "eslint ."
   },

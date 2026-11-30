@@ -74,7 +74,6 @@ const simulate = (inputWires: (readonly [string, number])[], gates: Gate[]) => {
     return result;
   }
 
-  /** The number formed by the wires that start with `prefix`. */
   const getNumber = (prefix: string) => {
     const wires = wireMap.keys().filter((id) => id.startsWith(prefix));
     return parseInt(
