@@ -23,25 +23,25 @@ import { run } from "@utilities/solution.ts";
 
 const parseInput = (input: string) => {
   const lines = input.trim().split("\\n");
-  return { lines };
+  return {};
 };
 
 export const part1 = (input: string) => {
-  const { lines } = parseInput(input);
-  return lines.length;
+  const {} = parseInput(input);
+  return 0x70D0;
 };
 
 export const part2 = (input: string) => {
-  const { lines } = parseInput(input);
-  return lines.length;
+  const {} = parseInput(input);
+  return 0x70D0;
 };
 
 await run(import.meta, { part1, part2 });
 `;
 
 const testTemplate = `\
-import { describe, expect, test } from "bun:test";
 import { getAnswersFor, getInputFor } from "@utilities/solution.ts";
+import { describe, expect, test } from "bun:test";
 import { part1, part2 } from "./main.ts";
 
 const { part1Answer, part2Answer } =
@@ -54,7 +54,7 @@ describe("part1", () => {
   test("example", () => {
     expect(part1(example)).toBe(0);
   });
-  test("input", async () => {
+  test.skip("input", async () => {
     expect(part1(await getInputFor(import.meta))).toBe(part1Answer);
   });
 });
@@ -63,7 +63,7 @@ describe("part2", () => {
   test("example", () => {
     expect(part2(example)).toBe(0);
   });
-  test("input", async () => {
+  test.skip("input", async () => {
     expect(part2(await getInputFor(import.meta))).toBe(part2Answer);
   });
 });
