@@ -1,0 +1,217 @@
+import { dedent } from "@std/text/unstable-dedent";
+import { getAnswersFor, getInputFor } from "@utilities/solution.ts";
+import { describe, expect, test } from "bun:test";
+import { part1, part2 } from "./main.ts";
+
+const { part1Answer, part2Answer } = await getAnswersFor<
+  typeof import("./main.ts")
+>(import.meta);
+
+describe("part1", () => {
+  test.each([
+    [
+      dedent`\
+      #...#
+      .....
+      .....
+      .....
+      #...#
+      `,
+      1,
+    ],
+    [
+      dedent`\
+      .#..#
+      .....
+      .....
+      .#..#
+      .....
+      `,
+      1,
+    ],
+    [
+      dedent`\
+      .....
+      .....
+      .##..
+      .##..
+      .....
+      `,
+      1,
+    ],
+    [
+      dedent`\
+      #.###
+      .##.#
+      ##.##
+      .#.#.
+      .##.#
+      `,
+      1,
+    ],
+    [
+      dedent`\
+      #..#
+      .##.
+      .##.
+      #..#
+      `,
+      2,
+    ],
+    [
+      dedent`\
+      #...#
+      .....
+      ..#.#
+      .....
+      #.#.#
+      `,
+      2,
+    ],
+    [
+      dedent`\
+      #...#..
+      .......
+      ..#...#
+      .......
+      #...#..
+      .......
+      ..#...#
+      `,
+      2,
+    ],
+    [
+      dedent`\
+      .##..
+      .##.#
+      .....
+      #.##.
+      ..##.
+      `,
+      2,
+    ],
+    [
+      dedent`\
+      #.#.#
+      .....
+      #.#.#
+      .....
+      #.#.#
+      `,
+      5,
+    ],
+    [
+      dedent`\
+      #####
+      #####
+      #####
+      #####
+      #####
+      `,
+      30,
+    ],
+  ])("example", (example, expected) => {
+    expect(part1(example)).toBe(expected);
+  });
+  test("input", async () => {
+    expect(part1(await getInputFor(import.meta))).toBe(part1Answer);
+  });
+});
+
+describe("part2", () => {
+  test.each([
+    [
+      dedent`\
+      #...#
+      .....
+      .....
+      .....
+      #...#
+      `,
+      1,
+    ],
+    [
+      dedent`\
+      .#...
+      ....#
+      .....
+      #....
+      ...#.
+      `,
+      1,
+    ],
+    [
+      dedent`\
+      ..#..
+      .....
+      #...#
+      .....
+      ..#..
+      `,
+      1,
+    ],
+    [
+      dedent`\
+      ....#..
+      .......
+      #......
+      .......
+      ......#
+      .......
+      ..#....
+      `,
+      1,
+    ],
+    [
+      dedent`\
+      #..#..#
+      .......
+      .......
+      #..#..#
+      .......
+      .......
+      #..#..#
+      `,
+      6,
+    ],
+    [
+      dedent`\
+      ..#....
+      ....#..
+      .#....#
+      ...#...
+      #....#.
+      ..#....
+      ....#..
+      `,
+      6,
+    ],
+    [
+      dedent`\
+      #.###
+      .##.#
+      ##.##
+      .#.#.
+      .##.#
+      `,
+      5,
+    ],
+    [
+      dedent`\
+      #######
+      #######
+      #######
+      #######
+      #######
+      #######
+      #######
+      `,
+      196,
+    ],
+  ])("example", (example, expected) => {
+    expect(part2(example)).toBe(expected);
+  });
+  test("input", async () => {
+    expect(part2(await getInputFor(import.meta))).toBe(part2Answer);
+  });
+});
