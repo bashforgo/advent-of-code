@@ -1,4 +1,5 @@
-import { dijkstras, getNumberOfPaths, getPath } from "@utilities/dijkstras.ts";
+import { dijkstras } from "@utilities/dijkstras.ts";
+import { getNumberOfPaths, getPath } from "@utilities/paths.ts";
 import { run } from "@utilities/solution.ts";
 
 const OUT = "out";

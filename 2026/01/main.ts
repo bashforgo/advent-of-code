@@ -1,7 +1,7 @@
 import { sortBy } from "@std/collections";
-import { countBy } from "@utilities/countBy";
-import { identity } from "@utilities/identity";
-import { productOf } from "@utilities/productOf";
+import { countBy } from "@utilities/countBy.ts";
+import { identity } from "@utilities/identity.ts";
+import { productOf } from "@utilities/productOf.ts";
 import { run } from "@utilities/solution.ts";
 
 const parseInput = (input: string) => {

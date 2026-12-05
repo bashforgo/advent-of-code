@@ -1,10 +1,11 @@
 import { sumOf } from "@std/collections";
-import { dijkstras, getPath } from "@utilities/dijkstras.ts";
+import { bfs } from "@utilities/bfs.ts";
 import { getAdjacentPointsInBounds } from "@utilities/grid/getAdjacentPoints.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
 import { Grid } from "@utilities/grid/Grid.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
+import { getPath } from "@utilities/paths.ts";
 import { run } from "@utilities/solution.ts";
 
 enum Tile {
@@ -39,13 +40,10 @@ const getNoCheatPath = (input: string) => {
     return point(lines[y].indexOf("E"), y);
   })();
 
-  const noCheatResult = dijkstras(
-    start,
-    (point) =>
-      getAdjacentPointsInBounds(map, point).filter(
-        (point) => getPoint(map, point) === Tile.Empty,
-      ),
-    () => 1,
+  const noCheatResult = bfs(start, (point) =>
+    getAdjacentPointsInBounds(map, point).filter(
+      (point) => getPoint(map, point) === Tile.Empty,
+    ),
   );
   const noCheatPath = getPath(end, noCheatResult.previous);
 

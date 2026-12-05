@@ -1,5 +1,5 @@
 import { minBy, slidingWindows, sumOf } from "@std/collections";
-import { dijkstras, getPaths } from "@utilities/dijkstras.ts";
+import { bfs } from "@utilities/bfs.ts";
 import { Direction } from "@utilities/grid/Direction.ts";
 import { directionFromAdjacent } from "@utilities/grid/directionFromAdjacent.ts";
 import { getAdjacentPointsInBounds } from "@utilities/grid/getAdjacentPoints.ts";
@@ -8,6 +8,7 @@ import { Grid } from "@utilities/grid/Grid.ts";
 import { point } from "@utilities/grid/Point.ts";
 import { identity } from "@utilities/identity.ts";
 import { ObjectMap } from "@utilities/ObjectMap.ts";
+import { getPaths } from "@utilities/paths.ts";
 import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { toEnum } from "@utilities/toEnum.ts";
@@ -46,14 +47,13 @@ const numberPadPaths = new ObjectMap<
   Direction[][]
 >();
 for (const from of Object.values(NumberPadKey)) {
-  const { previous } = dijkstras(
+  const { previous } = bfs(
     numberPadKeyToPoint.get(from) ?? throw_(),
     (current) => {
       return getAdjacentPointsInBounds(numberPad, current).filter(
         (point) => getPoint(numberPad, point) != null,
       );
     },
-    () => 1,
   );
   for (const to of Object.values(NumberPadKey)) {
     const result: Direction[][] = [];
@@ -100,14 +100,13 @@ const directionalPadPaths = new ObjectMap<
 >();
 
 for (const from of Object.values(DirectionalPadKey)) {
-  const { previous } = dijkstras(
+  const { previous } = bfs(
     directionalPadKeyToPoint.get(from) ?? throw_(),
     (current) => {
       return getAdjacentPointsInBounds(directionalPad, current).filter(
         (point) => getPoint(directionalPad, point) != null,
       );
     },
-    () => 1,
   );
   for (const to of Object.values(DirectionalPadKey)) {
     const result: Direction[][] = [];

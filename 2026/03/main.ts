@@ -1,20 +1,20 @@
-import { addPoints } from "@utilities/grid/addPoints";
-import { comparePoints } from "@utilities/grid/comparePoints";
-import { Direction } from "@utilities/grid/Direction";
-import { getManhattanDistance } from "@utilities/grid/getManhattanDistance";
-import { getPoint } from "@utilities/grid/getPoint";
-import { getPointsInDirectionInBounds } from "@utilities/grid/getPointsInDirection";
-import { Grid } from "@utilities/grid/Grid";
-import { gridEntries } from "@utilities/grid/gridEntries";
-import { isInBounds } from "@utilities/grid/isInBounds";
-import { mapGrid } from "@utilities/grid/mapGrid";
-import { moveBy } from "@utilities/grid/moveBy";
-import { Point, point } from "@utilities/grid/Point";
-import { subGridPoints } from "@utilities/grid/subGrid";
-import { ObjectSet } from "@utilities/ObjectSet";
+import { addPoints } from "@utilities/grid/addPoints.ts";
+import { comparePoints } from "@utilities/grid/comparePoints.ts";
+import { Direction } from "@utilities/grid/Direction.ts";
+import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
+import { getPoint } from "@utilities/grid/getPoint.ts";
+import { getPointsInDirectionInBounds } from "@utilities/grid/getPointsInDirection.ts";
+import { Grid } from "@utilities/grid/Grid.ts";
+import { gridEntries } from "@utilities/grid/gridEntries.ts";
+import { isInBounds } from "@utilities/grid/isInBounds.ts";
+import { mapGrid } from "@utilities/grid/mapGrid.ts";
+import { moveBy } from "@utilities/grid/moveBy.ts";
+import { Point, point } from "@utilities/grid/Point.ts";
+import { subGridPoints } from "@utilities/grid/subGrid.ts";
+import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { run } from "@utilities/solution.ts";
-import { throw_ } from "@utilities/throw";
-import { toEnum } from "@utilities/toEnum";
+import { throw_ } from "@utilities/throw.ts";
+import { toEnum } from "@utilities/toEnum.ts";
 
 enum Tile {
   Tree = "#",

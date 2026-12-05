@@ -1,10 +1,10 @@
 import { unreachable } from "@std/assert";
 import { sumOf } from "@std/collections";
-import { dijkstras } from "@utilities/dijkstras";
-import { identity } from "@utilities/identity";
-import { range } from "@utilities/range";
+import { bfs } from "@utilities/bfs.ts";
+import { identity } from "@utilities/identity.ts";
+import { range } from "@utilities/range.ts";
 import { run } from "@utilities/solution.ts";
-import { throw_ } from "@utilities/throw";
+import { throw_ } from "@utilities/throw.ts";
 
 export const parseInput = (input: string) => {
   const buttons = input.trim().split(" ").map(parseButton);
@@ -190,22 +190,15 @@ export const part1 = (input: string) => {
 export const part2 = (input: string) => {
   const { buttons } = parseInput(input);
 
-  interface State {
-    value: number;
-  }
-  const result = dijkstras<State>(
-    { value: 0 },
-    function* (state) {
-      for (const button of buttons) {
-        const nextValue = fancyMicrowave([button], state.value);
-        if (state.value === nextValue) continue;
-        yield { value: nextValue };
-      }
-    },
-    () => 1,
-  );
+  const result = bfs(0, function* (value) {
+    for (const button of buttons) {
+      const nextValue = fancyMicrowave([button], value);
+      if (value === nextValue) continue;
+      yield nextValue;
+    }
+  });
 
-  return sumOf(result.distances.keys(), (state) => state.value);
+  return sumOf(result.previous.keys(), identity);
 };
 
 await run(import.meta, { part1, part2 });

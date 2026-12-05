@@ -1,6 +1,6 @@
 import { sortBy } from "@std/collections";
 import { run } from "@utilities/solution.ts";
-import { throw_ } from "@utilities/throw";
+import { throw_ } from "@utilities/throw.ts";
 
 const parseInput = (input: string) => {
   const [line] = input.trim().split("\n");

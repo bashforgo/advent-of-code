@@ -1,7 +1,7 @@
 import { memoize } from "@std/cache";
 import { aStar } from "@utilities/aStar.ts";
+import { bfs } from "@utilities/bfs.ts";
 import { countSetBits } from "@utilities/countSetBits.ts";
-import { dijkstras } from "@utilities/dijkstras.ts";
 import { getAdjacentPoints } from "@utilities/grid/getAdjacentPoints.ts";
 import { getManhattanDistance } from "@utilities/grid/getManhattanDistance.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
@@ -45,8 +45,8 @@ export const part2 = (input: string) => {
     [steps]: number;
   }
 
-  const { distances } = dijkstras<State>(
-    { position: point(1, 1), [steps]: 0 },
+  const { previous } = bfs(
+    { position: point(1, 1), [steps]: 0 } satisfies State,
     (state) => {
       if (state[steps] >= 50) return [];
 
@@ -55,10 +55,9 @@ export const part2 = (input: string) => {
         .filter(({ x, y }) => !isWall(x, y))
         .map((position) => ({ position, [steps]: state[steps] + 1 }));
     },
-    () => 1,
   );
 
-  return distances.size;
+  return previous.size;
 };
 
 await run(import.meta, { part1, part2 });

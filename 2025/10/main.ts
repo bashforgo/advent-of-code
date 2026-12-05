@@ -1,5 +1,6 @@
 import { sumOf } from "@std/collections/sum-of";
-import { dijkstras, getPath } from "@utilities/dijkstras.ts";
+import { bfs } from "@utilities/bfs.ts";
+import { getPath } from "@utilities/paths.ts";
 import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 import { equalTo, solve } from "yalps";
@@ -52,16 +53,12 @@ const parseMachines = (input: string) =>
 
 export const part1 = (input: string) => {
   return sumOf(parseMachines(input), (machine) => {
-    const { previous } = dijkstras<Bitmask>(
-      asBitmask(0),
-      function* (state) {
-        if (state === machine.targetState) return;
-        for (const button of machine.buttonBitmasks) {
-          yield asBitmask(state ^ button);
-        }
-      },
-      () => 1,
-    );
+    const { previous } = bfs(asBitmask(0), function* (state) {
+      if (state === machine.targetState) return;
+      for (const button of machine.buttonBitmasks) {
+        yield asBitmask(state ^ button);
+      }
+    });
     const path = getPath(machine.targetState, previous);
     return path.length - 1;
   });
