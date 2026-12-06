@@ -1,6 +1,9 @@
 import { Grid } from "@utilities/grid/Grid.ts";
 import { point } from "@utilities/grid/Point.ts";
+import { addPoints } from "@utilities/grid/addPoints.ts";
 import { getPoint } from "@utilities/grid/getPoint.ts";
+import { multiplyPoint } from "@utilities/grid/multiplyPoint.ts";
+import { subtractPoints } from "@utilities/grid/subtractPoints.ts";
 import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
 
@@ -18,14 +21,14 @@ const parseMap = (input: string) => {
 
 export const part1 = (input: string) => {
   const { map, points, antennasByFrequency } = parseMap(input);
-  const part1Antinodes = points.filter(({ x, y }) => {
+  const part1Antinodes = points.filter((p) => {
     for (const [frequency, antennas] of antennasByFrequency) {
       for (const antenna of antennas) {
-        const dx = antenna.x - x;
-        const dy = antenna.y - y;
-        if (dx === 0 && dy === 0) continue;
+        const v = subtractPoints(antenna, p);
+        if (v.x === 0 && v.y === 0) continue;
 
-        const doubleDistance = point(x + dx * 2, y + dy * 2);
+        const doubleV = multiplyPoint(v, 2);
+        const doubleDistance = addPoints(p, doubleV);
         const isSameFrequencyDoubleDistance =
           getPoint(map, doubleDistance) === frequency;
         if (isSameFrequencyDoubleDistance) return true;
@@ -49,11 +52,11 @@ export const part2 = (input: string) => {
     antennasByFrequency.values().flatMap((antennas) => allPairs(antennas)),
   );
 
-  const part2AntinodeCoordinates = points.filter(({ x, y }) => {
+  const part2AntinodeCoordinates = points.filter((p) => {
     for (const [antenna1, antenna2] of frequencyLines) {
-      const intersectsLine =
-        (x - antenna1.x) * (antenna2.y - antenna1.y) ===
-        (y - antenna1.y) * (antenna2.x - antenna1.x);
+      const v = subtractPoints(p, antenna1);
+      const u = subtractPoints(antenna2, antenna1);
+      const intersectsLine = v.x * u.y === v.y * u.x;
       if (intersectsLine) return true;
     }
   });

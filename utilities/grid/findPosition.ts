@@ -5,9 +5,5 @@ export const findPosition = <T>(
   grid: Grid<T>,
   predicate: (value: T) => boolean,
 ) => {
-  return gridEntries(grid)
-    .filter(([, value]) => predicate(value))
-    .take(1)
-    .map(([point]) => point)
-    .next().value;
+  return gridEntries(grid).find(([, value]) => predicate(value))?.[0];
 };

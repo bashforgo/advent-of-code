@@ -44,8 +44,9 @@ import { getAnswersFor, getInputFor } from "@utilities/solution.ts";
 import { describe, expect, test } from "bun:test";
 import { part1, part2 } from "./main.ts";
 
-const { part1Answer, part2Answer } =
-  await getAnswersFor<typeof import("./main.ts")>(import.meta);
+const { part1Answer, part2Answer } = await getAnswersFor<
+  typeof import("./main.ts")
+>(import.meta);
 
 const example = \`\\
 \`;
@@ -59,7 +60,7 @@ describe("part1", () => {
   });
 });
 
-describe("part2", () => {
+describe.skip("part2", () => {
   test("example", () => {
     expect(part2(example)).toBe(0);
   });

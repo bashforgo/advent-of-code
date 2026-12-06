@@ -11,6 +11,7 @@ import { mapGrid } from "@utilities/grid/mapGrid.ts";
 import { moveBy } from "@utilities/grid/moveBy.ts";
 import { Point, point } from "@utilities/grid/Point.ts";
 import { subGridPoints } from "@utilities/grid/subGrid.ts";
+import { subtractPoints } from "@utilities/grid/subtractPoints.ts";
 import { ObjectSet } from "@utilities/ObjectSet.ts";
 import { run } from "@utilities/solution.ts";
 import { throw_ } from "@utilities/throw.ts";
@@ -85,10 +86,7 @@ export const part2 = (input: string) => {
       width: width - firstPoint.x,
       height: height - firstPoint.y,
     })) {
-      const vector = point(
-        secondPoint.x - firstPoint.x,
-        secondPoint.y - firstPoint.y,
-      );
+      const vector = subtractPoints(secondPoint, firstPoint);
       if (vector.x === 0 && vector.y === 0) continue;
 
       const secondTile = getPoint(grid, secondPoint) ?? throw_();
