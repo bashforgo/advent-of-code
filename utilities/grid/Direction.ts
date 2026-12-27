@@ -19,6 +19,13 @@ export const perpendicularDirections = {
   [Direction.West]: [Direction.South, Direction.North],
 } as const;
 
+export const oppositeDirection = {
+  [Direction.North]: Direction.South,
+  [Direction.East]: Direction.West,
+  [Direction.South]: Direction.North,
+  [Direction.West]: Direction.East,
+};
+
 export const getNextDirectionClockwise = (direction: Direction) => {
   const [, clockwise] = perpendicularDirections[direction];
   return clockwise;

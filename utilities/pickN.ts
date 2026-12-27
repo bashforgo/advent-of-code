@@ -1,3 +1,6 @@
+export function pickN<T>(items: T[], n: 1): Generator<[T]>;
+export function pickN<T>(items: T[], n: 2): Generator<[T, T]>;
+export function pickN<T>(items: T[], n: number): Generator<T[]>;
 export function* pickN<T>(items: T[], n: number): Generator<T[]> {
   if (n === 0) {
     yield [];
